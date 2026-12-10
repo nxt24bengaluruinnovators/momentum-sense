@@ -337,7 +337,11 @@ export default function App() {
 
                       <div className="text-xs font-extrabold text-white truncate">{b.name}</div>
                       <div className="text-[10px] text-[#9C887B] mt-0.5">
-                        {pending > 0 ? `${pending} burning` : `${brandOffers.length} logged`}
+                        {pending > 0
+                          ? `${pending} waiting`
+                          : brandOffers.length > 0
+                          ? `${brandOffers.length} closed`
+                          : 'No offers'}
                       </div>
                     </Tilt3DCard>
                   );
@@ -349,7 +353,7 @@ export default function App() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-black uppercase tracking-wider text-[#FF9E44] flex items-center gap-1.5">
                     <Flame className="w-4 h-4 fill-[#FF6B00] animate-flame" />
-                    Immediate Counter-Plays ({hotQueue.length})
+                    Waiting for a decision ({hotQueue.length})
                   </h2>
                   {selectedBrandId && (
                     <button

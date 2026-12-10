@@ -673,10 +673,17 @@ export default function DecisionModal({
           {/* Sticky Bottom Sign-Off Footer */}
           <div className="p-5 bg-black/65 border-t border-white/10 space-y-3">
             {offer.flags?.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#FBBF24]">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                <span>{offer.flags[0]}</span>
-              </div>
+              <ul
+                aria-label="Warnings on this decision"
+                className="max-h-28 overflow-y-auto space-y-1.5 pr-1 text-[11px] text-[#FBBF24]"
+              >
+                {offer.flags.map((flag, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{flag}</span>
+                  </li>
+                ))}
+              </ul>
             )}
 
             {offer.status !== 'pending_approval' ? (

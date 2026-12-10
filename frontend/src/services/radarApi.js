@@ -75,7 +75,9 @@ export const COMPETITOR_BRANDS = [
 // The badge on each card: the server's own confidence score (0-100) for the recommended play, the same number
 // GET /decisions ranks the queue by. Nothing here is worked out in the browser.
 export function confidenceBadge(offer) {
-  if (!isOpen(offer)) return { score: null, tier: 'COOLED', level: null };
+  if (!isOpen(offer)) {
+    return { score: null, tier: 'COOLED', level: null, status: offer?.status, label: STATUS_LABELS[offer?.status] || offer?.status };
+  }
   const score = offer.confidence_score;
   if (score === null || score === undefined) return { score: null, tier: 'WARM', level: null };
   const level = score <= 39 ? 'Low' : score <= 69 ? 'Medium' : 'High';

@@ -70,8 +70,16 @@ export function Tilt3DCard({
 export function FireHeatBadge({ heat }) {
   if (!heat || heat.tier === 'COOLED') {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/5 text-[#9C887B] border border-white/10">
-        Cooled • Logged
+      <span
+        className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+          heat?.status === 'approved'
+            ? 'bg-[#10B981]/15 text-[#34D399] border-[#10B981]/40'
+            : heat?.status === 'rejected'
+            ? 'bg-[#FF1E42]/15 text-[#FF8A9B] border-[#FF1E42]/40'
+            : 'bg-white/5 text-[#9C887B] border-white/10'
+        }`}
+      >
+        {heat?.label || 'Closed'}
       </span>
     );
   }
