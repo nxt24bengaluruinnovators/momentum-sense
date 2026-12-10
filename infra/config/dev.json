@@ -9,10 +9,10 @@
   "cognito_domain_prefix": null,
   "retain_data": true,
 
-  "agent_model": "us.anthropic.claude-sonnet-5-5",
+  "agent_model": "us.anthropic.claude-opus-5-5",
   "tool_models": {
-    "reason": "us.anthropic.claude-sonnet-5-5",
-    "review": "us.anthropic.claude-sonnet-5-5"
+    "reason": "us.anthropic.claude-opus-5-5",
+    "review": "us.anthropic.claude-opus-5-5"
   },
   "agent_cost_cap_inr": null,
 

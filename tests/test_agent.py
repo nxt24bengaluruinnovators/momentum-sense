@@ -250,12 +250,12 @@ def test_handle_falls_back_to_the_fixed_order_without_a_model(tmp_path, monkeypa
 # ---------- model wrapper ----------
 def test_models_per_role_and_provider(monkeypatch):
     monkeypatch.setenv("MS_PROVIDER", "openrouter")
-    assert llm.model_id("reason") == "anthropic/claude-opus-5.5" and llm.model_id("write") == "anthropic/claude-haiku-5.5"
-    assert llm.label("vision") == "anthropic/claude-sonnet-5.5 via OpenRouter"
+    assert llm.model_id("reason") == "anthropic/claude-opus-5.5" and llm.model_id("write") == "anthropic/claude-opus-5.5"
+    assert llm.label("vision") == "anthropic/claude-opus-5.5 via OpenRouter"
     monkeypatch.setenv("MS_DRAFT_MODEL", "x/y")
     assert llm.model_id("draft") == "x/y"
     monkeypatch.setenv("MS_PROVIDER", "bedrock")
-    assert llm.model_id("agent") == "us.anthropic.claude-sonnet-5-5"
+    assert llm.model_id("agent") == "us.anthropic.claude-opus-5-5"
 
 
 def test_openrouter_request_and_errors(monkeypatch):
@@ -277,7 +277,7 @@ def test_openrouter_request_and_errors(monkeypatch):
     monkeypatch.setattr(requests, "post", post)
     monkeypatch.setattr(llm, "USAGE", {})
     assert llm.ask("hi", "sys", role="vision", images=[b"\xff\xd8"]) == "hello"
-    assert sent["auth"] == "Bearer test-key" and sent["body"]["model"] == "anthropic/claude-sonnet-5.5"
+    assert sent["auth"] == "Bearer test-key" and sent["body"]["model"] == "anthropic/claude-opus-5.5"
     assert sent["body"]["messages"][1]["content"][0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
     assert llm.USAGE["vision"] == {"calls": 1, "input_tokens": 10, "output_tokens": 2, "cost_usd": 0.001}
     monkeypatch.setattr(requests, "post", lambda *a, **k: Reply(401, {"error": {"message": "No auth credentials found"}}))

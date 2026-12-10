@@ -342,7 +342,8 @@ def _sync_data():
     for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
         for obj in page.get("Contents", []):
             key = obj["Key"]
-            if key.endswith("/") or "/eval/" in key or "/state/" in key:
+            # poster images stay in S3: the page gets a signed link to them, and nothing here opens the file
+            if key.endswith("/") or "/eval/" in key or "/state/" in key or "/posters/images/" in key:
                 continue
             rel = key[len(prefix):] if key.startswith(prefix) else key
             dest = os.path.join(dest_root, rel)

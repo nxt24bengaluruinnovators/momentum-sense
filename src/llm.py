@@ -5,7 +5,7 @@ Two providers, chosen by MS_PROVIDER, or automatically: OpenRouter if OPENROUTER
   openrouter   needs OPENROUTER_API_KEY (put it in .env at the repo root; .env is in .gitignore)
   bedrock      needs `pip install anthropic boto3` and AWS credentials; AWS_REGION defaults to us-west-2
 
-One model per role. Override any of them with MS_<ROLE>_MODEL, e.g. MS_REASON_MODEL=anthropic/claude-sonnet-5.5
+Every role uses Opus by default. Override any of them with MS_<ROLE>_MODEL, e.g. MS_DRAFT_MODEL=anthropic/claude-sonnet-5.5
   vision   read a poster image into fields                         Sonnet 5.5
   reason   understand an offer and match it to a trigger           Opus 5.5
   write    two-sentence justification from facts already decided   Haiku 5.5
@@ -22,12 +22,12 @@ import base64, contextvars, datetime as dt, hashlib, json, os, re, time
 ROOT = Path(__file__).resolve().parents[1]
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 ROLE_MODELS = {                     # role: (OpenRouter id, Bedrock inference-profile id)
-    "vision": ("anthropic/claude-sonnet-5.5", "us.anthropic.claude-sonnet-5-5"),
+    "vision": ("anthropic/claude-opus-5.5", "us.anthropic.claude-opus-5-5"),
     "reason": ("anthropic/claude-opus-5.5", "us.anthropic.claude-opus-5-5"),
-    "write": ("anthropic/claude-haiku-5.5", "us.anthropic.claude-haiku-5-5"),
-    "draft": ("anthropic/claude-sonnet-5.5", "us.anthropic.claude-sonnet-5-5"),
+    "write": ("anthropic/claude-opus-5.5", "us.anthropic.claude-opus-5-5"),
+    "draft": ("anthropic/claude-opus-5.5", "us.anthropic.claude-opus-5-5"),
     "review": ("anthropic/claude-opus-5.5", "us.anthropic.claude-opus-5-5"),
-    "agent": ("anthropic/claude-sonnet-5.5", "us.anthropic.claude-sonnet-5-5"),
+    "agent": ("anthropic/claude-opus-5.5", "us.anthropic.claude-opus-5-5"),
 }
 USAGE = {}                          # role -> {"calls", "input_tokens", "output_tokens", "cost_usd"}; OpenRouter only
 TRACES = []                         # one record per model call in this process, newest last (the last 500)

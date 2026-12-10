@@ -33,7 +33,7 @@ Every setting is in `infra/config/<env>.json`; there is no hand-copied `.env.age
 | --- | --- |
 | `execution_role_name` | Imports an existing role, such as the sandbox's `nxt-hack-app-role`. The stack then creates **no IAM roles or policies**. Set it to `null` to let the stack create one role with exactly the grants each part needs. |
 | `use_cdk_bootstrap` | `false`: no `cdk bootstrap` is needed, because bootstrapping creates roles. `deploy.py` creates a plain asset bucket, and CloudFormation runs with your own credentials. Set it to `true` in accounts where bootstrapping is allowed. |
-| `agent_model`, `tool_models` | Bedrock inference-profile IDs. Opus is not enabled in the sandbox, so `reason` and `review` use Sonnet. |
+| `agent_model`, `tool_models` | Bedrock inference-profile IDs. Every model call uses Opus. Opus must be enabled for the account in Bedrock; if it is not, calls fail with an access error and these three ids can be set back to `us.anthropic.claude-sonnet-5-5`. |
 | `policy_mode`, `policy_cost_cap_inr` | `ENFORCE` or `LOG_ONLY`; the largest `cost_inr` the agent may propose. |
 | `memory_enabled`, `live_ingest.enabled` | Optional parts. |
 | `instagram_secret_name` | When set, `deploy.py` stores `IG_ACCESS_TOKEN` (taken from the environment or `.env.agentcore`) in Secrets Manager, and the Lambdas receive it through a CloudFormation dynamic reference. |
