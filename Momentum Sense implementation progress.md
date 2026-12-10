@@ -578,13 +578,40 @@ Also fixed, from the same pass:
   checked, instead of hard-coding one person's home directory.
 - **Log and lesson entries sharing the same `at`** (`ctx.now` is fixed for a whole run) sorted by a random
   uuid suffix on DynamoDB, not by the order they were actually written in - flagged in both review passes
-  and left untouched after the first. Fixed now: `state.py`'s `log()` and `add_lesson()` use a new `_seq()`
-  helper (a zero-padded wall-clock nanosecond stamp) as the sort-key suffix instead of `uuid.uuid4()`, so
-  ties sort in real write order.
+  and left untouched after the first. `state.py`'s `log()` and `add_lesson()` now use a new `_seq()` helper
+  (a zero-padded wall-clock nanosecond stamp) as a sort-key suffix instead of `uuid.uuid4()` - but see the
+  next pass below for where this still wasn't enough for the log.
 
 Verified: all 84 local tests still pass; the replay lock, the silent-failure fix, and the newest-first /
 400 / role-gate behaviours from the first pass were all re-confirmed against the live deployed API after
 this round's redeploy.
+
+### Third review pass: two more bugs, both in the fixes above
+
+1. **The log's `_seq()` stamp was in the wrong position.** `log()`'s key was
+   `{at}#{offer_id}#{event}#{seq}` - `read_log()` sorts on the whole key, so entries sharing an `at` still
+   sorted by offer id first and event name second ("draft" before "proposal"), and only fell back to real
+   write order once offer id and event also matched, which is rare. Since `at` is fixed for most of a run,
+   this was most of the log. Fixed: the key is now `{at}#{seq}#{offer_id}#{event}` - the stamp decides the
+   order, offer id and event stay in the key only to keep it unique and readable. (`lessons_for`'s key keeps
+   `trigger_id` first, because `lessons_for` queries by that prefix; `rejected_default` already filters to
+   one `action_id` before reading, so the stamp deciding ties within that one action was already correct
+   without this change - the reviewer confirmed this one needed no fix.)
+2. **The replay lock never expired.** `try_start_replay` took `now` from its caller, and both callers
+   passed `runtime_now()` - the fixed simulated date from `config/runtime.json`, the same value on every
+   call for the life of this demo. The first replay stored `expires_at` as that fixed value plus 10
+   minutes; every later call compared against that same fixed value, which never advances, so the lock
+   looked permanently live and `/replay` returned 409 forever, on both backends, until someone deleted the
+   item or edited `runtime.json`. Fixed: `try_start_replay` no longer takes `now` as an argument at all - it
+   reads `dt.datetime.now(dt.timezone.utc)` itself. A mutex needs real elapsed time; the simulated business
+   date used everywhere else in this codebase is a different thing and was never the right clock for this.
+
+Verified: a local `State` in a temp folder returns `True`, then `False` immediately, then `True` again
+after the `ttl_seconds` actually elapses in real time. Redeployed `ms-tools` and `ms-inbox-api` (both bundle
+`state.py`). Against the live stack: a `/replay` call that an old, now-irrelevant lock item had been
+blocking (left over from before this fix, timed against the fixed simulated date) went through again, a
+second immediate call still correctly returned 409, and the lock item's `expires_at` in DynamoDB is a real
+2026-12-10 UTC timestamp a genuine 10 minutes out, not the fixed simulated one. All 84 local tests pass.
 
 ## 8. Verification performed
 

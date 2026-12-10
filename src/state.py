@@ -178,10 +178,17 @@ class State:
         return self.d["work"].get(offer_id, {})
 
     # ---------- replay lock: one run at a time, auto-expiring (no explicit unlock needed) ----------
-    def try_start_replay(self, now, ttl_seconds=600):
+    def try_start_replay(self, ttl_seconds=600):
         """True if this call started a replay; False if one (started within the last ttl_seconds) is
         already running. The only client-side guard before this was a flag in the browser tab's own
-        memory, which does nothing against a second tab, a second signed-in user, or a page reload."""
+        memory, which does nothing against a second tab, a second signed-in user, or a page reload.
+
+        Deliberately uses the real wall clock, never `ctx.now`/`runtime_now()`: those are the fixed
+        simulated "now" from config/runtime.json, the same value on every call for the life of this demo,
+        so a lock timed against it would compare "fixed now + 10 minutes" against that same fixed "now"
+        forever and never expire - exactly the bug this replaced. A mutex needs real elapsed time; the
+        business date used everywhere else in this codebase is a different thing entirely."""
+        now = dt.datetime.now(dt.timezone.utc)
         expires_at = (now + dt.timedelta(seconds=ttl_seconds)).isoformat()
         if self.table_name:
             from botocore.exceptions import ClientError
@@ -231,8 +238,13 @@ class State:
 
     # ---------- decision log (append only) ----------
     def log(self, entry):
-        if self.table_name:          # event + a write-order suffix: ctx.now is fixed, so two entries can share the same "at"
-            sk = f"{entry['at']}#{entry.get('offer_id', '')}#{entry.get('event', '')}#{_seq()}"
+        if self.table_name:
+            # read_log() sorts by the whole sk, so the write-order stamp must sit right after `at` -
+            # not after offer_id/event - or entries sharing a (fixed) `at` sort by offer id and then
+            # event name first and only fall back to write order as the last tiebreak, which is wrong
+            # for a log where `at` is the same for most of a run. offer_id/event stay in the key only
+            # to keep it unique and readable; they no longer affect the sort.
+            sk = f"{entry['at']}#{_seq()}#{entry.get('offer_id', '')}#{entry.get('event', '')}"
             self._table.put_item(Item={"pk": "LOG", "sk": sk, "doc": json.dumps(entry, ensure_ascii=False)})
             return
         self.folder.mkdir(parents=True, exist_ok=True)

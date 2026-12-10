@@ -211,7 +211,7 @@ def handler(event, context):
             role = _claims(event).get("custom:role")
             if role not in ROLES or ROLES.index(role) < ROLES.index(REPLAY_MIN_ROLE):
                 return _response(403, {"error": f"replay needs {REPLAY_MIN_ROLE} or above"})
-            if not state.try_start_replay(runtime_now()):
+            if not state.try_start_replay():
                 return _response(409, {"error": "a replay is already running; try again shortly"})
             import boto3
             lam = boto3.client("lambda")
@@ -289,7 +289,7 @@ def _serve(port):
                     status, d = do_approval(state, offer_id, body.get("outcome"), approver, role, body.get("reason"), body.get("action_id"))
                     return self._send(status, d)
                 if u.path == "/replay":
-                    if not state.try_start_replay(runtime_now()):
+                    if not state.try_start_replay():
                         return self._send(409, {"error": "a replay is already running; try again shortly"})
                     offers = new_offer_ids(state)
 
