@@ -1,6 +1,6 @@
 # Momentum Sense: constraints implementation guide
 
-Status as of December 10, 2026. Companion to the [business and technical overview](./Momentum%20Sense%20business%20and%20technical%20overview.md) and the [implementation progress](./Momentum%20Sense%20implementation%20progress.md).
+Status as of December 10, 2026. **WP1 to WP8 are now built and tested locally; the AWS steps are not done.** What was built, where it differs from this guide, and the AWS steps still to do are in section 12 of the [implementation progress](./Momentum%20Sense%20implementation%20progress.md#12-constraint-harness-build-log). This guide is kept as the design. Companion to the [business and technical overview](./Momentum%20Sense%20business%20and%20technical%20overview.md) and the [implementation progress](./Momentum%20Sense%20implementation%20progress.md).
 
 This guide covers the constraints from the data pack that the code does not yet enforce, and how to build each one. It is written for the engineer who will pick up a work package. Line references are to `main` as read on December 10. The code blocks are sketches to show the shape of a change; none of them has been run.
 

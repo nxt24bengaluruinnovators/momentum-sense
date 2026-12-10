@@ -13,7 +13,7 @@ from pathlib import Path
 import datetime as dt, json, os, sys, time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from decision_core import DATA, num  # noqa: E402
+from decision_core import DATA, load, num  # noqa: E402
 
 EMPTY = {"budget_commits": [], "sends": [], "triggers": {}, "decisions": {}, "lessons": [], "work": {}, "replay_lock": None}
 
@@ -29,6 +29,12 @@ def _seq():
 
 class BudgetExceeded(RuntimeError):
     """Raised by the DynamoDB backend when a conditional budget commit fails (R02, race-safe)."""
+
+
+class StaleDecision(RuntimeError):
+    """The decision was changed by someone else since it was read. Reload and try again.
+    A decision is one document, rewritten whole on save; without this check two people recording different
+    sign-offs at the same moment would each overwrite the other's."""
 
 
 class State:
@@ -78,7 +84,9 @@ class State:
         if self.table_name:
             from botocore.exceptions import ClientError
             amount = Decimal(str(amount_inr))
-            limit = Decimal(str(self._budget_limit(month, base_rows or [])))
+            if base_rows is None:                     # no rows given: the limit is the budget sheet's, never zero
+                base_rows = load("reference/rules/budget.json")
+            limit = Decimal(str(self._budget_limit(month, base_rows)))
             try:                                      # lazy-init so the condition below always sees a real value
                 self._table.put_item(Item={"pk": "BUDGET", "sk": month, "committed_inr": Decimal(0)},
                                      ConditionExpression="attribute_not_exists(pk)")
@@ -102,14 +110,33 @@ class State:
 
     # ---------- sends per segment (R04) ----------
     def promo_messages_last_7d(self, segment_id, at):
-        """Promotional sends to this segment within 7 days either side of `at` (a rolling 7 days, R04)."""
+        """Promotional sends to this segment within 7 days either side of `at` (a rolling 7 days, R04).
+        A send to S01 (all active members) counts against every segment, because every member is in S01.
+        A send to one named segment does not count against another: that would need overlap data the pack lacks."""
+        segments = {segment_id, "S01"}
         if self.table_name:
-            resp = self._table.query(KeyConditionExpression="pk = :pk AND begins_with(sk, :prefix)",
-                                      ExpressionAttributeValues={":pk": "SEND", ":prefix": f"{segment_id}#"})
-            return sum(1 for i in resp.get("Items", [])
-                       if abs(dt.datetime.fromisoformat(i["at"]) - at) < dt.timedelta(days=7))
-        return sum(1 for s in self.d["sends"] if s["segment_id"] == segment_id
+            items = []
+            for seg in sorted(segments):
+                resp = self._table.query(KeyConditionExpression="pk = :pk AND begins_with(sk, :prefix)",
+                                         ExpressionAttributeValues={":pk": "SEND", ":prefix": f"{seg}#"})
+                items += resp.get("Items", [])
+            return sum(1 for i in items if abs(dt.datetime.fromisoformat(i["at"]) - at) < dt.timedelta(days=7))
+        return sum(1 for s in self.d["sends"] if s["segment_id"] in segments
                    and abs(dt.datetime.fromisoformat(s["at"]) - at) < dt.timedelta(days=7))
+
+    def seed_sends(self, sends):
+        """Record (segment_id, at, source_id) sends that are not there yet. Safe to call on every start."""
+        added = 0
+        for segment_id, at, source_id in sends:
+            if self.table_name:
+                sk = f"{segment_id}#{at.isoformat()}#{source_id}"
+                if self._table.get_item(Key={"pk": "SEND", "sk": sk}).get("Item"):
+                    continue
+            elif any(s["segment_id"] == segment_id and s["offer_id"] == source_id for s in self.d["sends"]):
+                continue
+            self.record_send(segment_id, at, source_id)
+            added += 1
+        return added
 
     def record_send(self, segment_id, at, offer_id):
         if self.table_name:          # offer_id in the sort key: two sends to one segment at the same instant must not collide
@@ -152,9 +179,33 @@ class State:
         return list(self.d["decisions"].values())
 
     def save_decision(self, decision):
+        """Writes the decision only if nobody else has written it since this copy was read (`version`).
+        Raises StaleDecision otherwise. A decision saved before versions existed has none and is accepted once."""
+        read_version = int(decision.get("version") or 0)
+        decision["version"] = read_version + 1
         if self.table_name:
-            self._table.put_item(Item={"pk": "DECISION", "sk": decision["offer_id"], "doc": json.dumps(decision, ensure_ascii=False)})
+            from botocore.exceptions import ClientError
+            try:
+                self._table.put_item(
+                    Item={"pk": "DECISION", "sk": decision["offer_id"], "version": decision["version"],
+                          "doc": json.dumps(decision, ensure_ascii=False)},
+                    ConditionExpression="attribute_not_exists(pk) OR attribute_not_exists(version) OR version = :read",
+                    ExpressionAttributeValues={":read": read_version})
+            except ClientError as e:
+                decision["version"] = read_version
+                if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                    raise StaleDecision(f"{decision['offer_id']} was changed by someone else; reload it and try again")
+                raise
             return
+        # Compare with what is on disk, not with this object's own copy: another State (another request) may have
+        # written since this one loaded the file. Taking the file's other records also stops this save from
+        # putting back an older copy of them.
+        if self.path.exists():
+            self.d = {**json.loads(json.dumps(EMPTY)), **json.loads(self.path.read_text(encoding="utf-8"))}
+        stored = self.d["decisions"].get(decision["offer_id"])
+        if stored is not None and int(stored.get("version") or 0) != read_version:
+            decision["version"] = read_version
+            raise StaleDecision(f"{decision['offer_id']} was changed by someone else; reload it and try again")
         self.d["decisions"][decision["offer_id"]] = decision
         self.save()
 

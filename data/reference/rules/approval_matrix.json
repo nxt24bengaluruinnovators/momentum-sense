@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "source_sheet": "company:1.7 Org_Approvals (approval matrix rows)",
+    "rows": 8,
+    "ingested_at": "2026-12-10",
+    "note": "derived by build_approval_matrix; read by decision_core.approval_tier and src/signoffs.py"
+  },
+  "rows": [
+    {
+      "kind": "cost_tier",
+      "decision": "Under Rs 5,00,000",
+      "approver": "Loyalty Marketing Manager",
+      "min_inr": 0,
+      "min_inclusive": true,
+      "turnaround_text": "Within 4 business hours for P1 signals",
+      "turnaround": {
+        "value": 4,
+        "unit": "business_hours"
+      }
+    },
+    {
+      "kind": "cost_tier",
+      "decision": "Rs 5,00,000 to Rs 25,00,000",
+      "approver": "Director of Marketing",
+      "min_inr": 500000,
+      "min_inclusive": true,
+      "turnaround_text": "Within 1 business day",
+      "turnaround": {
+        "value": 1,
+        "unit": "business_days"
+      }
+    },
+    {
+      "kind": "cost_tier",
+      "decision": "Over Rs 25,00,000",
+      "approver": "VP Marketing and Finance",
+      "min_inr": 2500000,
+      "min_inclusive": false,
+      "turnaround_text": "Within 2 business days",
+      "turnaround": {
+        "value": 2,
+        "unit": "business_days"
+      }
+    },
+    {
+      "kind": "signoff",
+      "decision": "Points match terms",
+      "approver": "Legal (72 hours)",
+      "party": "Legal",
+      "condition": "Required before any points match launch",
+      "turnaround": {
+        "value": 72,
+        "unit": "hours"
+      }
+    },
+    {
+      "kind": "signoff",
+      "decision": "Festival and cultural moments",
+      "approver": "Brand and Inclusion review (5 working days)",
+      "party": "Brand and Inclusion review",
+      "condition": "Required for Lohri, Pongal, Sankranti, Christmas, Diwali, Eid, Holi",
+      "turnaround": {
+        "value": 5,
+        "unit": "business_days"
+      }
+    },
+    {
+      "kind": "signoff",
+      "decision": "Price communications",
+      "approver": "Finance",
+      "party": "Finance",
+      "condition": "No price claims without Finance sign-off",
+      "turnaround": null
+    },
+    {
+      "kind": "signoff",
+      "decision": "Operational notices",
+      "approver": "Operations",
+      "party": "Operations",
+      "condition": "Required for any service notice",
+      "turnaround": null
+    },
+    {
+      "kind": "signoff",
+      "decision": "WhatsApp and SMS templates",
+      "approver": "Compliance and Campaign Ops",
+      "party": "Compliance and Campaign Ops",
+      "condition": "DLT registration (SMS) and template approval (WhatsApp) before any send",
+      "turnaround": null
+    }
+  ]
+}

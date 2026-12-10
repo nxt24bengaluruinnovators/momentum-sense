@@ -39,3 +39,4 @@ numpy                     # scoring and threshold tuning
 
 # --- Development only (do not package into Lambda or Runtime) ---
 pytest                    # tests for cost formula, evidence scoring, constraint checks
+moto[dynamodb]            # mocks DynamoDB so the state and approval tests also run on that backend (tests/conftest.py)

@@ -9,21 +9,29 @@ with a JSON schema the model sees. On AgentCore the same functions sit behind Ga
   create_draft          customer copy for a pending play, checked by code and by a reviewer model
 
 What the agent cannot do, enforced here and not in the prompt:
-  - approve, edit or reject anything: src/approval.py is not in this list
+  - approve, edit or reject anything, record a sign-off, or acknowledge a soft rule: src/approval.py is not in this list
   - propose an action other than the one the policy selected, or one that failed a hard check
   - propose a play above the cost cap (the stand-in for AgentCore Policy on propose_action)
   - decide an offer twice
 """
 from pathlib import Path
-import json, os, sys
+import datetime as dt, json, os, re, sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import drafts  # noqa: E402
-from decision_core import load  # noqa: E402
+import business_time, drafts, signoffs  # noqa: E402
+from audience import calendar_sends  # noqa: E402
+from decision_core import cost_tiers, load, num, top_tier_min_inr  # noqa: E402
 from run_offer import decide  # noqa: E402
-from understand_offer import gather, understand  # noqa: E402
+from understand_offer import TZ, gather, understand  # noqa: E402
 
-COST_CAP_INR = int(os.environ.get("MS_AGENT_COST_CAP_INR", 2_500_000))    # above this R01 needs the VP and Finance
+# Above this R01 needs the top tier, so the agent may not put the play forward itself. None: read the threshold from
+# the approval matrix. MS_AGENT_COST_CAP_INR overrides it. AgentCore Policy holds the same number and is set by hand.
+COST_CAP_INR = int(os.environ["MS_AGENT_COST_CAP_INR"]) if os.environ.get("MS_AGENT_COST_CAP_INR") else None
+CONFIDENCE_WORDS = {"High": 3, "Medium": 2, "Low": 1}
+
+
+def cost_cap():
+    return COST_CAP_INR if COST_CAP_INR is not None else top_tier_min_inr()
 
 SPECS = [
     ("list_new_offers", "List competitor offers that have no decision yet, oldest first.", {}),
@@ -58,6 +66,8 @@ class Toolbox:
         ctx.state = state
         self.understood, self.evaluated = {}, {}
         self.offers = {o["offer_id"]: o for o in load("signals/offers.json")}
+        if (ctx.config.get("frequency") or {}).get("seed_from_calendar"):     # R04: what our own campaigns already sent
+            state.seed_sends(calendar_sends(load("reference/rules/campaign_calendar.json"), TZ))
 
     def call(self, name, args):
         """Run one tool. Errors come back as {"error": ...} so the model can read them and correct itself."""
@@ -101,7 +111,9 @@ class Toolbox:
         self.state.save_work(offer_id, evaluated=d)
         slim = [{"action_id": c["action_id"], "name": c["name"], "ok": c["ok"], "blocks": c["blocks"], "flags": c["flags"],
                  "cost_inr": c["cost"]["total_inr"], "approval_tier": c["approval_tier"], "confidence_cap": c["confidence_cap"],
-                 "proposed_start": c["proposed_start"], "expected_return": c["expected_return"]} for c in d["candidates"]]
+                 "proposed_start": c["proposed_start"], "expected_return": c["expected_return"],
+                 "required_signoffs": [f"{s['id']} ({s['party']})" for s in c.get("required_signoffs", [])],
+                 "to_acknowledge": [a["rule"] for a in c.get("acknowledge", [])]} for c in d["candidates"]]
         return {"offer_id": offer_id, "trigger": f"{d['trigger_id']} {d['trigger_name']}", "audience": d["audience"], "candidates": slim,
                 "selected": {"action_id": d["recommended_action_id"], "name": d["recommended_action_name"],
                              "reason_code": d["reason_code"], "note": d["reason_note"]},
@@ -126,12 +138,17 @@ class Toolbox:
             return {"error": f"cost_inr must be the selected action's cost, {d['cost_inr']}"}
         if not (justification or "").strip():
             return {"error": "a justification is required"}
+        claimed = re.search(r"\b(high|medium|low) confidence\b", justification.lower())          # R11
+        if claimed and d.get("confidence") and CONFIDENCE_WORDS[claimed.group(1).title()] > CONFIDENCE_WORDS[d["confidence"]]:
+            return {"error": f"R11: confidence for this action is capped at {d['confidence']}; do not state a higher one"}
         d = dict(d, justification=justification.strip()[:800], justification_source=getattr(self.ctx, "justification_source", "template"))
         if (concern or "").strip():
             d["flags"] = d["flags"] + [f"Agent concern: {concern.strip()[:300]}"]
-        if d["cost_inr"] > COST_CAP_INR:
+        if d["cost_inr"] > cost_cap():
             d["status"] = "needs_review"
-            d["flags"] = d["flags"] + [f"Policy: Rs {d['cost_inr']:,} is above the agent's cap of Rs {COST_CAP_INR:,}; a person must raise this play"]
+            d["flags"] = d["flags"] + [f"Policy: Rs {d['cost_inr']:,} is above the agent's cap of Rs {cost_cap():,}; a person must raise this play"]
+        if d["status"] != "logged":
+            self._set_due_times(d)
         self.state.save_decision(d)
         self.state.log({"at": self.ctx.now.isoformat(), "event": "proposal", "offer_id": offer_id, "by": "agent",
                         "action_id": d["recommended_action_id"], "reason_code": d["reason_code"], "cost_inr": d["cost_inr"],
@@ -139,11 +156,31 @@ class Toolbox:
         return {"offer_id": offer_id, "status": d["status"], "action_id": d["recommended_action_id"], "cost_inr": d["cost_inr"],
                 "approval_tier": d["approval_tier"]}
 
+    def _set_due_times(self, d):
+        """Turnarounds from the approval matrix, counted from the proposal. Kept on the decision so the inbox can show
+        what is overdue. ctx.now is the simulated business date; a live system would use the real time here."""
+        hours = self.ctx.config.get("business_hours")
+        tier = next((t for t in cost_tiers(self.ctx.matrix) if t["approver"] == d.get("approval_tier")), None)
+        due = business_time.due(self.ctx.now, (tier or {}).get("turnaround"), hours)
+        d["approval_due_at"] = d.get("approval_due_at") or (due.isoformat() if due else None)
+        for s in d.get("signoffs", []):
+            ready = business_time.due(self.ctx.now, s.get("turnaround"), hours)
+            s["due_at"] = s.get("due_at") or (ready.isoformat() if ready else None)
+        if d.get("proposed_start"):
+            lead = dt.timedelta(hours=num(self.ctx.actions[d["recommended_action_id"]].get("min_lead_time_hours")))
+            d["latest_approval_at"] = (dt.datetime.fromisoformat(d["proposed_start"]) - lead).isoformat()
+
     def create_draft(self, offer_id):
         d = self.state.decision(offer_id)
         if d is None or d["status"] != "pending_approval":
             return {"error": f"drafts are only written for decisions pending approval; {offer_id} is '{(d or {}).get('status')}'"}
         d["draft"] = drafts.create_draft(d, use_model=self.ctx.use_model)
+        # the copy can add sign-offs the action alone did not need: registered templates, a stated price, goodwill points
+        action = self.ctx.actions[d["recommended_action_id"]]
+        reqs = signoffs.required(action, self.ctx.triggers.get(d["trigger_id"]), dt.datetime.fromisoformat(d["proposed_start"]),
+                                 self.ctx.key_dates, d["approval_tier"], d["draft"]["copy"], self.ctx.matrix)
+        d["signoffs"] = signoffs.merge(d.get("signoffs"), reqs)
+        self._set_due_times(d)
         self.state.save_decision(d)
         self.state.log({"at": self.ctx.now.isoformat(), "event": "draft", "offer_id": offer_id, "by": "agent",
                         "result": d["draft"]["status"], "findings": d["draft"]["findings"]})
