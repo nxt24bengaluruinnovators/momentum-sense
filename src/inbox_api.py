@@ -13,6 +13,7 @@ Routes (API Gateway HTTP API, Lambda proxy v2):
                                       a party other than the cost approver; the role must be allowed to sign for it
   GET  /log                           the decision log
   GET  /summary                       as_of, budget left by month, the next calendar rule, counts by status
+  GET  /reference                     our own campaign calendar and the action library
   POST /replay                        Director of Marketing or above only, one at a time (State.try_start_replay
                                        refuses a second call for 10 minutes); fans out one async invocation per
                                        new offer (never one invocation looping over all of them - each offer's
@@ -30,7 +31,7 @@ import datetime as dt, json, os, sys, threading, uuid
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import signoffs  # noqa: E402
 from approval import ROLES, ApprovalError, acknowledgements, approve, sign_off, upgrade  # noqa: E402
-from decision_core import DATA, by_id, confidence_weights, gross_margin, load, score_decision  # noqa: E402
+from decision_core import DATA, by_id, confidence_weights, gross_margin, load, num, score_decision  # noqa: E402
 from state import State  # noqa: E402
 from understand_offer import now as runtime_now  # noqa: E402
 
@@ -102,6 +103,7 @@ def get_decision(state, offer_id):
     d = upgrade(json.loads(json.dumps(d)))               # a copy; an older record gains its sign-offs and soft rules
     score_decision(d)
     d["poster_urls"] = {pid: poster_url(pid) for pid in d.get("evidence", {}).get("poster_ids", [])}
+    d.update(evidence_detail(d))
     copy = (d.get("draft") or {}).get("copy")
     for s in d.get("signoffs") or []:                    # a template sign-off lapses when the copy changes
         s["status"] = signoffs.status(s, copy)
@@ -109,6 +111,35 @@ def get_decision(state, offer_id):
     d["acknowledge"] = acknowledgements(state, d)        # recorded soft rules plus R04 overlaps with other pending plays
     d.update(waiting(d, runtime_now()))
     return d
+
+
+def evidence_detail(d):
+    """What the card shows beside the decision: the messages and posters it rests on, and our stores and members
+    in the offer's metros. Read from the reference files on each request, never stored with the decision."""
+    ev = d.get("evidence") or {}
+    signals = by_id(load("signals/signals.json"), "signal_id")
+    keep = ("signal_id", "channel", "received_at", "subject", "text")
+    items = [{k: signals[i].get(k) for k in keep} for i in ev.get("signal_ids") or [] if i in signals]
+    posters = []
+    for pid in ev.get("poster_ids") or []:
+        path = DATA / f"signals/posters/{pid}.json"
+        if path.exists():
+            p = json.loads(path.read_text(encoding="utf-8"))
+            posters.append({"poster_id": pid, "extracted": p.get("extracted") or {}, "verified_by_human": p.get("verified_by_human")})
+    metro_rows = by_id(load("reference/company/metros.json"), "metro")
+    breakdown = [{"metro": m, "region": metro_rows[m]["region_code"], "rr_stores": int(num(metro_rows[m]["stores"])),
+                  "rr_members": int(num(metro_rows[m]["active_members"]))} for m in d.get("metros") or [] if m in metro_rows]
+    breakdown.sort(key=lambda r: -r["rr_stores"])
+    return {"evidence_items": items, "posters_detail": posters,
+            "geo": {"metros": d.get("metros") or [], "breakdown": breakdown,
+                    "rr_stores_overlap": sum(r["rr_stores"] for r in breakdown),
+                    "rr_members_overlap": sum(r["rr_members"] for r in breakdown)}}
+
+
+def reference():
+    """Our own calendar and the action library, for the page's calendar and playbook views."""
+    return {"rr_calendar": load("reference/rules/campaign_calendar.json"),
+            "action_library": load("reference/actions/action_library.json")}
 
 
 def waiting(d, now):
@@ -283,6 +314,8 @@ def handler(event, context):
             return _response(200, decision_log(state))
         if route == "/summary" and method == "GET":
             return _response(200, decision_summary(state))
+        if route == "/reference" and method == "GET":
+            return _response(200, reference())
         if route == "/replay" and method == "POST":
             role = _claims(event).get("custom:role")
             if role not in ROLES or ROLES.index(role) < ROLES.index(replay_min_role()):
@@ -304,11 +337,11 @@ def handler(event, context):
 
 # ---------- local dev server: no AWS, no Cognito, approver/role from headers ----------
 class DevAuth:
-    """Only for `--serve`, and only for curl/scripts, never for web/: the deployed route reads the approver
-    and role from a Cognito JWT, and the page (app.js) only ever sends that; it has no code path that sends
-    X-Dev-Approver/X-Dev-Role, nor would this server's CORS allow those headers from a page served elsewhere.
-    This stand-in exists so the pure functions above can be exercised from the command line before Cognito
-    and API Gateway are deployed - see the demo script in the progress doc's order 6 section."""
+    """Only for `--serve`: the deployed route reads the approver and role from a Cognito JWT and nothing else.
+    A built page (frontend/) only ever sends that token. The one page that sends X-Dev-Approver/X-Dev-Role is
+    the Vite dev server (`npm run dev` with no Cognito client id set), which reaches this server through its
+    own same-origin proxy; that code is compiled out of `npm run build`, and this server's CORS does not allow
+    those headers from a page served anywhere else. curl and scripts can send them directly."""
     HEADER_APPROVER, HEADER_ROLE = "X-Dev-Approver", "X-Dev-Role"
 
 
@@ -346,6 +379,8 @@ def _serve(port):
                     return self._send(200, decision_log(state))
                 if u.path == "/summary":
                     return self._send(200, decision_summary(state))
+                if u.path == "/reference":
+                    return self._send(200, reference())
             self._send(404, {"error": "no route"})
 
         def do_POST(self):

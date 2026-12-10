@@ -10,7 +10,6 @@ raw_data/*
 data/state/
 /build/
 /.env.agentcore
-/web/config.js
 
 # one-off outputs and local-only files
 /out*.json
