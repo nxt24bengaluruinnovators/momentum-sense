@@ -428,6 +428,33 @@ export default function DecisionModal({
                       </dl>
                     );
                   })()}
+
+                  {/* Guardrails: every counter-move the agent costed, and the rule that stopped each one that was stopped. */}
+                  {(offer.candidates || []).some((c) => c.action_id !== 'A00') && (
+                    <div className="bg-black/35 border border-white/10 rounded-xl p-4 space-y-2">
+                      <div className="text-[13px] font-bold text-[#B6C2D4]">
+                        Rules check: every counter-move the agent considered
+                      </div>
+                      <ul className="space-y-1.5 text-[14px] leading-snug">
+                        {(offer.candidates || []).filter((c) => c.action_id !== 'A00').map((c) => {
+                          const blocks = c.blocks || [];
+                          const chosen = c.action_id === offer.recommended_action_id;
+                          return (
+                            <li key={c.action_id} className="flex gap-2">
+                              <span className={`shrink-0 font-bold ${blocks.length ? 'text-[#F87171]' : 'text-[#34D399]'}`}>
+                                {blocks.length ? 'Blocked' : 'Passed'}
+                              </span>
+                              <span className="text-[#E2E8F0]">
+                                <span className="font-semibold text-white">{c.name}</span>
+                                {chosen ? ' (recommended)' : ''}
+                                {blocks.length > 0 && <span className="text-[#CBD5E1]">: {blocks.join("; ")}</span>}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
                 </motion.div>
               )}
 

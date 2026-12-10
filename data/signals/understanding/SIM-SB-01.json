@@ -1,33 +1,43 @@
 {
   "offer_id": "SIM-SB-01",
-  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
-  "produced_at": "2026-12-10T07:00:00+05:30",
+  "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+  "produced_at": "2026-12-11T03:47:45+05:30",
   "reviewed_by_human": false,
   "reviewed_by": null,
   "problems": [],
   "answer": {
     "offer_id": "SIM-SB-01",
-    "summary": "Starbucks India will halve Stars expiry to 6 months and raise the free-drink threshold from 25 to 30 Stars from December 22, 2026.",
+    "summary": "Starbucks India says that from 22 December 2026 Stars will expire after 6 months instead of 12, and a free handcrafted beverage will need 30 Stars instead of 25.",
     "mechanic": "loyalty_devaluation",
     "terms": {
       "multiplier": null,
       "discount_pct": null,
       "discount_inr": null,
       "price_inr": null,
-      "free_item": null,
+      "free_item": "handcrafted beverage (threshold raised from 25 to 30 Stars)",
       "min_spend_inr": null,
-      "exclusions": []
+      "exclusions": [
+        "Existing Stars keep their current expiry date",
+        "T&C apply"
+      ]
     },
     "offer_start": "2026-12-22",
     "offer_end": null,
-    "metros": [],
+    "metros": [
+      "Delhi NCR",
+      "Mumbai",
+      "Bengaluru",
+      "Hyderabad",
+      "Chennai",
+      "Pune"
+    ],
     "conflict": {
       "found": false,
       "fields": [],
-      "detail": ""
+      "detail": "The email and the SMS agree on the effective date (22 Dec 2026), the 6-month expiry and the 30-Star threshold."
     },
     "trigger_id": "T01",
-    "trigger_reason": "A competitor announces a loyalty change that lowers member value, effective in 12 days.",
+    "trigger_reason": "A competitor loyalty change lowers member value through a shorter Star expiry and a higher reward threshold, effective 12 days from now.",
     "condition_fields": {
       "signal_type": "competitor_loyalty",
       "change": "devaluation",
@@ -36,11 +46,11 @@
     "covered_by_campaign_id": null,
     "relevance": {
       "level": "high",
-      "reason": "A devaluation gives Starbucks Rewards members a reason to try another program in the weeks before it takes effect."
+      "reason": "A nationwide cut to Starbucks Rewards value across six shared metros could make Starbucks members open to switching, although this record is flagged as simulated."
     },
     "alert": null,
     "optin_deadline": null,
     "confirmed_at": null,
-    "next_step": "Check whether Gold members are exempt before the change takes effect."
+    "next_step": "Check the Starbucks India app for the full terms, including whether Gold and Reserve tiers are affected, and look again on 22 December to confirm the change went live."
   }
 }

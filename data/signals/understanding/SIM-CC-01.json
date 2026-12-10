@@ -1,13 +1,13 @@
 {
   "offer_id": "SIM-CC-01",
-  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
-  "produced_at": "2026-12-10T07:00:00+05:30",
+  "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+  "produced_at": "2026-12-11T03:48:04+05:30",
   "reviewed_by_human": false,
   "reviewed_by": null,
   "problems": [],
   "answer": {
     "offer_id": "SIM-CC-01",
-    "summary": "Cafe Coffee Day launches a Winter Mocha range (Hazelnut Mocha, Orange Mocha, Mocha Frappe) in cafes from December 16.",
+    "summary": "Cafe Coffee Day emailed that its new Winter Mocha range (Hazelnut Mocha, Orange Mocha and Mocha Frappe) arrives in its cafes from December 16.",
     "mechanic": "product_launch",
     "terms": {
       "multiplier": null,
@@ -20,14 +20,19 @@
     },
     "offer_start": "2026-12-16",
     "offer_end": null,
-    "metros": [],
+    "metros": [
+      "Bengaluru",
+      "Chennai",
+      "Hyderabad",
+      "Mumbai"
+    ],
     "conflict": {
       "found": false,
       "fields": [],
-      "detail": ""
+      "detail": "Only one source, so there is nothing to compare."
     },
     "trigger_id": "T22",
-    "trigger_reason": "A competitor launches a seasonal range where Roast Republic has an equivalent winter menu.",
+    "trigger_reason": "A competitor is launching a seasonal winter drink range, and Roast Republic has its own winter seasonal handcrafted drinks (Gingerbread Latte, Kesar Pistachio Latte, Jaggery Cappuccino), though it has no mocha.",
     "condition_fields": {
       "signal_type": "competitor_product",
       "roast_republic_equivalent": true
@@ -35,11 +40,11 @@
     "covered_by_campaign_id": null,
     "relevance": {
       "level": "medium",
-      "reason": "A seasonal range in four metros competes with our own winter lattes during the same weeks."
+      "reason": "It is a new seasonal range in four metros that competes directly with Roast Republic's winter menu, but it comes with no price, discount or loyalty incentive."
     },
     "alert": null,
     "optin_deadline": null,
     "confirmed_at": null,
-    "next_step": "Watch for an introductory price on the range."
+    "next_step": "Check around December 16 whether CCD attaches prices, a Beans bonus or an end date to the Winter Mocha range, and note that this record is simulated."
   }
 }

@@ -1,13 +1,13 @@
 {
   "offer_id": "SIM-NG-01",
-  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
-  "produced_at": "2026-12-10T07:00:00+05:30",
+  "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+  "produced_at": "2026-12-11T03:49:11+05:30",
   "reviewed_by_human": false,
   "reviewed_by": null,
   "problems": [],
   "answer": {
     "offer_id": "SIM-NG-01",
-    "summary": "Akshara Foundation asks Roast Republic to run a till round-up from December 17 to 31 for a winter blanket drive in Bengaluru.",
+    "summary": "Akshara Foundation is asking Roast Republic to run a till round-up from December 17 to 31 to fund 5,000 blankets for night-shelter residents in Bengaluru.",
     "mechanic": "other",
     "terms": {
       "multiplier": null,
@@ -20,26 +20,28 @@
     },
     "offer_start": "2026-12-17",
     "offer_end": "2026-12-31",
-    "metros": [],
+    "metros": [
+      "Bengaluru"
+    ],
     "conflict": {
       "found": false,
       "fields": [],
       "detail": ""
     },
     "trigger_id": "T18",
-    "trigger_reason": "A local charitable need aligned to the Community pillar in a state where Roast Republic has stores.",
+    "trigger_reason": "This is a local charitable request for a winter blanket drive in Bengaluru, Karnataka, which fits the Community pillar rather than any competitor offer.",
     "condition_fields": {
       "signal_type": "cultural_trend",
       "pillar": "Community"
     },
     "covered_by_campaign_id": null,
     "relevance": {
-      "level": "medium",
-      "reason": "A partner charity we worked with before has a time-bound need in a metro where we have many stores."
+      "level": "low",
+      "reason": "This is a charity partnership request, not an offer, product, store or loyalty change from a competitor, so it carries no competitive pressure on members."
     },
     "alert": null,
     "optin_deadline": null,
     "confirmed_at": null,
-    "next_step": "Confirm with Legal that the foundation's registration is current."
+    "next_step": "Check that the sender is the real Akshara Foundation and confirm its claimed 2025 partnership with Roast Republic before anyone replies. Also note that the requested window overlaps the Dec 19 to 24 capacity guard and Christmas Day."
   }
 }

@@ -5,11 +5,18 @@ of SIMULATED signals that match other triggers (a loyalty launch, a store openin
 a partner promotion, a spoofed message ...), and can then run the agent and record simulated approvals and rejections
 so the inbox, the audit log and the override rate have something to show.
 
-Everything it writes is marked: offer ids start with SIM-, signals carry provenance SIMULATED, readings say they were
-written by this script (no model read them), and approvals are recorded under the role that decided, with no person named.
+Only the INPUT is simulated: the competitor messages. The agent's output is not. This script writes no reading of an
+offer; the model reads the simulated messages like any others (src/understand_offer.py), and the decision follows from
+that reading. The "reading" kept beside each offer below is only what the message was written to trigger, printed by
+--expect so a different answer from the model is noticed, never stored as the agent's answer.
+
+What it writes is marked: offer ids start with SIM-, signals carry provenance SIMULATED, and the sample approvals are
+recorded under the role that decided, with no person named.
 
   .venv/bin/python scripts/simulate_signals.py --data            # add the simulated rows under data/signals (repeatable)
   .venv/bin/python scripts/simulate_signals.py --remove          # take them out again
+  .venv/bin/python src/understand_offer.py SIM-CH-01 ...         # the model reads them (needs a model key; costs a little)
+  .venv/bin/python scripts/simulate_signals.py --expect          # what the model read against what each was written to trigger
   .venv/bin/python scripts/simulate_signals.py --run             # run the agent on every offer with no decision, then
                                                                  # record the simulated approvals and rejections
   .venv/bin/python scripts/simulate_signals.py --run --folder /tmp/try    # the same against a scratch state folder
@@ -22,7 +29,6 @@ sys.path.insert(0, str(ROOT / "src"))
 from decision_core import DATA  # noqa: E402
 
 NOW = dt.datetime.fromisoformat(json.loads((DATA / "config/runtime.json").read_text())["now"])
-WRITER = "simulated reading written by scripts/simulate_signals.py (no model read this)"
 
 
 def reading(offer_id, summary, mechanic, trigger_id, trigger_reason, relevance, why, start=None, end=None, metros=(),
@@ -147,8 +153,9 @@ def write_data(remove=False):
     off_doc, offers = _rows(off_path)
     signals = [s for s in signals if s.get("provenance") != "SIMULATED"]
     offers = [o for o in offers if not o.get("simulated")]
-    for path in (DATA / "signals/understanding").glob("SIM-*.json"):
-        path.unlink()
+    if remove:
+        for path in (DATA / "signals/understanding").glob("SIM-*.json"):
+            path.unlink()
     n = 0
     for offer_id, brand, messages, metros, r in ([] if remove else SIMULATED):
         ids, seen = [], []
@@ -166,12 +173,21 @@ def write_data(remove=False):
         offers.append({"offer_id": offer_id, "brand": brand, "signal_ids": ids, "channels": channels, "metros": metros,
                        "poster_ids": [], "first_seen": min(seen).isoformat(), "last_seen": max(seen).isoformat(),
                        "n_signals": len(ids), "n_channels": len(channels), "simulated": True})
-        doc = {"offer_id": offer_id, "produced_by": WRITER, "produced_at": NOW.isoformat(timespec="seconds"),
-               "reviewed_by_human": False, "reviewed_by": None, "problems": [], "answer": reading(offer_id, **r)}
-        (DATA / f"signals/understanding/{offer_id}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     _save(sig_path, sig_doc, signals)
     _save(off_path, off_doc, offers)
     print(("removed the simulated rows" if remove else f"wrote {len(SIMULATED)} simulated offers ({n} signals)") + f"; {len(offers)} offers in all")
+
+
+def expect():
+    """What the model read against what each simulated message was written to trigger. Prints only."""
+    for offer_id, brand, _, _, r in SIMULATED:
+        path = DATA / f"signals/understanding/{offer_id}.json"
+        doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        got = ((doc or {}).get("answer") or {})
+        rel = (got.get("relevance") or {}).get("level")
+        mark = "not read yet" if doc is None else ("same" if got.get("trigger_id") == r["trigger_id"] else "DIFFERENT")
+        print(f"  {offer_id:10} written for {r['trigger_id']} {r['relevance']:6}  model read {got.get('trigger_id') or '-':4} {rel or '-':6}  {mark}"
+              f"  [{(doc or {}).get('produced_by', '')}]")
 
 
 # ---------- the agent, then simulated approvals ----------
@@ -250,12 +266,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", action="store_true", help="add the simulated rows under data/signals")
     ap.add_argument("--remove", action="store_true", help="take the simulated rows out of data/signals")
+    ap.add_argument("--expect", action="store_true", help="compare the model's readings with what each message was written to trigger")
     ap.add_argument("--run", action="store_true", help="run the agent on undecided offers, then record simulated approvals")
     ap.add_argument("--folder", help="with --run: a scratch state folder instead of data/state")
     a = ap.parse_args()
     if a.data or a.remove:
         write_data(remove=a.remove)
+    if a.expect:
+        expect()
     if a.run:
         run(a.folder)
-    if not (a.data or a.remove or a.run):
+    if not (a.data or a.remove or a.run or a.expect):
         ap.print_help()

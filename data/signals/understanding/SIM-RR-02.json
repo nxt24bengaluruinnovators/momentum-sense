@@ -1,13 +1,13 @@
 {
   "offer_id": "SIM-RR-02",
-  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
-  "produced_at": "2026-12-10T07:00:00+05:30",
+  "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+  "produced_at": "2026-12-11T03:49:01+05:30",
   "reviewed_by_human": false,
   "reviewed_by": null,
   "problems": [],
   "answer": {
     "offer_id": "SIM-RR-02",
-    "summary": "Messages using the Roast Republic name promise a free Rs 2,000 gift card and ask people to enter card details on a fake site.",
+    "summary": "Two messages sent on 10 Dec under the Roast Republic name promise a free Rs 2,000 gift card through a look-alike link, ask for card details, and ask people to forward to 10 friends, which marks them as a spoofed phishing scam.",
     "mechanic": "other",
     "terms": {
       "multiplier": null,
@@ -20,14 +20,18 @@
     },
     "offer_start": null,
     "offer_end": null,
-    "metros": [],
+    "metros": [
+      "Delhi NCR",
+      "Mumbai",
+      "Bengaluru"
+    ],
     "conflict": {
       "found": false,
       "fields": [],
-      "detail": ""
+      "detail": "Both messages state the same Rs 2,000 gift card and the same domain. One says every member gets it and the other says the recipient has won, but no multiplier, date, price or region disagrees."
     },
     "trigger_id": "T16",
-    "trigger_reason": "Messages using the Roast Republic name are spoofed and fraudulent.",
+    "trigger_reason": "The messages use the Roast Republic name to push a fake gift card claim on an unofficial domain, ask for card details and require forwarding, so they are spoofed fraud against our own brand.",
     "condition_fields": {
       "signal_type": "misinformation",
       "own_brand": true
@@ -35,11 +39,11 @@
     "covered_by_campaign_id": null,
     "relevance": {
       "level": "high",
-      "reason": "A phishing message in our name puts members' money at risk and damages trust until it is taken down."
+      "reason": "Members in three metros are being targeted on WhatsApp and SMS with a phishing scam that asks for card details, and it arrives during the real Festive Gifting push, so members could easily be deceived."
     },
     "alert": null,
     "optin_deadline": null,
     "confirmed_at": null,
-    "next_step": "Report the domain for takedown and check whether any member has contacted support about it."
+    "next_step": "Confirm with the brand and security teams that roast-republic-gift.example is not a Roast Republic domain, and watch member contacts and social channels for more copies of this message or reports of card details being shared."
   }
 }
