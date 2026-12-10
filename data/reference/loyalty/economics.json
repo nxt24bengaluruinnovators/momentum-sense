@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "source_sheet": "company:2.6 Economics",
+    "rows": 15,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "metric",
+      "value",
+      "note"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "metric": "Member sales (66% of net sales)",
+      "value": "Rs 898 crore per year",
+      "note": "Net sales Rs 1,360 crore"
+    },
+    {
+      "metric": "Points earned per year",
+      "value": "About 76 crore points (761 million)",
+      "note": "8 points per Rs 100 plus campaign multipliers and bonuses (about 6% uplift)"
+    },
+    {
+      "metric": "Points burned per year",
+      "value": "About 57 crore points (571 million)",
+      "note": "Burn to earn ratio 0.75"
+    },
+    {
+      "metric": "Points expired per year",
+      "value": "About 30 lakh points",
+      "note": "0.4% of earn"
+    },
+    {
+      "metric": "Outstanding points",
+      "value": "About 72 crore points (720 million)",
+      "note": "Average balance 600 x 1.2 million active members"
+    },
+    {
+      "metric": "Outstanding liability at Rs 0.20 per point",
+      "value": "About Rs 14.4 crore",
+      "note": null
+    },
+    {
+      "metric": "Annual redemption cost",
+      "value": "About Rs 11.4 crore",
+      "note": "57 crore x Rs 0.20, about 0.8% of net sales"
+    },
+    {
+      "metric": "Face value of points burned",
+      "value": "About Rs 28.5 crore",
+      "note": "57 crore x Rs 0.50"
+    },
+    {
+      "metric": "Reactive play budget",
+      "value": "Rs 1 crore per month",
+      "note": "Separate from redemption cost"
+    },
+    {
+      "metric": "Baseline promotions (annual)",
+      "value": "About Rs 3.4 crore",
+      "note": "Double Points Weekends, Diwali Fest, New Year Reset, Festive Gifting, Back to College, Cold Coffee Week"
+    },
+    {
+      "metric": "Average points earned per visit",
+      "value": "About 27",
+      "note": "Ticket Rs 320 x 8 points per Rs 100 x campaign uplift"
+    },
+    {
+      "metric": "Average visits to earn a Rs 250 drink",
+      "value": "About 20",
+      "note": "At a Rs 320 ticket and 8 points per Rs 100"
+    },
+    {
+      "metric": "Share of members redeeming in a year",
+      "value": "About 46%",
+      "note": null
+    },
+    {
+      "metric": "Breakage assumption",
+      "value": "About 20%",
+      "note": "Points never redeemed or expired"
+    },
+    {
+      "metric": "Incremental margin assumption on promo visits",
+      "value": "30%",
+      "note": "Used for ROI estimates"
+    }
+  ]
+}

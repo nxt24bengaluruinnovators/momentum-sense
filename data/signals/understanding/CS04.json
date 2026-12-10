@@ -1,0 +1,48 @@
+{
+  "offer_id": "CS04",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "CS04",
+    "summary": "Chai Sutta Bar gives a free snack with two kulhad chai on December 31.",
+    "mechanic": "free_item_or_daypart",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": "snack with two chai",
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-31",
+    "offer_end": "2026-12-31",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T21",
+    "trigger_reason": "A free-item deal in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "free_item_or_daypart"
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "medium",
+      "reason": "A one-day chai freebie in six metros, seen on SMS only."
+    }
+  }
+}

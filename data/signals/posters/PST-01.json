@@ -1,0 +1,54 @@
+{
+  "poster_id": "PST-01",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-01_photo.jpg",
+  "brand": "Starbucks India",
+  "offer_ids": [
+    "SB01"
+  ],
+  "referenced_by": [
+    "EML-009",
+    "WAM-005",
+    "SMS-008"
+  ],
+  "first_seen": "2026-12-08T07:20:00+05:30",
+  "metros": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "2X Stars on every purchase paid with the Starbucks India app on December 24",
+    "offer_start": "2026-12-24",
+    "offer_end": "2026-12-24",
+    "headline": "DOUBLE STARS ON CHRISTMAS EVE",
+    "hindi_line": null,
+    "subline": "Pay with the Starbucks India app on December 24 and earn 2X Stars on every purchase.",
+    "key_terms": "DEC 24 ONLY | PAY WITH THE APP",
+    "badge": "2X STARS",
+    "fine_print": null,
+    "call_to_action": "EARN IN THE APP",
+    "all_text_on_poster": "STARBUCKS INDIA / DOUBLE STARS ON CHRISTMAS EVE / Pay with the Starbucks India app on December 24 and earn 2X Stars on every purchase. / DEC 24 ONLY / PAY WITH THE APP / 2X STARS / EARN IN THE APP / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | STARBUCKS REWARDS",
+    "photo_scene": "Backlit poster on the wall of a metro station underpass, commuters walking past"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

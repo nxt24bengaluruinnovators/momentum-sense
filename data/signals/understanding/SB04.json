@@ -1,0 +1,54 @@
+{
+  "offer_id": "SB04",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SB04",
+    "summary": "Starbucks India: opt in, visit five times between January 4 and 17 (Rs 150 minimum) and earn 150 bonus Stars.",
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": 150,
+      "exclusions": [
+        "opt-in required",
+        "one visit per day"
+      ]
+    },
+    "offer_start": "2027-01-04",
+    "offer_end": "2027-01-17",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A New Year bonus-points streak, the closest trigger to a points bonus around a festive moment.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 25
+    },
+    "covered_by_campaign_id": "CC-2701-02",
+    "relevance": {
+      "level": "high",
+      "reason": "A national two-week visit streak; Roast Republic's New Year Reset (1.5x points and a streak, Jan 4 to 10) already answers it."
+    }
+  }
+}

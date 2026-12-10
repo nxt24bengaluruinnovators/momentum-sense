@@ -1,0 +1,51 @@
+{
+  "poster_id": "PST-04",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-04_photo.jpg",
+  "brand": "Starbucks India",
+  "offer_ids": [
+    "SB06"
+  ],
+  "referenced_by": [
+    "EML-015"
+  ],
+  "first_seen": "2026-12-09T07:35:00+05:30",
+  "metros": [
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "Orders for two earn 2X Stars on February 13 and 14 (teaser, details in January)",
+    "offer_start": "2027-02-13",
+    "offer_end": "2027-02-14",
+    "headline": "2X STARS FOR TWO",
+    "hindi_line": null,
+    "subline": "Bring someone along. On February 13 and 14, orders for two earn 2X Stars. Details in January.",
+    "key_terms": "FEB 13 AND 14 | SAVE THE DATE",
+    "badge": "2X FOR TWO",
+    "fine_print": "Teaser. Final terms in January. Starbucks Rewards members. Synthetic sample creative for the hackathon.",
+    "call_to_action": "SAVE THE DATE",
+    "all_text_on_poster": "STARBUCKS INDIA / VALENTINE'S WEEKEND / 2X STARS FOR TWO / Bring someone along. On February 13 and 14, orders for two earn 2X Stars. Details in January. / FEB 13 AND 14 / SAVE THE DATE / 2X FOR TWO / SAVE THE DATE / Teaser. Final terms in January. Starbucks Rewards members. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | STARBUCKS REWARDS",
+    "photo_scene": "Lit roadside sign at night in the rain, city skyline behind"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

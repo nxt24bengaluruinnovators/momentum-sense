@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "source_sheet": "company:2.12 Sample_Members",
+    "rows": 10,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "member_id",
+      "region_code",
+      "metro",
+      "whatsapp_opt_in",
+      "sms_opt_in",
+      "push_opt_in",
+      "point_balance",
+      "last_visit",
+      "visits_last_12m",
+      "points_expiring_60d",
+      "segments"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "member_id": "M000101",
+      "region_code": "W",
+      "metro": "Mumbai",
+      "whatsapp_opt_in": "Y",
+      "sms_opt_in": "Y",
+      "push_opt_in": "Y",
+      "point_balance": "2140",
+      "last_visit": "2026-12-08",
+      "visits_last_12m": "78",
+      "points_expiring_60d": "0",
+      "segments": "S01|S02|S07|S09"
+    },
+    {
+      "member_id": "M000102",
+      "region_code": "N",
+      "metro": "Delhi NCR",
+      "whatsapp_opt_in": "Y",
+      "sms_opt_in": "Y",
+      "push_opt_in": "N",
+      "point_balance": "3260",
+      "last_visit": "2026-12-09",
+      "visits_last_12m": "80",
+      "points_expiring_60d": "0",
+      "segments": "S01|S02|S09|S11"
+    },
+    {
+      "member_id": "M000103",
+      "region_code": "S",
+      "metro": "Bengaluru",
+      "whatsapp_opt_in": "Y",
+      "sms_opt_in": "Y",
+      "push_opt_in": "Y",
+      "point_balance": "460",
+      "last_visit": "2026-12-07",
+      "visits_last_12m": "34",
+      "points_expiring_60d": "0",
+      "segments": "S01|S03|S16"
+    },
+    {
+      "member_id": "M000104",
+      "region_code": "S",
+      "metro": "Hyderabad",
+      "whatsapp_opt_in": "Y",
+      "sms_opt_in": "N",
+      "push_opt_in": "Y",
+      "point_balance": "470",
+      "last_visit": "2026-12-01",
+      "visits_last_12m": "41",
+      "points_expiring_60d": "0",
+      "segments": "S01|S03|S12|S16"
+    },
+    {
+      "member_id": "M000105",
+      "region_code": "W",
+      "metro": "Pune",
+      "whatsapp_opt_in": "N",
+      "sms_opt_in": "Y",
+      "push_opt_in": "N",
+      "point_balance": "1120",
+      "last_visit": "2026-11-30",
+      "visits_last_12m": "37",
+      "points_expiring_60d": "0",
+      "segments": "S01|S03|S08"
+    },
+    {
+      "member_id": "M000106",
+      "region_code": "N",
+      "metro": "Delhi NCR",
+      "whatsapp_opt_in": "Y",
+      "sms_opt_in": "Y",
+      "push_opt_in": "Y",
+      "point_balance": "720",
+      "last_visit": "2026-12-08",
+      "visits_last_12m": "19",
+      "points_expiring_60d": "0",
+      "segments": "S01|S03|S09|S14"
+    },
+    {
+      "member_id": "M000107",
+      "region_code": "S",
+      "metro": "Chennai",
+      "whatsapp_opt_in": "Y",
+      "sms_opt_in": "Y",
+      "push_opt_in": "N",
+      "point_balance": "290",
+      "last_visit": "2026-11-14",
+      "visits_last_12m": "13",
+      "points_expiring_60d": "0",
+      "segments": "S01|S04|S10|S13|S15"
+    },
+    {
+      "member_id": "M000108",
+      "region_code": "E",
+      "metro": "Kolkata",
+      "whatsapp_opt_in": "N",
+      "sms_opt_in": "Y",
+      "push_opt_in": "N",
+      "point_balance": "60",
+      "last_visit": "2026-10-22",
+      "visits_last_12m": "4",
+      "points_expiring_60d": "0",
+      "segments": "S05"
+    },
+    {
+      "member_id": "M000109",
+      "region_code": "W",
+      "metro": "Ahmedabad",
+      "whatsapp_opt_in": "Y",
+      "sms_opt_in": "N",
+      "push_opt_in": "N",
+      "point_balance": "930",
+      "last_visit": "2026-08-30",
+      "visits_last_12m": "5",
+      "points_expiring_60d": "0",
+      "segments": "S06"
+    },
+    {
+      "member_id": "M000110",
+      "region_code": "N",
+      "metro": "Delhi NCR",
+      "whatsapp_opt_in": "Y",
+      "sms_opt_in": "Y",
+      "push_opt_in": "Y",
+      "point_balance": "380",
+      "last_visit": "2026-12-05",
+      "visits_last_12m": "16",
+      "points_expiring_60d": "0",
+      "segments": "S01|S04|S09|S12"
+    }
+  ]
+}

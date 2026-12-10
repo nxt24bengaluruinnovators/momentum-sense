@@ -1,0 +1,51 @@
+{
+  "offer_id": "TW02",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "TW02",
+    "summary": "Third Wave Coffee sells a Christmas gift box (mug, s'mores, plum cake) for Rs 1,499 until December 24.",
+    "mechanic": "product_launch",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": 1499,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "limited quantity"
+      ]
+    },
+    "offer_start": null,
+    "offer_end": "2026-12-24",
+    "metros": [
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T22",
+    "trigger_reason": "A seasonal gifting product; Roast Republic has plum cake, tumblers and e-gift vouchers.",
+    "condition_fields": {
+      "signal_type": "competitor_product",
+      "roast_republic_equivalent": true
+    },
+    "covered_by_campaign_id": "CC-2612-01",
+    "relevance": {
+      "level": "low",
+      "reason": "Roast Republic's Festive Gifting push (Dec 1 to 23) already covers gifting in this window."
+    }
+  }
+}

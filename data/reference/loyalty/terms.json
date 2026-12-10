@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "source_sheet": "company:2.13 Terms",
+    "rows": 13,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "term_id",
+      "summary"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "term_id": "T01",
+      "summary": "Points have no cash value and cannot be sold or transferred"
+    },
+    {
+      "term_id": "T02",
+      "summary": "Roast Republic may change earn and burn rates with 30 days of notice"
+    },
+    {
+      "term_id": "T03",
+      "summary": "Accounts are for one person; sharing is not permitted"
+    },
+    {
+      "term_id": "T04",
+      "summary": "Fraud or abuse can lead to forfeiture of points and account closure"
+    },
+    {
+      "term_id": "T05",
+      "summary": "Promotions may have regional limits, exclusions, caps and end dates; terms on each offer apply"
+    },
+    {
+      "term_id": "T06",
+      "summary": "Members under 18 need a parent or guardian"
+    },
+    {
+      "term_id": "T07",
+      "summary": "Marketing messages need opt-in; members can opt out at any time by replying STOP"
+    },
+    {
+      "term_id": "T08",
+      "summary": "E-gift voucher purchases do not earn points unless a promotion says so"
+    },
+    {
+      "term_id": "T09",
+      "summary": "Lucky draws and contests need Legal review and may be restricted in some states"
+    },
+    {
+      "term_id": "T10",
+      "summary": "Republic Club is available in India only"
+    },
+    {
+      "term_id": "T11",
+      "summary": "Roast Republic can end the program with 90 days of notice"
+    },
+    {
+      "term_id": "T12",
+      "summary": "Wallet balances follow RBI rules for closed-loop prepaid instruments"
+    },
+    {
+      "term_id": "T13",
+      "summary": "Personal data is handled under the DPDP Act; members can ask for access or deletion"
+    }
+  ]
+}

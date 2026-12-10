@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "source_sheet": "company:3.2 Campaign_Calendar",
+    "rows": 18,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "campaign_id",
+      "name",
+      "start",
+      "end",
+      "status",
+      "mechanic_or_type",
+      "audience",
+      "channels",
+      "notes"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "campaign_id": "CC-2610-01",
+      "name": "Winter menu launch",
+      "start": "Oct 28, 2026",
+      "end": "Oct 28, 2026",
+      "status": "Completed",
+      "mechanic_or_type": "Seasonal",
+      "audience": "All members",
+      "channels": "WhatsApp, push, in-app",
+      "notes": "Gingerbread Latte, Kesar Pistachio Latte, Jaggery Cappuccino"
+    },
+    {
+      "campaign_id": "CC-2611-01",
+      "name": "Diwali Fest",
+      "start": "Nov 5, 2026",
+      "end": "Nov 9, 2026",
+      "status": "Completed",
+      "mechanic_or_type": "2X points",
+      "audience": "All members",
+      "channels": "WhatsApp, SMS, push",
+      "notes": "Executed; results in Campaign_History"
+    },
+    {
+      "campaign_id": "CC-2612-01",
+      "name": "Festive Gifting push",
+      "start": "Dec 1, 2026",
+      "end": "Dec 23, 2026",
+      "status": "Running",
+      "mechanic_or_type": "Voucher reminders and bonus points",
+      "audience": "S11 plus all",
+      "channels": "WhatsApp, push, in-store",
+      "notes": "Last send before Christmas is Dec 23"
+    },
+    {
+      "campaign_id": "CC-2612-02",
+      "name": "Delivery partner weekend",
+      "start": "Dec 11, 2026",
+      "end": "Dec 13, 2026",
+      "status": "Decision pending",
+      "mechanic_or_type": "ZoomEats zero delivery fee",
+      "audience": "S14, S09",
+      "channels": "WhatsApp, push",
+      "notes": "Partner opt-in closes Dec 10 at noon IST"
+    },
+    {
+      "campaign_id": "CC-2612-03",
+      "name": "Double Points Weekend",
+      "start": "Dec 19, 2026",
+      "end": "Dec 20, 2026",
+      "status": "Scheduled",
+      "mechanic_or_type": "2X points all day",
+      "audience": "All members",
+      "channels": "WhatsApp Dec 17 and 18; push Dec 18",
+      "notes": "Baseline promotion; reactive plays must not overlap audience and window"
+    },
+    {
+      "campaign_id": "CC-2612-04",
+      "name": "Capacity guard",
+      "start": "Dec 19, 2026",
+      "end": "Dec 24, 2026",
+      "status": "Constraint",
+      "mechanic_or_type": "Store labour limit",
+      "audience": null,
+      "channels": null,
+      "notes": "Expected visits must not exceed +8% in any region on any day (R30)"
+    },
+    {
+      "campaign_id": "CC-2612-05",
+      "name": "Christmas Day",
+      "start": "Dec 25, 2026",
+      "end": "Dec 25, 2026",
+      "status": "Constraint",
+      "mechanic_or_type": "No promotional sends",
+      "audience": null,
+      "channels": "Service notices allowed",
+      "notes": "R06; stores open normal hours"
+    },
+    {
+      "campaign_id": "CC-2612-07",
+      "name": "New Year's Eve hours",
+      "start": "Dec 31, 2026",
+      "end": "Dec 31, 2026",
+      "status": "Operational",
+      "mechanic_or_type": "Open until 1am in select metros",
+      "audience": "Select metros",
+      "channels": "In-app",
+      "notes": "Operations approves the notice"
+    },
+    {
+      "campaign_id": "CC-2701-01",
+      "name": "New Year's Day",
+      "start": "Jan 1, 2027",
+      "end": "Jan 1, 2027",
+      "status": "Constraint",
+      "mechanic_or_type": "No promotional sends before 10am IST",
+      "audience": null,
+      "channels": "In-app after 10am allowed",
+      "notes": "R06"
+    },
+    {
+      "campaign_id": "CC-2701-02",
+      "name": "New Year Reset",
+      "start": "Jan 4, 2027",
+      "end": "Jan 10, 2027",
+      "status": "Scheduled",
+      "mechanic_or_type": "1.5x points and a streak challenge",
+      "audience": "All members",
+      "channels": "WhatsApp, push, in-app",
+      "notes": "Baseline promotion"
+    },
+    {
+      "campaign_id": "CC-2701-03",
+      "name": "Handcrafted drink price revision",
+      "start": "Jan 11, 2027",
+      "end": "Jan 11, 2027",
+      "status": "Confidential",
+      "mechanic_or_type": "About Rs 10 increase",
+      "audience": "All stores",
+      "channels": "Not communicated",
+      "notes": "Do not reference prices, freezes or matching (R17)"
+    },
+    {
+      "campaign_id": "CC-2701-04",
+      "name": "Lohri content",
+      "start": "Jan 13, 2027",
+      "end": "Jan 13, 2027",
+      "status": "Planned",
+      "mechanic_or_type": "Cultural content and a points offer",
+      "audience": "North",
+      "channels": "WhatsApp, social",
+      "notes": "5 working days of Brand review (R16)"
+    },
+    {
+      "campaign_id": "CC-2701-05",
+      "name": "Makar Sankranti and Pongal",
+      "start": "Jan 14, 2027",
+      "end": "Jan 17, 2027",
+      "status": "Planned",
+      "mechanic_or_type": "Regional festive content",
+      "audience": "West, South",
+      "channels": "WhatsApp, social",
+      "notes": "Dates follow regional calendars; verify; Brand review (R16)"
+    },
+    {
+      "campaign_id": "CC-2701-06",
+      "name": "Republic Day",
+      "start": "Jan 25, 2027",
+      "end": "Jan 26, 2027",
+      "status": "In planning",
+      "mechanic_or_type": "2X points on Jan 26",
+      "audience": "All members",
+      "channels": "WhatsApp, push, in-app",
+      "notes": "Tricolour palette only (R34); no promotional sends before 10am on Jan 26 (R06)"
+    },
+    {
+      "campaign_id": "CC-2701-07",
+      "name": "Martyrs' Day",
+      "start": "Jan 30, 2027",
+      "end": "Jan 30, 2027",
+      "status": "Constraint",
+      "mechanic_or_type": "No promotions",
+      "audience": null,
+      "channels": null,
+      "notes": "Day of remembrance (R15)"
+    },
+    {
+      "campaign_id": "CC-2702-01",
+      "name": "Valentine's Day",
+      "start": "Feb 12, 2027",
+      "end": "Feb 14, 2027",
+      "status": "In planning",
+      "mechanic_or_type": "Coffee-for-two combo and 2X points for two",
+      "audience": "S08, S03, S09",
+      "channels": "WhatsApp, push, in-app",
+      "notes": "Valentine's Day is Sunday Feb 14; not yet committed"
+    },
+    {
+      "campaign_id": "CC-2702-02",
+      "name": "Kesar Pistachio Latte ends",
+      "start": "Feb 28, 2027",
+      "end": "Feb 28, 2027",
+      "status": "Operational",
+      "mechanic_or_type": "Seasonal item ends",
+      "audience": null,
+      "channels": null,
+      "notes": null
+    },
+    {
+      "campaign_id": "CC-2703-01",
+      "name": "Holi content",
+      "start": "Mar 22, 2027",
+      "end": "Mar 22, 2027",
+      "status": "Planned",
+      "mechanic_or_type": "Cultural content",
+      "audience": "All members",
+      "channels": "WhatsApp, social",
+      "notes": "Date follows the festival calendar; verify"
+    }
+  ]
+}

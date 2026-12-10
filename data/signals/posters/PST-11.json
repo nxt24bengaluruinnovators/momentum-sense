@@ -1,0 +1,49 @@
+{
+  "poster_id": "PST-11",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-11_photo.jpg",
+  "brand": "Chaayos",
+  "offer_ids": [
+    "CH04"
+  ],
+  "referenced_by": [
+    "EML-016",
+    "SMS-013",
+    "SMS-022",
+    "WAM-013"
+  ],
+  "first_seen": "2026-12-09T07:39:00+05:30",
+  "metros": [
+    "Delhi NCR"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "Lohri chai with gajak for Rs 199 on January 13 (teaser, North India cafes)",
+    "offer_start": "2027-01-13",
+    "offer_end": "2027-01-13",
+    "headline": "LOHRI CHAI + GAJAK",
+    "hindi_line": "लोहड़ी की लख-लख बधाइयाँ",
+    "subline": "Save the date. Lohri chai with gajak for Rs 199 on January 13. Lohri ki lakh lakh vadhaiyan!",
+    "key_terms": "WED JAN 13 | SAVE THE DATE",
+    "badge": "Rs 199 CHAI + GAJAK",
+    "fine_print": "Teaser. Final terms in January. North India cafes. Synthetic sample creative for the hackathon.",
+    "call_to_action": "SAVE THE DATE",
+    "all_text_on_poster": "CHAAYOS / LOHRI, JANUARY 13 / लोहड़ी की लख-लख बधाइयाँ / LOHRI CHAI + GAJAK / Save the date. Lohri chai with gajak for Rs 199 on January 13. Lohri ki lakh lakh vadhaiyan! / WED JAN 13 / SAVE THE DATE / Rs 199 CHAI + GAJAK / SAVE THE DATE / Teaser. Final terms in January. North India cafes. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | CHAAYOS APP",
+    "photo_scene": "Hanging banner inside a mall atrium, shoppers in silhouette"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

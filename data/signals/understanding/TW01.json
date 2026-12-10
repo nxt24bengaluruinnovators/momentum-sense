@@ -1,0 +1,50 @@
+{
+  "offer_id": "TW01",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "TW01",
+    "summary": "Third Wave Coffee's winter menu brings back the Tiramisu Frappe, peppermint drinks and festive bakes, ordered in its app.",
+    "mechanic": "product_launch",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "while stocks last",
+        "menu varies by cafe"
+      ]
+    },
+    "offer_start": null,
+    "offer_end": null,
+    "metros": [
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T22",
+    "trigger_reason": "A seasonal menu from a competitor, and Roast Republic sells winter equivalents (Gingerbread Latte, Kesar Pistachio Latte, Jaggery Cappuccino).",
+    "condition_fields": {
+      "signal_type": "competitor_product",
+      "roast_republic_equivalent": true
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "medium",
+      "reason": "A cheap menu spotlight can keep Roast Republic's own winter drinks in view; the competitor menu is routine but national."
+    }
+  }
+}

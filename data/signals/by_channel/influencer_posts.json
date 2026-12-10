@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "source_sheet": "comp_signals:Influencer_Posts",
+    "rows": 0,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "post_id",
+      "platform",
+      "creator_handle_synthetic_creator",
+      "creator_name",
+      "followers",
+      "niche",
+      "posted_at",
+      "language",
+      "sponsorship",
+      "disclosure_tags",
+      "caption_or_transcript",
+      "brands_mentioned",
+      "offer_ids",
+      "link",
+      "likes",
+      "comments",
+      "views",
+      "provenance"
+    ],
+    "note": "EMPTY in the pack: header only"
+  },
+  "rows": []
+}

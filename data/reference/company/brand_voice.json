@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "source_sheet": "company:1.5 Brand_Voice",
+    "rows": 19,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "type",
+      "guidance_or_example",
+      "note"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "type": "Pillar",
+      "guidance_or_example": "Craft",
+      "note": "We care about the details of a good cup."
+    },
+    {
+      "type": "Pillar",
+      "guidance_or_example": "Adda",
+      "note": "We are a place to meet, talk and linger."
+    },
+    {
+      "type": "Pillar",
+      "guidance_or_example": "Comfort",
+      "note": "Warm, familiar, a pause in a busy day."
+    },
+    {
+      "type": "Pillar",
+      "guidance_or_example": "Everyday ritual",
+      "note": "Your usual, made well."
+    },
+    {
+      "type": "Tone",
+      "guidance_or_example": "Warm, witty, desi. Short sentences. Hinglish is welcome in WhatsApp, SMS and social. Talk to one person.",
+      "note": null
+    },
+    {
+      "type": "Punctuation",
+      "guidance_or_example": "At most one exclamation mark per message; at most one emoji per WhatsApp message.",
+      "note": null
+    },
+    {
+      "type": "Words we use",
+      "guidance_or_example": "chai-time, adda, your usual, on us, bonus points, Republic Points",
+      "note": null
+    },
+    {
+      "type": "Words we avoid",
+      "guidance_or_example": "cheapest, lowest price, price match, killer deal, mental-health terms, religious claims, competitor names",
+      "note": null
+    },
+    {
+      "type": "Languages",
+      "guidance_or_example": "English by default; Hinglish for North and West; Tamil, Kannada and Telugu greetings for the South; Bengali for Kolkata festive content",
+      "note": null
+    },
+    {
+      "type": "Channel style: WhatsApp",
+      "guidance_or_example": "Under 300 characters; one call-to-action button; approved template only",
+      "note": null
+    },
+    {
+      "type": "Channel style: SMS",
+      "guidance_or_example": "Under 160 characters in English (70 in Hindi or Unicode); DLT sender ID first; end with the opt-out text",
+      "note": null
+    },
+    {
+      "type": "Channel style: email",
+      "guidance_or_example": "Subject under 45 characters; preheader under 90; one call to action",
+      "note": null
+    },
+    {
+      "type": "Channel style: social",
+      "guidance_or_example": "One idea per post; reels under 30 seconds; no more than 3 hashtags",
+      "note": null
+    },
+    {
+      "type": "On-brand",
+      "guidance_or_example": "Cold wave in Delhi? Order ahead, pick up warm. 2X Republic Points till 8pm.",
+      "note": "Weather play"
+    },
+    {
+      "type": "On-brand",
+      "guidance_or_example": "Aap ek free drink se bas 100 points door ho! Is hafte aaiye, baaki hum sambhal lenge.",
+      "note": "Reward nudge, Hinglish"
+    },
+    {
+      "type": "On-brand",
+      "guidance_or_example": "Gingerbread Latte is back till Jan 5. Same adda, festive twist.",
+      "note": "Seasonal"
+    },
+    {
+      "type": "Off-brand",
+      "guidance_or_example": "[Competitor] walon, ab yahin aao, sabse sasta!!!",
+      "note": "Names a competitor, price claim (R12, R17)"
+    },
+    {
+      "type": "Off-brand",
+      "guidance_or_example": "Feeling low this Monday? Treat yourself.",
+      "note": "Mental-health framing (R14)"
+    },
+    {
+      "type": "Off-brand",
+      "guidance_or_example": "Wrap our flag around your cup this Republic Day.",
+      "note": "National flag use (R34)"
+    }
+  ]
+}

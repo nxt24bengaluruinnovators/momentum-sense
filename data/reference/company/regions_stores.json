@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "source_sheet": "company:1.2 Regions_Stores",
+    "rows": 4,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "region_code",
+      "region",
+      "states",
+      "stores",
+      "active_members",
+      "share_of_members_pct",
+      "members_per_store"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "region_code": "N",
+      "region": "North",
+      "states": "Delhi NCR, Punjab, Haryana, Rajasthan, Uttar Pradesh, Uttarakhand, Chandigarh",
+      "stores": "130",
+      "active_members": "330000",
+      "share_of_members_pct": "27.5",
+      "members_per_store": "2538"
+    },
+    {
+      "region_code": "S",
+      "region": "South",
+      "states": "Karnataka, Telangana, Tamil Nadu, Kerala, Andhra Pradesh",
+      "stores": "150",
+      "active_members": "370000",
+      "share_of_members_pct": "30.8",
+      "members_per_store": "2467"
+    },
+    {
+      "region_code": "E",
+      "region": "East",
+      "states": "West Bengal, Odisha, Assam, Bihar, Jharkhand",
+      "stores": "50",
+      "active_members": "110000",
+      "share_of_members_pct": "9.2",
+      "members_per_store": "2200"
+    },
+    {
+      "region_code": "W",
+      "region": "West",
+      "states": "Maharashtra, Gujarat, Goa, Madhya Pradesh",
+      "stores": "150",
+      "active_members": "390000",
+      "share_of_members_pct": "32.5",
+      "members_per_store": "2600"
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+{
+  "meta": {
+    "built_at": "2026-12-10T13:47:28",
+    "rows": 45
+  },
+  "rows": [
+    {
+      "file": "reference/actions/action_library.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 4.1 Action_Library"
+      ],
+      "rows": 18,
+      "note": ""
+    },
+    {
+      "file": "reference/actions/triggers.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 4.2 Triggers"
+      ],
+      "rows": 32,
+      "note": ""
+    },
+    {
+      "file": "reference/rules/guardrails.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.14 Guardrails"
+      ],
+      "rows": 34,
+      "note": ""
+    },
+    {
+      "file": "reference/rules/budget.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.15 Budget"
+      ],
+      "rows": 3,
+      "note": ""
+    },
+    {
+      "file": "reference/rules/channels_comms.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.8 Channels_Comms"
+      ],
+      "rows": 8,
+      "note": ""
+    },
+    {
+      "file": "reference/rules/campaign_calendar.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 3.2 Campaign_Calendar"
+      ],
+      "rows": 18,
+      "note": ""
+    },
+    {
+      "file": "reference/rules/org_approvals.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.7 Org_Approvals"
+      ],
+      "rows": 23,
+      "note": ""
+    },
+    {
+      "file": "reference/company/company_profile.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.1 Company_Profile"
+      ],
+      "rows": 28,
+      "note": ""
+    },
+    {
+      "file": "reference/company/regions_stores.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.2 Regions_Stores"
+      ],
+      "rows": 4,
+      "note": ""
+    },
+    {
+      "file": "reference/company/metros.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.3 Metros"
+      ],
+      "rows": 12,
+      "note": ""
+    },
+    {
+      "file": "reference/company/menu_pricing.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.4 Menu_Pricing"
+      ],
+      "rows": 31,
+      "note": ""
+    },
+    {
+      "file": "reference/company/brand_voice.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.5 Brand_Voice"
+      ],
+      "rows": 19,
+      "note": ""
+    },
+    {
+      "file": "reference/company/segments.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.6 Segments"
+      ],
+      "rows": 16,
+      "note": ""
+    },
+    {
+      "file": "reference/company/systems.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.8 Systems"
+      ],
+      "rows": 13,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/loyalty_overview.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.1 Loyalty_Overview"
+      ],
+      "rows": 25,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/member_benefits.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.2 Member_Benefits"
+      ],
+      "rows": 8,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/earn_rules.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.3 Earn_Rules"
+      ],
+      "rows": 18,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/burn_catalog.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.4 Burn_Catalog"
+      ],
+      "rows": 16,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/expiry_rules.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.5 Expiry_Rules"
+      ],
+      "rows": 11,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/economics.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.6 Economics"
+      ],
+      "rows": 15,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/promo_mechanics.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.7 Promo_Mechanics"
+      ],
+      "rows": 11,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/lifecycle_journeys.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.9 Lifecycle_Journeys"
+      ],
+      "rows": 10,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/partners.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.10 Partners"
+      ],
+      "rows": 11,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/data_model.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.11 Data_Model"
+      ],
+      "rows": 11,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/sample_members.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.12 Sample_Members"
+      ],
+      "rows": 10,
+      "note": ""
+    },
+    {
+      "file": "reference/loyalty/terms.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.13 Terms"
+      ],
+      "rows": 13,
+      "note": ""
+    },
+    {
+      "file": "reference/promotions/always_on.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 3.1 Always_On"
+      ],
+      "rows": 9,
+      "note": ""
+    },
+    {
+      "file": "reference/promotions/campaign_history.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 3.3 Campaign_History"
+      ],
+      "rows": 69,
+      "note": ""
+    },
+    {
+      "file": "reference/promotions/creative_templates.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 3.4 Creative_Templates"
+      ],
+      "rows": 12,
+      "note": ""
+    },
+    {
+      "file": "reference/competitors/brands.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Info.xlsx :: 1_Brands"
+      ],
+      "rows": 7,
+      "note": ""
+    },
+    {
+      "file": "reference/competitors/loyalty_programs.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Info.xlsx :: 2_Loyalty_Programs"
+      ],
+      "rows": 7,
+      "note": ""
+    },
+    {
+      "file": "reference/competitors/real_references.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Real_References"
+      ],
+      "rows": 13,
+      "note": ""
+    },
+    {
+      "file": "reference/competitors/seed_accounts.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Seed_Accounts"
+      ],
+      "rows": 8,
+      "note": ""
+    },
+    {
+      "file": "signals/by_channel/emails.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Emails"
+      ],
+      "rows": 29,
+      "note": ""
+    },
+    {
+      "file": "signals/by_channel/sms.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: SMS"
+      ],
+      "rows": 23,
+      "note": ""
+    },
+    {
+      "file": "signals/by_channel/whatsapp.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: WhatsApp"
+      ],
+      "rows": 14,
+      "note": ""
+    },
+    {
+      "file": "signals/by_channel/social_posts.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Social_Posts"
+      ],
+      "rows": 0,
+      "note": "EMPTY in the pack: header only"
+    },
+    {
+      "file": "signals/by_channel/influencer_posts.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Influencer_Posts"
+      ],
+      "rows": 0,
+      "note": "EMPTY in the pack: header only"
+    },
+    {
+      "file": "signals/by_channel/blog_posts.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Blog_Posts"
+      ],
+      "rows": 0,
+      "note": "EMPTY in the pack: header only"
+    },
+    {
+      "file": "signals/signals.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Emails",
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: SMS",
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: WhatsApp"
+      ],
+      "rows": 66,
+      "note": "Social_Posts, Influencer_Posts and Blog_Posts are empty in the pack"
+    },
+    {
+      "file": "signals/offers.json",
+      "sources": [
+        "signals/signals.json"
+      ],
+      "rows": 31,
+      "note": ""
+    },
+    {
+      "file": "reference/competitors/profiles.json",
+      "sources": [
+        "NXT24_N5_India_Part2_Competitor_Info.xlsx :: 1_Brands",
+        "NXT24_N5_India_Part2_Competitor_Info.xlsx :: 2_Loyalty_Programs",
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Real_References",
+        "NXT24_N5_India_Part2_Competitor_Signals_Real_Brands.xlsx :: Seed_Accounts"
+      ],
+      "rows": 7,
+      "note": ""
+    },
+    {
+      "file": "reference/company/brand_summary.md",
+      "rows": null,
+      "note": "hand-written prompt text",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.1 Company_Profile",
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.5 Brand_Voice",
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 2.1 Loyalty_Overview"
+      ]
+    },
+    {
+      "file": "reference/rules/key_dates.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: README"
+      ],
+      "rows": 10,
+      "note": ""
+    },
+    {
+      "file": "config/runtime.json",
+      "rows": null,
+      "note": "config object, not rows",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: README"
+      ]
+    }
+  ]
+}

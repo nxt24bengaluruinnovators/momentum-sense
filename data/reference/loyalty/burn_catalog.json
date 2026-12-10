@@ -1,0 +1,163 @@
+{
+  "meta": {
+    "source_sheet": "company:2.4 Burn_Catalog",
+    "rows": 16,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "reward_id",
+      "reward_name",
+      "points_cost",
+      "face_value_inr",
+      "estimated_cost_to_roast_republic_inr",
+      "max_per_day",
+      "notes"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "reward_id": "R01",
+      "reward_name": "Handcrafted drink",
+      "points_cost": "500",
+      "face_value_inr": "250",
+      "estimated_cost_to_roast_republic_inr": "90",
+      "max_per_day": "2 per day",
+      "notes": "Most redeemed reward"
+    },
+    {
+      "reward_id": "R02",
+      "reward_name": "Snack or bakery item",
+      "points_cost": "280",
+      "face_value_inr": "140",
+      "estimated_cost_to_roast_republic_inr": "55",
+      "max_per_day": "2 per day",
+      "notes": null
+    },
+    {
+      "reward_id": "R03",
+      "reward_name": "Add-on (extra shot, oat milk, syrup, cold foam)",
+      "points_cost": "100",
+      "face_value_inr": "50",
+      "estimated_cost_to_roast_republic_inr": "18",
+      "max_per_day": "3 per day",
+      "notes": "Protein Cold Foam only in pilot stores"
+    },
+    {
+      "reward_id": "R04",
+      "reward_name": "Small filter coffee or chai",
+      "points_cost": "160",
+      "face_value_inr": "80",
+      "estimated_cost_to_roast_republic_inr": "28",
+      "max_per_day": "2 per day",
+      "notes": null
+    },
+    {
+      "reward_id": "R05",
+      "reward_name": "Sandwich",
+      "points_cost": "650",
+      "face_value_inr": "325",
+      "estimated_cost_to_roast_republic_inr": "120",
+      "max_per_day": "1 per day",
+      "notes": "Veg and non-veg options"
+    },
+    {
+      "reward_id": "R06",
+      "reward_name": "Whole beans or filter powder 250g",
+      "points_cost": "1400",
+      "face_value_inr": "700",
+      "estimated_cost_to_roast_republic_inr": "250",
+      "max_per_day": "1 per day",
+      "notes": null
+    },
+    {
+      "reward_id": "R07",
+      "reward_name": "Tumbler",
+      "points_cost": "2000",
+      "face_value_inr": "1000",
+      "estimated_cost_to_roast_republic_inr": "380",
+      "max_per_day": "1 per day",
+      "notes": null
+    },
+    {
+      "reward_id": "R08",
+      "reward_name": "Donate to Meals for Many",
+      "points_cost": "100",
+      "face_value_inr": "50",
+      "estimated_cost_to_roast_republic_inr": "50",
+      "max_per_day": "5 per day",
+      "notes": "Each 100 points is a Rs 50 donation"
+    },
+    {
+      "reward_id": "R09",
+      "reward_name": "Size upgrade",
+      "points_cost": "80",
+      "face_value_inr": "40",
+      "estimated_cost_to_roast_republic_inr": "15",
+      "max_per_day": "3 per day",
+      "notes": null
+    },
+    {
+      "reward_id": "R10",
+      "reward_name": "Delivery fee waiver (ZoomEats)",
+      "points_cost": "160",
+      "face_value_inr": "80",
+      "estimated_cost_to_roast_republic_inr": "80",
+      "max_per_day": "1 per day",
+      "notes": "Linked account required"
+    },
+    {
+      "reward_id": "R11",
+      "reward_name": "E-gift voucher Rs 250",
+      "points_cost": "1000",
+      "face_value_inr": "250",
+      "estimated_cost_to_roast_republic_inr": "250",
+      "max_per_day": "2 per month",
+      "notes": "Higher cost; not promoted"
+    },
+    {
+      "reward_id": "R12",
+      "reward_name": "Festive tin of filter coffee powder",
+      "points_cost": "1600",
+      "face_value_inr": "800",
+      "estimated_cost_to_roast_republic_inr": "300",
+      "max_per_day": "1 per day",
+      "notes": "Seasonal; limited stock"
+    },
+    {
+      "reward_id": "R13",
+      "reward_name": "Free refill pass (30 days)",
+      "points_cost": "240",
+      "face_value_inr": "0",
+      "estimated_cost_to_roast_republic_inr": "40",
+      "max_per_day": "1 per month",
+      "notes": null
+    },
+    {
+      "reward_id": "R14",
+      "reward_name": "Birthday drink (free)",
+      "points_cost": "0",
+      "face_value_inr": "250",
+      "estimated_cost_to_roast_republic_inr": "90",
+      "max_per_day": "1 per year",
+      "notes": "Not a points redemption"
+    },
+    {
+      "reward_id": "R15",
+      "reward_name": "Mystery reward",
+      "points_cost": "200",
+      "face_value_inr": "100",
+      "estimated_cost_to_roast_republic_inr": "38",
+      "max_per_day": "1 per day",
+      "notes": "Random drink, snack or add-on"
+    },
+    {
+      "reward_id": "R16",
+      "reward_name": "Lunch combo",
+      "points_cost": "900",
+      "face_value_inr": "450",
+      "estimated_cost_to_roast_republic_inr": "170",
+      "max_per_day": "1 per day",
+      "notes": "Lunch stores only"
+    }
+  ]
+}

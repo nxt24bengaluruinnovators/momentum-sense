@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "source_sheet": "company:1.8 Systems",
+    "rows": 13,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "capability",
+      "system",
+      "notes"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "capability": "Point of sale",
+      "system": "StoreLine POS",
+      "notes": "All stores; sends every transaction to the loyalty engine within 60 seconds"
+    },
+    {
+      "capability": "Loyalty engine",
+      "system": "RepublicCore",
+      "notes": "Accounts, earn and burn rules, ledger, expiry, wallet"
+    },
+    {
+      "capability": "Customer data platform",
+      "system": "MemberHub",
+      "notes": "Identity (mobile number first), consent, segments, audiences, holdouts"
+    },
+    {
+      "capability": "Mobile app",
+      "system": "Roast Republic app (iOS and Android)",
+      "notes": "Mobile order and pay, offers, wallet, UPI"
+    },
+    {
+      "capability": "WhatsApp",
+      "system": "ChatBridge (WhatsApp Business API provider)",
+      "notes": "Marketing, utility and care templates; verified business profile"
+    },
+    {
+      "capability": "SMS",
+      "system": "TextRoute with DLT-registered headers",
+      "notes": "Promotional and transactional SMS; sender IDs RSTREP and RSTRPC"
+    },
+    {
+      "capability": "Email",
+      "system": "MailPilot",
+      "notes": "Marketing and service email"
+    },
+    {
+      "capability": "Push",
+      "system": "NotifyHub",
+      "notes": "Push notifications and in-app messages"
+    },
+    {
+      "capability": "Social listening",
+      "system": "Listenwell",
+      "notes": "Brand and competitor monitoring across Instagram, YouTube, Facebook, X and WhatsApp Channels"
+    },
+    {
+      "capability": "Competitive seed accounts",
+      "system": "8 seed phones and mailboxes in 8 metros",
+      "notes": "Receive competitor WhatsApp, SMS and emails"
+    },
+    {
+      "capability": "Analytics",
+      "system": "Insightboard",
+      "notes": "Dashboards and measurement"
+    },
+    {
+      "capability": "Delivery",
+      "system": "ZoomEats",
+      "notes": "Third-party delivery; promotions need partner opt-in"
+    },
+    {
+      "capability": "Payments",
+      "system": "PayBridge",
+      "notes": "UPI, cards, wallet and e-gift vouchers"
+    }
+  ]
+}

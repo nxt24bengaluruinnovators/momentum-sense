@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "source_sheet": "comp_signals:Social_Posts",
+    "rows": 0,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "post_id",
+      "platform",
+      "account",
+      "brand",
+      "posted_at",
+      "post_type",
+      "language",
+      "caption_or_text",
+      "hashtags",
+      "media_description",
+      "poster_id",
+      "likes_or_reactions",
+      "comments",
+      "shares_reposts_or_forwards",
+      "views",
+      "extra",
+      "offer_id",
+      "provenance"
+    ],
+    "note": "EMPTY in the pack: header only"
+  },
+  "rows": []
+}

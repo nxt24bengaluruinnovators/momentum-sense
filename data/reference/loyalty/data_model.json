@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "source_sheet": "company:2.11 Data_Model",
+    "rows": 11,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "entity",
+      "fields"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "entity": "Member",
+      "fields": "member_id; mobile_number_hash; join_date; region_code; metro; state; age_band; consent_whatsapp; consent_sms; consent_email; consent_push; created_channel"
+    },
+    {
+      "entity": "Account",
+      "fields": "member_id; point_balance; lifetime_points; last_earn_date; last_visit_date; visits_last_12m; points_expiring_60d"
+    },
+    {
+      "entity": "LedgerEvent",
+      "fields": "ledger_id; member_id; event_type (earn, burn, bonus, expire, adjust); event_datetime; region_code; channel; net_spend_inr; points_delta; balance_after; reward_id; promo_id"
+    },
+    {
+      "entity": "Reward",
+      "fields": "reward_id; name; points_cost; face_value_inr; cost_to_roast_republic_inr; max_per_day"
+    },
+    {
+      "entity": "Campaign",
+      "fields": "campaign_id; name; action_id; mechanic_id; start_date; end_date; segment_id; region_scope; audience_size; holdout_pct; cost_inr; status"
+    },
+    {
+      "entity": "Offer",
+      "fields": "offer_id; campaign_id; terms_text; multiplier; bonus_points; caps; exclusions; start_date; end_date"
+    },
+    {
+      "entity": "Segment",
+      "fields": "segment_id; name; definition; member_count; consent rates by channel; avg_weekly_visits; avg_ticket_inr"
+    },
+    {
+      "entity": "ConsentRecord",
+      "fields": "member_id; channel; status; changed_at; source"
+    },
+    {
+      "entity": "Template",
+      "fields": "template_id; channel; dlt_template_id or whatsapp_template_name; language; approved_on"
+    },
+    {
+      "entity": "Signal",
+      "fields": "signal_id; source; captured_at; text; region; competitor; confidence"
+    },
+    {
+      "entity": "Store",
+      "fields": "store_id; region_code; metro; state; format; hours; veg_only_flag"
+    }
+  ]
+}

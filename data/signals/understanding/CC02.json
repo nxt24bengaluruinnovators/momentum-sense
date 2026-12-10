@@ -1,0 +1,52 @@
+{
+  "offer_id": "CC02",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "CC02",
+    "summary": "Cafe Coffee Day gives 250 bonus Beans on a Rs 2,000 e-gift card bought by December 24, limit 2 per member.",
+    "mechanic": "gift_voucher",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": 2000,
+      "exclusions": [
+        "limit 2 per member",
+        "not redeemable on combos"
+      ]
+    },
+    "offer_start": null,
+    "offer_end": "2026-12-24",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T11",
+    "trigger_reason": "A competitor gift voucher bonus in the December festive season.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "theme": "gift_voucher"
+    },
+    "covered_by_campaign_id": "CC-2612-01",
+    "relevance": {
+      "level": "medium",
+      "reason": "Gift-card buyers matter in December, but Roast Republic's Festive Gifting push already gives voucher bonus points until Dec 23."
+    }
+  }
+}

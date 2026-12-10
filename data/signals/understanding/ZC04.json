@@ -1,0 +1,49 @@
+{
+  "offer_id": "ZC04",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "ZC04",
+    "summary": "Zepto Cafe sells a winter combo of Vietnamese cold coffee and a samosa for Rs 129.",
+    "mechanic": "price_cut",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": 129,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": null,
+    "offer_end": null,
+    "metros": [
+      "Ahmedabad",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T02",
+    "trigger_reason": "A low-price combo from a competitor in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_pricing",
+      "change": "price_cut",
+      "overlap_regions_min": 4
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "low",
+      "reason": "A delivery-only quick-commerce combo with no dates; little overlap with in-store visits."
+    }
+  }
+}

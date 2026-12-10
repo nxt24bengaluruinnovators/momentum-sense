@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "source_sheet": "company:1.3 Metros",
+    "rows": 12,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "metro",
+      "region_code",
+      "states",
+      "stores",
+      "active_members"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "metro": "Delhi NCR",
+      "region_code": "N",
+      "states": "Delhi, Haryana, Uttar Pradesh",
+      "stores": "96",
+      "active_members": "239900"
+    },
+    {
+      "metro": "Mumbai",
+      "region_code": "W",
+      "states": "Maharashtra",
+      "stores": "62",
+      "active_members": "158600"
+    },
+    {
+      "metro": "Pune",
+      "region_code": "W",
+      "states": "Maharashtra",
+      "stores": "34",
+      "active_members": "93800"
+    },
+    {
+      "metro": "Ahmedabad",
+      "region_code": "W",
+      "states": "Gujarat",
+      "stores": "24",
+      "active_members": "60100"
+    },
+    {
+      "metro": "Bengaluru",
+      "region_code": "S",
+      "states": "Karnataka",
+      "stores": "58",
+      "active_members": "146700"
+    },
+    {
+      "metro": "Hyderabad",
+      "region_code": "S",
+      "states": "Telangana",
+      "stores": "38",
+      "active_members": "97800"
+    },
+    {
+      "metro": "Chennai",
+      "region_code": "S",
+      "states": "Tamil Nadu",
+      "stores": "28",
+      "active_members": "65800"
+    },
+    {
+      "metro": "Kolkata",
+      "region_code": "E",
+      "states": "West Bengal",
+      "stores": "34",
+      "active_members": "86100"
+    },
+    {
+      "metro": "Rest of North",
+      "region_code": "N",
+      "states": "various",
+      "stores": "34",
+      "active_members": "90100"
+    },
+    {
+      "metro": "Rest of South",
+      "region_code": "S",
+      "states": "various",
+      "stores": "26",
+      "active_members": "59700"
+    },
+    {
+      "metro": "Rest of East",
+      "region_code": "E",
+      "states": "various",
+      "stores": "16",
+      "active_members": "23900"
+    },
+    {
+      "metro": "Rest of West",
+      "region_code": "W",
+      "states": "various",
+      "stores": "30",
+      "active_members": "77500"
+    }
+  ]
+}

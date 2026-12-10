@@ -1,0 +1,55 @@
+{
+  "poster_id": "PST-06",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-06_photo.jpg",
+  "brand": "Cafe Coffee Day",
+  "offer_ids": [
+    "CC03"
+  ],
+  "referenced_by": [
+    "WAM-010",
+    "SMS-015",
+    "EML-029"
+  ],
+  "first_seen": "2026-12-09T10:35:00+05:30",
+  "metros": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "3X Beans on app payments between 6pm and midnight on December 31, maximum 300 bonus Beans",
+    "offer_start": "2026-12-31",
+    "offer_end": "2026-12-31",
+    "headline": "3X BEANS TONIGHT",
+    "hindi_line": "नया साल मुबारक",
+    "subline": "Earn 3X Beans on app payments between 6pm and midnight on December 31. Maximum 300 bonus Beans.",
+    "key_terms": "DEC 31 | 6PM TO MIDNIGHT",
+    "badge": "3X BEANS",
+    "fine_print": "App payments only. One bonus per bill. Maximum 300 bonus Beans. Synthetic sample creative for the hackathon.",
+    "call_to_action": "EARN IN THE APP",
+    "all_text_on_poster": "CAFE COFFEE DAY / NEW YEAR'S EVE / नया साल मुबारक / 3X BEANS TONIGHT / Earn 3X Beans on app payments between 6pm and midnight on December 31. Maximum 300 bonus Beans. / DEC 31 / 6PM TO MIDNIGHT / 3X BEANS / EARN IN THE APP / App payments only. One bonus per bill. Maximum 300 bonus Beans. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | CCD BEANS",
+    "photo_scene": "Lit roadside sign at night in the rain, city skyline behind"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

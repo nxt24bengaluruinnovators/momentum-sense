@@ -1,0 +1,53 @@
+{
+  "offer_id": "SB02",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SB02",
+    "summary": "Starbucks India gives 100 bonus Stars on Rs 2,000 or more in e-gift cards bought December 14 to 23, limit 2 per member.",
+    "mechanic": "gift_voucher",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": 2000,
+      "exclusions": [
+        "limit 2 per member",
+        "gift card purchases do not earn base Stars"
+      ]
+    },
+    "offer_start": "2026-12-14",
+    "offer_end": "2026-12-23",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T11",
+    "trigger_reason": "A competitor gift voucher bonus in the December festive season.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "theme": "gift_voucher"
+    },
+    "covered_by_campaign_id": "CC-2612-01",
+    "relevance": {
+      "level": "medium",
+      "reason": "Same window and audience as Roast Republic's running Festive Gifting push, which already offers voucher bonus points."
+    }
+  }
+}

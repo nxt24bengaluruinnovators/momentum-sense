@@ -1,0 +1,54 @@
+{
+  "poster_id": "PST-09",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-09_photo.jpg",
+  "brand": "Third Wave Coffee",
+  "offer_ids": [
+    "TW03"
+  ],
+  "referenced_by": [
+    "WAM-009",
+    "EML-024",
+    "SMS-020"
+  ],
+  "first_seen": "2026-12-09T09:14:00+05:30",
+  "metros": [
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "Rs 100 off app orders above Rs 499 from December 21 to 27",
+    "offer_start": "2026-12-21",
+    "offer_end": "2026-12-27",
+    "headline": "Rs 100 OFF APP ORDERS",
+    "hindi_line": null,
+    "subline": "Get Rs 100 off on app orders above Rs 499 from December 21 to 27.",
+    "key_terms": "DEC 21 TO 27 | APP ORDERS ABOVE Rs 499",
+    "badge": "Rs 100 OFF",
+    "fine_print": "App orders only. One use per user per day. Excludes gift boxes. Synthetic sample creative for the hackathon.",
+    "call_to_action": "SEE THE OFFER",
+    "all_text_on_poster": "THIRD WAVE COFFEE / CHRISTMAS WEEK / Rs 100 OFF APP ORDERS / Get Rs 100 off on app orders above Rs 499 from December 21 to 27. / DEC 21 TO 27 / APP ORDERS ABOVE Rs 499 / Rs 100 OFF / SEE THE OFFER / App orders only. One use per user per day. Excludes gift boxes. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | THIRD WAVE APP",
+    "photo_scene": "Highway billboard at dusk, cars on the road"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

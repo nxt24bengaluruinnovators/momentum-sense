@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "source_sheet": "company:3.1 Always_On",
+    "rows": 9,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "program_id",
+      "name",
+      "audience",
+      "mechanic",
+      "channels",
+      "timing",
+      "scale",
+      "annual_cost_estimate"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "program_id": "AO01",
+      "name": "Welcome bonus",
+      "audience": "New members",
+      "mechanic": "200 points after first purchase; 150 points for first mobile order",
+      "channels": "WhatsApp, push, in-app",
+      "timing": "Year-round",
+      "scale": "About 3,600 members per day",
+      "annual_cost_estimate": "About Rs 1.1 crore per year"
+    },
+    {
+      "program_id": "AO02",
+      "name": "Birthday week",
+      "audience": "All members",
+      "mechanic": "2X earn in birthday week and a free drink",
+      "channels": "WhatsApp, push",
+      "timing": "Year-round",
+      "scale": "Every member once a year",
+      "annual_cost_estimate": "About Rs 1.6 crore per year"
+    },
+    {
+      "program_id": "AO03",
+      "name": "Referral",
+      "audience": "All members",
+      "mechanic": "300 points each for referrer and new member",
+      "channels": "In-app, WhatsApp share",
+      "timing": "Year-round",
+      "scale": "Up to 10 per member per year",
+      "annual_cost_estimate": "About Rs 0.5 crore per year"
+    },
+    {
+      "program_id": "AO04",
+      "name": "Weekly mobile bonus",
+      "audience": "App users",
+      "mechanic": "30 points for the first mobile order of each week",
+      "channels": "In-app",
+      "timing": "Year-round",
+      "scale": "Mobile order users",
+      "annual_cost_estimate": "About Rs 0.9 crore per year"
+    },
+    {
+      "program_id": "AO05",
+      "name": "Reusable cup bonus",
+      "audience": "All members",
+      "mechanic": "30 points per visit with a reusable cup",
+      "channels": "In-store, app",
+      "timing": "Year-round",
+      "scale": "Members with cups",
+      "annual_cost_estimate": "About Rs 0.2 crore per year"
+    },
+    {
+      "program_id": "AO06",
+      "name": "Member benefits",
+      "audience": "All members",
+      "mechanic": "Birthday drink, 10% off beans, mobile order, early access for app members",
+      "channels": "In-app",
+      "timing": "Year-round",
+      "scale": "1.2 million members",
+      "annual_cost_estimate": "See Member_Benefits"
+    },
+    {
+      "program_id": "AO07",
+      "name": "Festive Gifting push",
+      "audience": "All members",
+      "mechanic": "E-gift voucher reminders; bonus points on selected voucher purchases",
+      "channels": "WhatsApp, push, in-store",
+      "timing": "Dec 1 to Dec 23 each year",
+      "scale": "S11 priority",
+      "annual_cost_estimate": "About Rs 0.6 crore per season"
+    },
+    {
+      "program_id": "AO08",
+      "name": "Feedback survey bonus",
+      "audience": "Recent visitors",
+      "mechanic": "60 points for a completed survey",
+      "channels": "WhatsApp, app",
+      "timing": "Year-round",
+      "scale": "Visits in the last 7 days",
+      "annual_cost_estimate": "About Rs 0.15 crore per year"
+    },
+    {
+      "program_id": "AO09",
+      "name": "Wallet top-up bonus",
+      "audience": "Wallet users",
+      "mechanic": "100 bonus points on a Rs 1,000 top-up",
+      "channels": "In-app",
+      "timing": "Year-round",
+      "scale": "Wallet users",
+      "annual_cost_estimate": "About Rs 0.3 crore per year"
+    }
+  ]
+}

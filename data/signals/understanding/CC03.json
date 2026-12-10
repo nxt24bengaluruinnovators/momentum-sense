@@ -1,0 +1,55 @@
+{
+  "offer_id": "CC03",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "CC03",
+    "summary": "Cafe Coffee Day gives 3X Beans on app payments from 6pm to midnight on December 31, up to 300 bonus Beans.",
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": 3,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "app payments only",
+        "one bonus per bill",
+        "max 300 bonus Beans"
+      ]
+    },
+    "offer_start": "2026-12-31",
+    "offer_end": "2026-12-31",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A festival points multiplier on New Year's Eve, starting in 21 days.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 21
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A national 3X evening on New Year's Eve, seen on three channels and a poster."
+    }
+  }
+}

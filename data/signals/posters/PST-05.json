@@ -1,0 +1,55 @@
+{
+  "poster_id": "PST-05",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-05_photo.jpg",
+  "brand": "Cafe Coffee Day",
+  "offer_ids": [
+    "CC01"
+  ],
+  "referenced_by": [
+    "EML-010",
+    "WAM-007",
+    "SMS-007"
+  ],
+  "first_seen": "2026-12-08T07:27:00+05:30",
+  "metros": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "2X Beans on all purchases at CCD cafes on December 19 and 20 when paying through the CCD app",
+    "offer_start": "2026-12-19",
+    "offer_end": "2026-12-20",
+    "headline": "2X BEANS THIS WEEKEND",
+    "hindi_line": null,
+    "subline": "Earn 2X Beans on all purchases at CCD cafes on December 19 and 20 when you pay through the CCD app.",
+    "key_terms": "DEC 19 AND 20 | PAY WITH THE APP",
+    "badge": "2X BEANS",
+    "fine_print": null,
+    "call_to_action": "EARN IN THE APP",
+    "all_text_on_poster": "CAFE COFFEE DAY / 2X BEANS THIS WEEKEND / Earn 2X Beans on all purchases at CCD cafes on December 19 and 20 when you pay through the CCD app. / DEC 19 AND 20 / PAY WITH THE APP / 2X BEANS / EARN IN THE APP / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | CCD BEANS",
+    "photo_scene": "Backlit poster on the wall of a metro station underpass, commuters walking past"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

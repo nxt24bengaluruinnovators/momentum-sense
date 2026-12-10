@@ -1,0 +1,41 @@
+pandas
+openpyxl
+ipykernel
+nbformat
+nbclient
+jupyter
+# Momentum Sense (NXT24 N4) - Python dependencies
+# Python 3.10 or newer. Versions are left unpinned on purpose:
+# install once in the sandbox, test, then run `pip freeze > requirements.lock`
+# and deploy from the lock file so every teammate and the runtime match.
+
+# --- Agent and AgentCore ---
+strands-agents            # agent framework (the orchestrator loop)
+strands-agents-tools      # ready-made tools for Strands
+bedrock-agentcore         # AgentCore SDK: Runtime entrypoint, Memory, Gateway clients
+mcp                       # MCP client, to call tools exposed by AgentCore Gateway
+
+# --- AWS access ---
+boto3                     # S3, DynamoDB, Bedrock, AgentCore control plane
+anthropic                 # Claude on Bedrock (AnthropicBedrockMantle), used by src/llm.py
+requests                  # OpenRouter chat completions, used by src/llm.py
+
+# --- Data ingest (workbooks to JSON) ---
+python-dateutil           # parse messy dates such as "December 3, 2025"
+
+# --- Validation and structured output ---
+pydantic                  # schemas for signals, actions, decisions, model output
+
+# --- Poster handling ---
+Pillow                    # resize poster images before sending to Claude vision
+
+# --- Evaluation ---
+numpy                     # scoring and threshold tuning
+
+# --- Optional: uncomment only if you build these ---
+# pulp                    # "portfolio mode" budget allocation (knapsack)
+# fastapi                 # API for the inbox UI, if not using API Gateway + Lambda directly
+# uvicorn                 # local server for fastapi
+
+# --- Development only (do not package into Lambda or Runtime) ---
+pytest                    # tests for cost formula, evidence scoring, constraint checks

@@ -1,0 +1,51 @@
+{
+  "offer_id": "CC04",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "CC04",
+    "summary": "Cafe Coffee Day teases any cold coffee and a snack for Rs 199 on January 25 and 26.",
+    "mechanic": "price_cut",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": 199,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "teaser, final terms in January",
+        "dine-in and takeaway"
+      ]
+    },
+    "offer_start": "2027-01-25",
+    "offer_end": "2027-01-26",
+    "metros": [
+      "Bengaluru",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T02",
+    "trigger_reason": "A combo price deal in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_pricing",
+      "change": "price_cut",
+      "overlap_regions_min": 3
+    },
+    "covered_by_campaign_id": "CC-2701-06",
+    "relevance": {
+      "level": "low",
+      "reason": "A cold coffee teaser for late January; Roast Republic's Republic Day plan covers the date."
+    }
+  }
+}

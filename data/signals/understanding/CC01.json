@@ -1,0 +1,54 @@
+{
+  "offer_id": "CC01",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "CC01",
+    "summary": "Cafe Coffee Day gives 2X Beans on all purchases paid through its app on December 19 and 20.",
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": 2,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "app payments only",
+        "gift card purchases"
+      ]
+    },
+    "offer_start": "2026-12-19",
+    "offer_end": "2026-12-20",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A points multiplier weekend starting in 9 days.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 9
+    },
+    "covered_by_campaign_id": "CC-2612-03",
+    "relevance": {
+      "level": "high",
+      "reason": "Strong national offer, but Roast Republic's own Double Points Weekend runs on exactly the same dates for all members."
+    }
+  }
+}

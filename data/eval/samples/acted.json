@@ -1,0 +1,218 @@
+{
+  "offer_id": "SB01",
+  "brand": "Starbucks India",
+  "status": "pending_approval",
+  "summary": "Starbucks India gives 2X Stars on every app or registered-card purchase on December 24.",
+  "evidence": {
+    "tier": 1,
+    "ok": true,
+    "signal_ids": [
+      "EML-009",
+      "WAM-005",
+      "SMS-008"
+    ],
+    "poster_ids": [
+      "PST-01"
+    ],
+    "n_channels": 3,
+    "channels": [
+      "email",
+      "sms",
+      "whatsapp"
+    ]
+  },
+  "trigger_id": "T28",
+  "trigger_name": "Competitor festival points promotion",
+  "trigger_id_final": "T28",
+  "route": null,
+  "relevance": {
+    "level": "high",
+    "reason": "A national 2X day on Christmas Eve, seen on three channels and a poster, aimed at app-paying regulars."
+  },
+  "covered_by": null,
+  "offer_dates": {
+    "start": "2026-12-24",
+    "end": "2026-12-24",
+    "signal_expiry": "2026-12-24T23:59:59+05:30"
+  },
+  "condition_checks": [
+    {
+      "field": "start_within_days",
+      "limit": 21,
+      "value": 14,
+      "ok": true
+    }
+  ],
+  "candidates": [
+    {
+      "action_id": "A06",
+      "name": "Daypart points boost",
+      "proposed_start": "2026-12-24T10:00:00+05:30",
+      "cost": {
+        "action_id": "A06",
+        "case": "mid",
+        "audience_size": 551156,
+        "participation_pct": 10.0,
+        "participants": 55116,
+        "participants_capped": false,
+        "fixed_inr": 60000,
+        "sends_inr": 192905,
+        "rewards_inr": 1653468,
+        "media_inr": 0,
+        "total_inr": 1906373
+      },
+      "ok": true,
+      "blocks": [],
+      "flags": [
+        "R06: Christmas send freeze, no promotional sends on 25 Dec",
+        "Verify R04 (Hard): Maximum 2 promotional messages per member in any rolling 7 days across WhatsApp, SMS, push and email. Service and utility messages are exempt. Plays that overlap in audience must be sequenced or merged.",
+        "Verify R06 (Hard): Promotional send freeze on December 25 (Christmas Day) all day, and on January 1 and January 26 before 10am IST. In-app placements are not affected after 10am.",
+        "Verify R29 (Soft): Do not launch a play with the same audience and window as a scheduled baseline promotion (Double Points Weekend Dec 19-20; New Year Reset Jan 4-10) unless it is incremental and approved.",
+        "Verify R30 (Soft): Plays must not push expected visits more than 8% above normal in any region in a day during Dec 19 to Dec 24 and Dec 31 because of store labour limits.",
+        "Trigger checks: Send freeze dates; baseline overlap; capacity limits; frequency cap; read the competitor's exclusions and caps",
+        "R07: keep a random holdout of at least 10%",
+        "Restrictions: Respect the 9am to 9pm promotional window and caps (R04, R05)."
+      ],
+      "approval_tier": "Director of Marketing",
+      "confidence_cap": "High",
+      "lift_median_pct": "4",
+      "primary_kpi": "visit_lift_pct",
+      "expected_return": {
+        "incremental_revenue_inr": 3355216,
+        "revenue_per_cost_rupee": 1.76,
+        "based_on_plays": 5,
+        "label": "modelled estimate",
+        "net_profit_inr": -899808,
+        "roi_pct": -47.2
+      }
+    },
+    {
+      "action_id": "A11",
+      "name": "Streak challenge",
+      "proposed_start": "2026-12-24T10:00:00+05:30",
+      "cost": {
+        "action_id": "A11",
+        "case": "mid",
+        "audience_size": 551156,
+        "participation_pct": 8.0,
+        "participants": 44092,
+        "participants_capped": false,
+        "fixed_inr": 150000,
+        "sends_inr": 192905,
+        "rewards_inr": 3527398,
+        "media_inr": 0,
+        "total_inr": 3870303
+      },
+      "ok": true,
+      "blocks": [],
+      "flags": [
+        "R06: Christmas send freeze, no promotional sends on 25 Dec",
+        "R29 (soft): overlaps New Year Reset; allowed only if incremental and approved",
+        "Verify R04 (Hard): Maximum 2 promotional messages per member in any rolling 7 days across WhatsApp, SMS, push and email. Service and utility messages are exempt. Plays that overlap in audience must be sequenced or merged.",
+        "Verify R06 (Hard): Promotional send freeze on December 25 (Christmas Day) all day, and on January 1 and January 26 before 10am IST. In-app placements are not affected after 10am.",
+        "Verify R29 (Soft): Do not launch a play with the same audience and window as a scheduled baseline promotion (Double Points Weekend Dec 19-20; New Year Reset Jan 4-10) unless it is incremental and approved.",
+        "Verify R30 (Soft): Plays must not push expected visits more than 8% above normal in any region in a day during Dec 19 to Dec 24 and Dec 31 because of store labour limits.",
+        "Trigger checks: Send freeze dates; baseline overlap; capacity limits; frequency cap; read the competitor's exclusions and caps",
+        "R07: keep a random holdout of at least 10%",
+        "Restrictions: No chance-based mechanics (R24)."
+      ],
+      "approval_tier": "VP Marketing and Finance",
+      "confidence_cap": "Medium",
+      "lift_median_pct": "7.6",
+      "primary_kpi": "visit_lift_pct",
+      "expected_return": {
+        "incremental_revenue_inr": 8321151,
+        "revenue_per_cost_rupee": 2.15,
+        "based_on_plays": 3,
+        "label": "modelled estimate",
+        "net_profit_inr": -1373958,
+        "roi_pct": -35.5
+      }
+    },
+    {
+      "action_id": "A00",
+      "name": "Do nothing (log and monitor)",
+      "proposed_start": null,
+      "cost": {
+        "action_id": "A00",
+        "case": "mid",
+        "audience_size": 551156,
+        "participation_pct": 0.0,
+        "participants": 0,
+        "participants_capped": false,
+        "fixed_inr": 0,
+        "sends_inr": 0,
+        "rewards_inr": 0,
+        "media_inr": 0,
+        "total_inr": 0
+      },
+      "ok": true,
+      "blocks": [],
+      "flags": [],
+      "approval_tier": null,
+      "confidence_cap": "Low",
+      "lift_median_pct": null,
+      "primary_kpi": null,
+      "expected_return": {
+        "incremental_revenue_inr": 0,
+        "label": "modelled estimate"
+      }
+    }
+  ],
+  "recommended_action_id": "A06",
+  "recommended_action_name": "Daypart points boost",
+  "reason_code": "acted",
+  "reason_note": null,
+  "justification": "Starbucks India gives 2X Stars on every app or registered-card purchase on December 24. It matches T28 Competitor festival points promotion, so recommend A06 Daypart points boost from 24 Dec 10:00 for about 551,156 members at Rs 1,906,373 (Director of Marketing), modelled ROI -47.2%.",
+  "justification_source": "template",
+  "audience": {
+    "segment_ids": [
+      "S07",
+      "S09"
+    ],
+    "size": 551156,
+    "basis": "S07 Morning commuters (164,000) + S09 App and mobile order heavy (443,000) x 91% of members are in regions North, South, West; segments overlap, so the sum is an upper bound = 551,156"
+  },
+  "proposed_start": "2026-12-24T10:00:00+05:30",
+  "cost_inr": 1906373,
+  "approval_tier": "Director of Marketing",
+  "confidence": "High",
+  "flags": [
+    "poster PST-01 text is not yet verified by a person",
+    "offer understanding not yet reviewed by a person"
+  ],
+  "understanding": {
+    "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+    "reviewed_by_human": false,
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": 2,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "Rewards members only",
+        "gift card purchases"
+      ]
+    },
+    "trigger_reason": "A festival points multiplier on Christmas Eve, starting in 14 days, in metros where Roast Republic has stores.",
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    }
+  },
+  "approval": {
+    "outcome": null,
+    "approver": null,
+    "reason": null,
+    "at": null
+  },
+  "feedback": {
+    "source": null
+  },
+  "decided_at": "2026-12-10T13:54:22+05:30",
+  "as_of": "2026-12-10T07:00:00+05:30"
+}

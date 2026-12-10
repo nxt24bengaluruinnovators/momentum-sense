@@ -1,0 +1,51 @@
+{
+  "offer_id": "CC05",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "CC05",
+    "summary": "Cafe Coffee Day teases a Rs 499 couple combo and 2X Beans for two on February 13 and 14.",
+    "mechanic": "price_cut",
+    "terms": {
+      "multiplier": 2,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": 499,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "teaser, final terms in January"
+      ]
+    },
+    "offer_start": "2027-02-13",
+    "offer_end": "2027-02-14",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Hyderabad",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A festival points multiplier with a combo for Valentine's weekend.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 65
+    },
+    "covered_by_campaign_id": "CC-2702-01",
+    "relevance": {
+      "level": "medium",
+      "reason": "A teaser two months out; Roast Republic's Valentine's plan (coffee for two and 2X points) is in planning."
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "poster_id": "PST-13",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-13_photo.jpg",
+  "brand": "Zepto Cafe",
+  "offer_ids": [
+    "ZC01"
+  ],
+  "referenced_by": [
+    "EML-013",
+    "SMS-014",
+    "WAM-012"
+  ],
+  "first_seen": "2026-12-09T07:06:00+05:30",
+  "metros": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "Zepto Pass members get free delivery on Zepto Cafe orders above Rs 149 from December 21 to 27",
+    "offer_start": "2026-12-21",
+    "offer_end": "2026-12-27",
+    "headline": "FREE DELIVERY ON CAFE ORDERS",
+    "hindi_line": null,
+    "subline": "Zepto Pass members get free delivery on Zepto Cafe orders above Rs 149 from December 21 to 27.",
+    "key_terms": "DEC 21 TO 27 | ZEPTO PASS",
+    "badge": "FREE DELIVERY",
+    "fine_print": "Zepto Pass members only. Handling and other fees may apply. Delivery times vary. Synthetic sample creative for the hackathon.",
+    "call_to_action": "ORDER NOW",
+    "all_text_on_poster": "ZEPTO CAFE / CHRISTMAS WEEK / FREE DELIVERY ON CAFE ORDERS / Zepto Pass members get free delivery on Zepto Cafe orders above Rs 149 from December 21 to 27. / DEC 21 TO 27 / ZEPTO PASS / FREE DELIVERY / ORDER NOW / Zepto Pass members only. Handling and other fees may apply. Delivery times vary. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | ZEPTO PASS",
+    "photo_scene": "Lit roadside sign at night in the rain, city skyline behind"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

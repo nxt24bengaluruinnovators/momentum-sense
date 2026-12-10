@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "source_sheet": "comp_signals:Blog_Posts",
+    "rows": 0,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "blog_id",
+      "site_name_synthetic",
+      "author",
+      "published_at",
+      "title",
+      "url",
+      "affiliate_links",
+      "word_count",
+      "body_text",
+      "provenance"
+    ],
+    "note": "EMPTY in the pack: header only"
+  },
+  "rows": []
+}

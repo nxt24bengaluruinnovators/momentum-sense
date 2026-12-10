@@ -1,0 +1,53 @@
+{
+  "offer_id": "SB01",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SB01",
+    "summary": "Starbucks India gives 2X Stars on every app or registered-card purchase on December 24.",
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": 2,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "Rewards members only",
+        "gift card purchases"
+      ]
+    },
+    "offer_start": "2026-12-24",
+    "offer_end": "2026-12-24",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A festival points multiplier on Christmas Eve, starting in 14 days, in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 14
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A national 2X day on Christmas Eve, seen on three channels and a poster, aimed at app-paying regulars."
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "offer_id": "WHATIF-T03",
+  "brand": "Hypothetical competitor",
+  "status": "pending_approval",
+  "summary": "Hypothetical: a competitor relaunches its loyalty program in Delhi NCR, Mumbai and Bengaluru from December 14.",
+  "evidence": {
+    "tier": 1,
+    "ok": true,
+    "signal_ids": [],
+    "poster_ids": [],
+    "n_channels": 2,
+    "channels": [
+      "email",
+      "sms"
+    ]
+  },
+  "trigger_id": "T03",
+  "trigger_name": "Competitor loyalty launch",
+  "trigger_id_final": "T03",
+  "route": null,
+  "relevance": {
+    "level": "high",
+    "reason": "Hypothetical, for the inbox sample."
+  },
+  "covered_by": null,
+  "offer_dates": {
+    "start": "2026-12-14",
+    "end": "2027-01-31",
+    "signal_expiry": "2027-01-31T23:59:59+05:30"
+  },
+  "condition_checks": [],
+  "candidates": [
+    {
+      "action_id": "A01",
+      "name": "Bonus points on qualifying visits",
+      "proposed_start": "2026-12-14T10:00:00+05:30",
+      "cost": {
+        "action_id": "A01",
+        "case": "mid",
+        "audience_size": 147096,
+        "participation_pct": 13.0,
+        "participants": 19122,
+        "participants_capped": false,
+        "fixed_inr": 100000,
+        "sends_inr": 51484,
+        "rewards_inr": 956124,
+        "media_inr": 0,
+        "total_inr": 1107608
+      },
+      "ok": false,
+      "blocks": [
+        "R02: cost Rs 1,107,608 exceeds remaining budget Rs 1,000,000"
+      ],
+      "flags": [
+        "Verify R04 (Hard): Maximum 2 promotional messages per member in any rolling 7 days across WhatsApp, SMS, push and email. Service and utility messages are exempt. Plays that overlap in audience must be sequenced or merged.",
+        "Verify R29 (Soft): Do not launch a play with the same audience and window as a scheduled baseline promotion (Double Points Weekend Dec 19-20; New Year Reset Jan 4-10) unless it is incremental and approved.",
+        "Trigger checks: Narrow audience; respect cap",
+        "R07: keep a random holdout of at least 10%",
+        "Restrictions: Cannot overlap Double Points Weekend (Dec 19-20) or New Year Reset (Jan 4-10) for the same audience (R29)."
+      ],
+      "approval_tier": "Director of Marketing",
+      "confidence_cap": "High",
+      "lift_median_pct": "7.2",
+      "primary_kpi": "visit_lift_pct",
+      "expected_return": {
+        "incremental_revenue_inr": 996847,
+        "revenue_per_cost_rupee": 0.9,
+        "based_on_plays": 6,
+        "label": "modelled estimate",
+        "net_profit_inr": -808554,
+        "roi_pct": -73.0
+      }
+    },
+    {
+      "action_id": "A12",
+      "name": "Value reassurance messaging",
+      "proposed_start": "2026-12-14T10:00:00+05:30",
+      "cost": {
+        "action_id": "A12",
+        "case": "mid",
+        "audience_size": 147096,
+        "participation_pct": 0.0,
+        "participants": 0,
+        "participants_capped": false,
+        "fixed_inr": 40000,
+        "sends_inr": 51484,
+        "rewards_inr": 0,
+        "media_inr": 0,
+        "total_inr": 91484
+      },
+      "ok": true,
+      "blocks": [],
+      "flags": [
+        "R29 (soft): overlaps Double Points Weekend; allowed only if incremental and approved",
+        "Verify R04 (Hard): Maximum 2 promotional messages per member in any rolling 7 days across WhatsApp, SMS, push and email. Service and utility messages are exempt. Plays that overlap in audience must be sequenced or merged.",
+        "Verify R29 (Soft): Do not launch a play with the same audience and window as a scheduled baseline promotion (Double Points Weekend Dec 19-20; New Year Reset Jan 4-10) unless it is incremental and approved.",
+        "Trigger checks: Narrow audience; respect cap",
+        "Restrictions: No lowest price, price freeze or price match claims (R17)."
+      ],
+      "approval_tier": "Loyalty Marketing Manager",
+      "confidence_cap": "Medium",
+      "lift_median_pct": "1.2",
+      "primary_kpi": "visit_lift_pct",
+      "expected_return": {
+        "incremental_revenue_inr": 280856,
+        "revenue_per_cost_rupee": 3.07,
+        "based_on_plays": 3,
+        "label": "modelled estimate",
+        "net_profit_inr": -7227,
+        "roi_pct": -7.9
+      }
+    },
+    {
+      "action_id": "A00",
+      "name": "Do nothing (log and monitor)",
+      "proposed_start": null,
+      "cost": {
+        "action_id": "A00",
+        "case": "mid",
+        "audience_size": 147096,
+        "participation_pct": 0.0,
+        "participants": 0,
+        "participants_capped": false,
+        "fixed_inr": 0,
+        "sends_inr": 0,
+        "rewards_inr": 0,
+        "media_inr": 0,
+        "total_inr": 0
+      },
+      "ok": true,
+      "blocks": [],
+      "flags": [],
+      "approval_tier": null,
+      "confidence_cap": "Low",
+      "lift_median_pct": null,
+      "primary_kpi": null,
+      "expected_return": {
+        "incremental_revenue_inr": 0,
+        "label": "modelled estimate"
+      }
+    }
+  ],
+  "recommended_action_id": "A12",
+  "recommended_action_name": "Value reassurance messaging",
+  "reason_code": "acted",
+  "reason_note": "default A01 blocked: R02: cost Rs 1,107,608 exceeds remaining budget Rs 1,000,000",
+  "justification": "Hypothetical: a competitor relaunches its loyalty program in Delhi NCR, Mumbai and Bengaluru from December 14. It matches T03 Competitor loyalty launch, so recommend A12 Value reassurance messaging from 14 Dec 10:00 for about 147,096 members at Rs 91,484 (Loyalty Marketing Manager), modelled ROI -7.9%. The default A01 blocked: R02: cost Rs 1,107,608 exceeds remaining budget Rs 1,000,000.",
+  "justification_source": "template",
+  "audience": {
+    "segment_ids": [
+      "S05",
+      "S13"
+    ],
+    "size": 147096,
+    "basis": "S05 Lapsing (30-60 days) (103,000) + S13 Cross-shoppers (survey panel) (59,000) x 91% of members are in regions North, South, West; segments overlap, so the sum is an upper bound = 147,096"
+  },
+  "proposed_start": "2026-12-14T10:00:00+05:30",
+  "cost_inr": 91484,
+  "approval_tier": "Loyalty Marketing Manager",
+  "confidence": "Medium",
+  "flags": [
+    "WHAT-IF SAMPLE: not a real offer; December budget set to Rs 10 lakh remaining"
+  ],
+  "understanding": {
+    "produced_by": null,
+    "reviewed_by_human": null,
+    "mechanic": "loyalty_launch",
+    "terms": null,
+    "trigger_reason": null,
+    "conflict": null
+  },
+  "approval": {
+    "outcome": null,
+    "approver": null,
+    "reason": null,
+    "at": null
+  },
+  "feedback": {
+    "source": null
+  },
+  "decided_at": "2026-12-10T13:54:22+05:30",
+  "as_of": "2026-12-10T07:00:00+05:30",
+  "what_if": true
+}

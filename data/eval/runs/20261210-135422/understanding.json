@@ -1,0 +1,2311 @@
+{
+  "meta": {
+    "as_of": "2026-12-10T07:00:00+05:30",
+    "rows": 31
+  },
+  "rows": [
+    {
+      "offer_id": "TW01",
+      "brand": "Third Wave Coffee",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Third Wave Coffee's winter menu brings back the Tiramisu Frappe, peppermint drinks and festive bakes, ordered in its app.",
+      "mechanic": "product_launch",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "while stocks last",
+          "menu varies by cafe"
+        ]
+      },
+      "offer_start": null,
+      "offer_end": null,
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A seasonal menu from a competitor, and Roast Republic sells winter equivalents (Gingerbread Latte, Kesar Pistachio Latte, Jaggery Cappuccino).",
+      "condition_fields": {
+        "signal_type": "competitor_product",
+        "roast_republic_equivalent": true
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "A cheap menu spotlight can keep Roast Republic's own winter drinks in view; the competitor menu is routine but national."
+      },
+      "trigger_id_model": "T22",
+      "trigger_id": "T22",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-001"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SB03",
+      "brand": "Starbucks India",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Starbucks India's festive drinks and bakes are in stores and the app through January 5, earning Stars on app orders.",
+      "mechanic": "product_launch",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "while stocks last",
+          "menu varies by store"
+        ]
+      },
+      "offer_start": null,
+      "offer_end": "2027-01-05",
+      "metros": [
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A competitor seasonal menu where Roast Republic has equivalent winter drinks.",
+      "condition_fields": {
+        "signal_type": "competitor_product",
+        "roast_republic_equivalent": true
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "National festive menu running a month; Roast Republic's winter menu is the natural counter."
+      },
+      "trigger_id_model": "T22",
+      "trigger_id": "T22",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-002"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2027-01-05T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "TW02",
+      "brand": "Third Wave Coffee",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-08 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Third Wave Coffee sells a Christmas gift box (mug, s'mores, plum cake) for Rs 1,499 until December 24.",
+      "mechanic": "product_launch",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 1499,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "limited quantity"
+        ]
+      },
+      "offer_start": null,
+      "offer_end": "2026-12-24",
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A seasonal gifting product; Roast Republic has plum cake, tumblers and e-gift vouchers.",
+      "condition_fields": {
+        "signal_type": "competitor_product",
+        "roast_republic_equivalent": true
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "Roast Republic's Festive Gifting push (Dec 1 to 23) already covers gifting in this window."
+      },
+      "trigger_id_model": "T22",
+      "trigger_id": "T22",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-003",
+          "WAM-001"
+        ],
+        "poster_ids": [
+          "PST-08"
+        ],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-24T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2612-01",
+        "name": "Festive Gifting push",
+        "start": "Dec 1, 2026",
+        "end": "Dec 23, 2026",
+        "status": "Running",
+        "mechanic_or_type": "Voucher reminders and bonus points"
+      }
+    },
+    {
+      "offer_id": "CH02",
+      "brand": "Chaayos",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chaayos sells a winter chai gift hamper (blends, mug, snacks) for Rs 999.",
+      "mechanic": "product_launch",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 999,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "limited quantity"
+        ]
+      },
+      "offer_start": null,
+      "offer_end": null,
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A seasonal gifting product; Roast Republic has retail coffee, tumblers and e-gift vouchers.",
+      "condition_fields": {
+        "signal_type": "competitor_product",
+        "roast_republic_equivalent": true
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "Roast Republic's Festive Gifting push (Dec 1 to 23) already covers gifting."
+      },
+      "trigger_id_model": "T22",
+      "trigger_id": "T22",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-004",
+          "WAM-002"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": {
+        "campaign_id": "CC-2612-01",
+        "name": "Festive Gifting push",
+        "start": "Dec 1, 2026",
+        "end": "Dec 23, 2026",
+        "status": "Running",
+        "mechanic_or_type": "Voucher reminders and bonus points"
+      }
+    },
+    {
+      "offer_id": "CS01",
+      "brand": "Chai Sutta Bar",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chai Sutta Bar offers a kulhad chai and snack for Rs 99 on weekdays from December 7 to January 31.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 99,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "participating stores",
+          "franchise stores may vary",
+          "weekdays only"
+        ]
+      },
+      "offer_start": "2026-12-07",
+      "offer_end": "2027-01-31",
+      "metros": [
+        "Ahmedabad",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A deep-value chai combo in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 4
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "An eight-week weekday chai deal competes for chai and filter coffee drinkers, though Roast Republic will not match discounts (R21)."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-005",
+          "SMS-001"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2027-01-31T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "CC02",
+      "brand": "Cafe Coffee Day",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Cafe Coffee Day gives 250 bonus Beans on a Rs 2,000 e-gift card bought by December 24, limit 2 per member.",
+      "mechanic": "gift_voucher",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": 2000,
+        "exclusions": [
+          "limit 2 per member",
+          "not redeemable on combos"
+        ]
+      },
+      "offer_start": null,
+      "offer_end": "2026-12-24",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A competitor gift voucher bonus in the December festive season.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "theme": "gift_voucher"
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "Gift-card buyers matter in December, but Roast Republic's Festive Gifting push already gives voucher bonus points until Dec 23."
+      },
+      "trigger_id_model": "T11",
+      "trigger_id": "T11",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-006",
+          "SMS-003"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-24T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2612-01",
+        "name": "Festive Gifting push",
+        "start": "Dec 1, 2026",
+        "end": "Dec 23, 2026",
+        "status": "Running",
+        "mechanic_or_type": "Voucher reminders and bonus points"
+      }
+    },
+    {
+      "offer_id": "ZC04",
+      "brand": "Zepto Cafe",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Zepto Cafe sells a winter combo of Vietnamese cold coffee and a samosa for Rs 129.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 129,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": null,
+      "offer_end": null,
+      "metros": [
+        "Ahmedabad",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A low-price combo from a competitor in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 4
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "A delivery-only quick-commerce combo with no dates; little overlap with in-store visits."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SMS-002",
+          "WAM-003"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SB07",
+      "brand": "Starbucks India",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Starbucks Rewards members get free drink customisations every Monday, sent as a reminder.",
+      "mechanic": "free_item_or_daypart",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": "drink customisation",
+        "min_spend_inr": null,
+        "exclusions": [
+          "Starbucks Rewards members"
+        ]
+      },
+      "offer_start": null,
+      "offer_end": null,
+      "metros": [
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A standing free-item day for members.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "free_item_or_daypart"
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "A standing member benefit, not a new offer; a reminder email does not change the market."
+      },
+      "trigger_id_model": "T21",
+      "trigger_id": "T21",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-007"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SB02",
+      "brand": "Starbucks India",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Starbucks India gives 100 bonus Stars on Rs 2,000 or more in e-gift cards bought December 14 to 23, limit 2 per member.",
+      "mechanic": "gift_voucher",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": 2000,
+        "exclusions": [
+          "limit 2 per member",
+          "gift card purchases do not earn base Stars"
+        ]
+      },
+      "offer_start": "2026-12-14",
+      "offer_end": "2026-12-23",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A competitor gift voucher bonus in the December festive season.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "theme": "gift_voucher"
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "Same window and audience as Roast Republic's running Festive Gifting push, which already offers voucher bonus points."
+      },
+      "trigger_id_model": "T11",
+      "trigger_id": "T11",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SMS-004",
+          "EML-008",
+          "WAM-004"
+        ],
+        "poster_ids": [],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-23T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2612-01",
+        "name": "Festive Gifting push",
+        "start": "Dec 1, 2026",
+        "end": "Dec 23, 2026",
+        "status": "Running",
+        "mechanic_or_type": "Voucher reminders and bonus points"
+      }
+    },
+    {
+      "offer_id": "SB01",
+      "brand": "Starbucks India",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-01 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Starbucks India gives 2X Stars on every app or registered-card purchase on December 24.",
+      "mechanic": "festival_points",
+      "terms": {
+        "multiplier": 2,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "Rewards members only",
+          "gift card purchases"
+        ]
+      },
+      "offer_start": "2026-12-24",
+      "offer_end": "2026-12-24",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A festival points multiplier on Christmas Eve, starting in 14 days, in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "festival_points",
+        "start_within_days": 14
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "A national 2X day on Christmas Eve, seen on three channels and a poster, aimed at app-paying regulars."
+      },
+      "trigger_id_model": "T28",
+      "trigger_id": "T28",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-009",
+          "WAM-005",
+          "SMS-008"
+        ],
+        "poster_ids": [
+          "PST-01"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "start_within_days",
+          "limit": 21,
+          "value": 14,
+          "ok": true
+        }
+      ],
+      "signal_expiry": "2026-12-24T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "CC01",
+      "brand": "Cafe Coffee Day",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-05 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Cafe Coffee Day gives 2X Beans on all purchases paid through its app on December 19 and 20.",
+      "mechanic": "festival_points",
+      "terms": {
+        "multiplier": 2,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "app payments only",
+          "gift card purchases"
+        ]
+      },
+      "offer_start": "2026-12-19",
+      "offer_end": "2026-12-20",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A points multiplier weekend starting in 9 days.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "festival_points",
+        "start_within_days": 9
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "Strong national offer, but Roast Republic's own Double Points Weekend runs on exactly the same dates for all members."
+      },
+      "trigger_id_model": "T28",
+      "trigger_id": "T28",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-010",
+          "WAM-007",
+          "SMS-007"
+        ],
+        "poster_ids": [
+          "PST-05"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "start_within_days",
+          "limit": 21,
+          "value": 9,
+          "ok": true
+        }
+      ],
+      "signal_expiry": "2026-12-20T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2612-03",
+        "name": "Double Points Weekend",
+        "start": "Dec 19, 2026",
+        "end": "Dec 20, 2026",
+        "status": "Scheduled",
+        "mechanic_or_type": "2X points all day"
+      }
+    },
+    {
+      "offer_id": "CH01",
+      "brand": "Chaayos",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-10 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chaayos gives a free third chai when two are ordered in its app, December 21 to 27.",
+      "mechanic": "free_item_or_daypart",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": "third chai (lowest priced)",
+        "min_spend_inr": null,
+        "exclusions": [
+          "app orders only"
+        ]
+      },
+      "offer_start": "2026-12-21",
+      "offer_end": "2026-12-27",
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A free-item deal in Delhi NCR, Mumbai and Bengaluru, where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "free_item_or_daypart"
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "A week-long buy-two-get-one on chai in three big metros, seen on three channels and a poster."
+      },
+      "trigger_id_model": "T21",
+      "trigger_id": "T21",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-011",
+          "SMS-006",
+          "WAM-008"
+        ],
+        "poster_ids": [
+          "PST-10"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-27T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "CS02",
+      "brand": "Chai Sutta Bar",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-12 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chai Sutta Bar sells a party pack of ten kulhad chai for Rs 499, December 21 to 25.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 499,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "participating stores",
+          "order 1 hour ahead"
+        ]
+      },
+      "offer_start": "2026-12-21",
+      "offer_end": "2026-12-25",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A bulk price deal (about Rs 50 a chai) in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 4
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "Aimed at office and family orders over Christmas; overlaps chai drinkers but is a narrow occasion."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SMS-005",
+          "EML-012",
+          "WAM-006",
+          "SMS-023"
+        ],
+        "poster_ids": [
+          "PST-12"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-25T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "ZC01",
+      "brand": "Zepto Cafe",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-13 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Zepto Pass members get free delivery on Zepto Cafe orders above Rs 149, December 21 to 27.",
+      "mechanic": "other",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": 149,
+        "exclusions": [
+          "Zepto Pass members only",
+          "handling fees may apply"
+        ]
+      },
+      "offer_start": "2026-12-21",
+      "offer_end": "2026-12-27",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A delivery-fee waiver works like a price cut on delivered orders.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 4
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "Limited to Zepto's paid subscribers and delivery orders; little effect on Roast Republic store visits."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-013",
+          "SMS-014",
+          "WAM-012"
+        ],
+        "poster_ids": [
+          "PST-13"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-27T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "ZC03",
+      "brand": "Zepto Cafe",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-14 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Zepto Cafe waives the surge fee from 8pm to midnight on December 31 and takes cafe orders until 1am.",
+      "mechanic": "other",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "select areas"
+        ]
+      },
+      "offer_start": "2026-12-31",
+      "offer_end": "2026-12-31",
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A late-night New Year's Eve service offer.",
+      "condition_fields": {
+        "signal_type": "competitor_ops",
+        "change": "hours_gap"
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "No hours gap: Roast Republic stores are already open until 1am on New Year's Eve in select metros."
+      },
+      "trigger_id_model": "T29",
+      "trigger_id": "T29",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-014",
+          "SMS-009",
+          "WAM-011"
+        ],
+        "poster_ids": [
+          "PST-14"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-31T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2612-07",
+        "name": "New Year's Eve hours",
+        "start": "Dec 31, 2026",
+        "end": "Dec 31, 2026",
+        "status": "Operational",
+        "mechanic_or_type": "Open until 1am in select metros"
+      }
+    },
+    {
+      "offer_id": "SB06",
+      "brand": "Starbucks India",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-04 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Starbucks India teases 2X Stars on orders for two on February 13 and 14; terms come in January.",
+      "mechanic": "festival_points",
+      "terms": {
+        "multiplier": 2,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser, final terms in January"
+        ]
+      },
+      "offer_start": "2027-02-13",
+      "offer_end": "2027-02-14",
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A festival points multiplier for Valentine's weekend.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "festival_points",
+        "start_within_days": 65
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "A teaser two months out; Roast Republic's own Valentine's plan (2X points for two) is already in planning."
+      },
+      "trigger_id_model": "T28",
+      "trigger_id": "T28",
+      "route": "outside_window",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-015"
+        ],
+        "poster_ids": [
+          "PST-04"
+        ],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "start_within_days",
+          "limit": 21,
+          "value": 65,
+          "ok": false
+        }
+      ],
+      "signal_expiry": "2027-02-14T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2702-01",
+        "name": "Valentine's Day",
+        "start": "Feb 12, 2027",
+        "end": "Feb 14, 2027",
+        "status": "In planning",
+        "mechanic_or_type": "Coffee-for-two combo and 2X points for two"
+      }
+    },
+    {
+      "offer_id": "CH04",
+      "brand": "Chaayos",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-11 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chaayos teases Lohri chai with gajak for Rs 199 on January 13 in North India cafes.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 199,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser",
+          "North India cafes"
+        ]
+      },
+      "offer_start": "2027-01-13",
+      "offer_end": "2027-01-13",
+      "metros": [
+        "Delhi NCR"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A regional festival moment (Lohri) in Delhi NCR, where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "scheduled_moment",
+        "festival_regional": true,
+        "within_days": 34
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "A North India Lohri offer; Roast Republic already plans Lohri content and a points offer for the North."
+      },
+      "trigger_id_model": "T31",
+      "trigger_id": "T31",
+      "route": "outside_window",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-016",
+          "SMS-013",
+          "SMS-022",
+          "WAM-013"
+        ],
+        "poster_ids": [
+          "PST-11"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "within_days",
+          "limit": 21,
+          "value": 34,
+          "ok": false
+        }
+      ],
+      "signal_expiry": "2027-01-13T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2701-04",
+        "name": "Lohri content",
+        "start": "Jan 13, 2027",
+        "end": "Jan 13, 2027",
+        "status": "Planned",
+        "mechanic_or_type": "Cultural content and a points offer"
+      }
+    },
+    {
+      "offer_id": "SB04",
+      "brand": "Starbucks India",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-02 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Starbucks India: opt in, visit five times between January 4 and 17 (Rs 150 minimum) and earn 150 bonus Stars.",
+      "mechanic": "festival_points",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": 150,
+        "exclusions": [
+          "opt-in required",
+          "one visit per day"
+        ]
+      },
+      "offer_start": "2027-01-04",
+      "offer_end": "2027-01-17",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A New Year bonus-points streak, the closest trigger to a points bonus around a festive moment.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "festival_points",
+        "start_within_days": 25
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "A national two-week visit streak; Roast Republic's New Year Reset (1.5x points and a streak, Jan 4 to 10) already answers it."
+      },
+      "trigger_id_model": "T28",
+      "trigger_id": "T28",
+      "route": "outside_window",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-017",
+          "SMS-021",
+          "WAM-014"
+        ],
+        "poster_ids": [
+          "PST-02"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "start_within_days",
+          "limit": 21,
+          "value": 25,
+          "ok": false
+        }
+      ],
+      "signal_expiry": "2027-01-17T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2701-02",
+        "name": "New Year Reset",
+        "start": "Jan 4, 2027",
+        "end": "Jan 10, 2027",
+        "status": "Scheduled",
+        "mechanic_or_type": "1.5x points and a streak challenge"
+      }
+    },
+    {
+      "offer_id": "CH05",
+      "brand": "Chaayos",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chaayos teases flat 15% off app orders above Rs 399 on January 25 and 26.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": 15,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": 399,
+        "exclusions": [
+          "teaser, final terms in January",
+          "app orders"
+        ]
+      },
+      "offer_start": "2027-01-25",
+      "offer_end": "2027-01-26",
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A percentage discount in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 4
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "A Republic Day teaser; Roast Republic's own Republic Day plan (2X points) is in planning, and it does not match discounts."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-018",
+          "SMS-010"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2027-01-26T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2701-06",
+        "name": "Republic Day",
+        "start": "Jan 25, 2027",
+        "end": "Jan 26, 2027",
+        "status": "In planning",
+        "mechanic_or_type": "2X points on Jan 26"
+      }
+    },
+    {
+      "offer_id": "TW05",
+      "brand": "Third Wave Coffee",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Third Wave Coffee teases Valentine's drinks starting at Rs 305; the menu comes in January.",
+      "mechanic": "product_launch",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 305,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser"
+        ]
+      },
+      "offer_start": null,
+      "offer_end": null,
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A seasonal product launch where Roast Republic will have equivalents.",
+      "condition_fields": {
+        "signal_type": "competitor_product",
+        "roast_republic_equivalent": true
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "A teaser with no dates or details; Roast Republic's Valentine's plan is in planning."
+      },
+      "trigger_id_model": "T22",
+      "trigger_id": "T22",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-019"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": {
+        "campaign_id": "CC-2702-01",
+        "name": "Valentine's Day",
+        "start": "Feb 12, 2027",
+        "end": "Feb 14, 2027",
+        "status": "In planning",
+        "mechanic_or_type": "Coffee-for-two combo and 2X points for two"
+      }
+    },
+    {
+      "offer_id": "CS03",
+      "brand": "Chai Sutta Bar",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chai Sutta Bar teases a Lohri bonfire combo of chai, peanuts and gajak for Rs 299 on January 13 in North India.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 299,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser",
+          "North India stores"
+        ]
+      },
+      "offer_start": "2027-01-13",
+      "offer_end": "2027-01-13",
+      "metros": [
+        "Delhi NCR"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A regional festival moment (Lohri) in Delhi NCR.",
+      "condition_fields": {
+        "signal_type": "scheduled_moment",
+        "festival_regional": true,
+        "within_days": 34
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "A North India Lohri offer; Roast Republic already plans Lohri content for the North."
+      },
+      "trigger_id_model": "T31",
+      "trigger_id": "T31",
+      "route": "outside_window",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-020",
+          "SMS-017"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "within_days",
+          "limit": 21,
+          "value": 34,
+          "ok": false
+        }
+      ],
+      "signal_expiry": "2027-01-13T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2701-04",
+        "name": "Lohri content",
+        "start": "Jan 13, 2027",
+        "end": "Jan 13, 2027",
+        "status": "Planned",
+        "mechanic_or_type": "Cultural content and a points offer"
+      }
+    },
+    {
+      "offer_id": "CH03",
+      "brand": "Chaayos",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chaayos sells a New Year's Eve party combo of four chai and a snack platter for Rs 699, ordered by 6pm on December 31.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 699,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "order by 6pm",
+          "Delhi NCR, Mumbai and Bengaluru"
+        ]
+      },
+      "offer_start": "2026-12-31",
+      "offer_end": "2026-12-31",
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A bundle price deal in three metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 3
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "A one-day party bundle; relevant to group occasions on New Year's Eve in three big metros."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SMS-011",
+          "EML-028"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-31T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "TW03",
+      "brand": "Third Wave Coffee",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-09 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Third Wave Coffee gives Rs 100 off app orders above Rs 499, December 21 to 27.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": 100,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": 499,
+        "exclusions": [
+          "app orders only",
+          "one use per user per day",
+          "excludes gift boxes"
+        ]
+      },
+      "offer_start": "2026-12-21",
+      "offer_end": "2026-12-27",
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A discount of up to 20% in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 4
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "A week-long app discount across seven metros, seen on three channels and a poster, aimed at app-heavy members."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "WAM-009",
+          "EML-024",
+          "SMS-020"
+        ],
+        "poster_ids": [
+          "PST-09"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-27T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "TW04",
+      "brand": "Third Wave Coffee",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Third Wave Coffee keeps select cafes open until 1am on December 31 with a free cookie with any two drinks.",
+      "mechanic": "free_item_or_daypart",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": "cookie with two drinks",
+        "min_spend_inr": null,
+        "exclusions": [
+          "select cafes",
+          "while stocks last"
+        ]
+      },
+      "offer_start": "2026-12-31",
+      "offer_end": "2026-12-31",
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A free-item late-night deal in Delhi NCR, Mumbai and Bengaluru.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "free_item_or_daypart"
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "A small freebie at select cafes; Roast Republic is also open until 1am that night."
+      },
+      "trigger_id_model": "T21",
+      "trigger_id": "T21",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-021",
+          "SMS-019"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-31T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "SB05",
+      "brand": "Starbucks India",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-03 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Starbucks India teases January 26 as a Double Stars Day for Rewards members.",
+      "mechanic": "festival_points",
+      "terms": {
+        "multiplier": 2,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser, final terms in January"
+        ]
+      },
+      "offer_start": "2027-01-26",
+      "offer_end": "2027-01-26",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A festival points multiplier on Republic Day.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "festival_points",
+        "start_within_days": 47
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "Roast Republic's own Republic Day 2X points (Jan 26) is in planning and answers it."
+      },
+      "trigger_id_model": "T28",
+      "trigger_id": "T28",
+      "route": "outside_window",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-022",
+          "SMS-018"
+        ],
+        "poster_ids": [
+          "PST-03"
+        ],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "start_within_days",
+          "limit": 21,
+          "value": 47,
+          "ok": false
+        }
+      ],
+      "signal_expiry": "2027-01-26T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2701-06",
+        "name": "Republic Day",
+        "start": "Jan 25, 2027",
+        "end": "Jan 26, 2027",
+        "status": "In planning",
+        "mechanic_or_type": "2X points on Jan 26"
+      }
+    },
+    {
+      "offer_id": "ZC05",
+      "brand": "Zepto Cafe",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Zepto Cafe teases a Valentine's bundle of cafe treats and a gift, delivered February 12 to 14.",
+      "mechanic": "product_launch",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser"
+        ]
+      },
+      "offer_start": "2027-02-12",
+      "offer_end": "2027-02-14",
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A seasonal bundle where Roast Republic will have a Valentine's equivalent.",
+      "condition_fields": {
+        "signal_type": "competitor_product",
+        "roast_republic_equivalent": true
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "A delivery-only teaser; Roast Republic's Valentine's plan is in planning."
+      },
+      "trigger_id_model": "T22",
+      "trigger_id": "T22",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-023"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2027-02-14T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2702-01",
+        "name": "Valentine's Day",
+        "start": "Feb 12, 2027",
+        "end": "Feb 14, 2027",
+        "status": "In planning",
+        "mechanic_or_type": "Coffee-for-two combo and 2X points for two"
+      }
+    },
+    {
+      "offer_id": "CC03",
+      "brand": "Cafe Coffee Day",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-06 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Cafe Coffee Day gives 3X Beans on app payments from 6pm to midnight on December 31, up to 300 bonus Beans.",
+      "mechanic": "festival_points",
+      "terms": {
+        "multiplier": 3,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "app payments only",
+          "one bonus per bill",
+          "max 300 bonus Beans"
+        ]
+      },
+      "offer_start": "2026-12-31",
+      "offer_end": "2026-12-31",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A festival points multiplier on New Year's Eve, starting in 21 days.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "festival_points",
+        "start_within_days": 21
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "A national 3X evening on New Year's Eve, seen on three channels and a poster."
+      },
+      "trigger_id_model": "T28",
+      "trigger_id": "T28",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "WAM-010",
+          "SMS-015",
+          "EML-029"
+        ],
+        "poster_ids": [
+          "PST-06"
+        ],
+        "n_channels": 3,
+        "channels": [
+          "email",
+          "sms",
+          "whatsapp"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "start_within_days",
+          "limit": 21,
+          "value": 21,
+          "ok": true
+        }
+      ],
+      "signal_expiry": "2026-12-31T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "CS04",
+      "brand": "Chai Sutta Bar",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chai Sutta Bar gives a free snack with two kulhad chai on December 31.",
+      "mechanic": "free_item_or_daypart",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": "snack with two chai",
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": "2026-12-31",
+      "offer_end": "2026-12-31",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A free-item deal in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "free_item_or_daypart"
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "A one-day chai freebie in six metros, seen on SMS only."
+      },
+      "trigger_id_model": "T21",
+      "trigger_id": "T21",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SMS-012"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "sms"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2026-12-31T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "CC05",
+      "brand": "Cafe Coffee Day",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "poster PST-07 text is not yet verified by a person",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Cafe Coffee Day teases a Rs 499 couple combo and 2X Beans for two on February 13 and 14.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": 2,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 499,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser, final terms in January"
+        ]
+      },
+      "offer_start": "2027-02-13",
+      "offer_end": "2027-02-14",
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Hyderabad",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A festival points multiplier with a combo for Valentine's weekend.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "festival_points",
+        "start_within_days": 65
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "A teaser two months out; Roast Republic's Valentine's plan (coffee for two and 2X points) is in planning."
+      },
+      "trigger_id_model": "T28",
+      "trigger_id": "T28",
+      "route": "outside_window",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-025"
+        ],
+        "poster_ids": [
+          "PST-07"
+        ],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ]
+      },
+      "condition_checks": [
+        {
+          "field": "start_within_days",
+          "limit": 21,
+          "value": 65,
+          "ok": false
+        }
+      ],
+      "signal_expiry": "2027-02-14T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2702-01",
+        "name": "Valentine's Day",
+        "start": "Feb 12, 2027",
+        "end": "Feb 14, 2027",
+        "status": "In planning",
+        "mechanic_or_type": "Coffee-for-two combo and 2X points for two"
+      }
+    },
+    {
+      "offer_id": "CC04",
+      "brand": "Cafe Coffee Day",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Cafe Coffee Day teases any cold coffee and a snack for Rs 199 on January 25 and 26.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 199,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser, final terms in January",
+          "dine-in and takeaway"
+        ]
+      },
+      "offer_start": "2027-01-25",
+      "offer_end": "2027-01-26",
+      "metros": [
+        "Bengaluru",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A combo price deal in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 3
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "A cold coffee teaser for late January; Roast Republic's Republic Day plan covers the date."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-026",
+          "SMS-016"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2027-01-26T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2701-06",
+        "name": "Republic Day",
+        "start": "Jan 25, 2027",
+        "end": "Jan 26, 2027",
+        "status": "In planning",
+        "mechanic_or_type": "2X points on Jan 26"
+      }
+    },
+    {
+      "offer_id": "CS05",
+      "brand": "Chai Sutta Bar",
+      "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chai Sutta Bar teases two kulhad chai for Rs 149 on February 13 and 14.",
+      "mechanic": "price_cut",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": 149,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "teaser, final terms in January"
+        ]
+      },
+      "offer_start": "2027-02-13",
+      "offer_end": "2027-02-14",
+      "metros": [
+        "Ahmedabad",
+        "Chennai",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A two-for price deal in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_pricing",
+        "change": "price_cut",
+        "overlap_regions_min": 3
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "A teaser two months out; Roast Republic's Valentine's plan is in planning."
+      },
+      "trigger_id_model": "T02",
+      "trigger_id": "T02",
+      "route": null,
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "EML-027"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ]
+      },
+      "condition_checks": [],
+      "signal_expiry": "2027-02-14T23:59:59+05:30",
+      "covered_by": {
+        "campaign_id": "CC-2702-01",
+        "name": "Valentine's Day",
+        "start": "Feb 12, 2027",
+        "end": "Feb 14, 2027",
+        "status": "In planning",
+        "mechanic_or_type": "Coffee-for-two combo and 2X points for two"
+      }
+    }
+  ]
+}

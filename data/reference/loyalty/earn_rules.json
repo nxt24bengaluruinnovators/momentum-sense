@@ -1,0 +1,200 @@
+{
+  "meta": {
+    "source_sheet": "company:2.3 Earn_Rules",
+    "rows": 18,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "rule_id",
+      "name",
+      "applies_to",
+      "formula",
+      "value",
+      "cap",
+      "stackable",
+      "notes"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "rule_id": "E01",
+      "name": "Base earn",
+      "applies_to": "All members",
+      "formula": "points = floor(eligible_spend_inr / 100 x 8)",
+      "value": "8 points per Rs 100 for every member",
+      "cap": "5,000 points per day",
+      "stackable": "Yes",
+      "notes": "Eligible spend excludes taxes, tips, delivery fees and gift voucher purchases"
+    },
+    {
+      "rule_id": "E02",
+      "name": "Qualifying purchase",
+      "applies_to": "Streaks and bonuses",
+      "formula": "One purchase of Rs 150 or more per day counts toward streaks and campaign bonuses",
+      "value": "1 visit",
+      "cap": "1 per day",
+      "stackable": null,
+      "notes": "Used for streak challenges"
+    },
+    {
+      "rule_id": "E03",
+      "name": "Welcome bonus",
+      "applies_to": "New members",
+      "formula": "200 points after the first purchase",
+      "value": "200",
+      "cap": "Once per member",
+      "stackable": "Yes",
+      "notes": null
+    },
+    {
+      "rule_id": "E04",
+      "name": "App download bonus",
+      "applies_to": "New app users",
+      "formula": "150 points on the first mobile order",
+      "value": "150",
+      "cap": "Once per member",
+      "stackable": "Yes",
+      "notes": "Encourages mobile order"
+    },
+    {
+      "rule_id": "E05",
+      "name": "Birthday week",
+      "applies_to": "All members",
+      "formula": "2X base earn during birthday week",
+      "value": "2.0x",
+      "cap": "1 week per year",
+      "stackable": "No",
+      "notes": "Does not stack with campaign multipliers; the higher applies"
+    },
+    {
+      "rule_id": "E06",
+      "name": "Referral",
+      "applies_to": "All members",
+      "formula": "300 points to both members after the referred member's first purchase",
+      "value": "300",
+      "cap": "10 referrals per year",
+      "stackable": "Yes",
+      "notes": null
+    },
+    {
+      "rule_id": "E07",
+      "name": "Weekly mobile bonus",
+      "applies_to": "All members",
+      "formula": "30 bonus points on the first mobile order each week",
+      "value": "30",
+      "cap": "1 per week",
+      "stackable": "Yes",
+      "notes": "Resets Monday 00:00 IST"
+    },
+    {
+      "rule_id": "E08",
+      "name": "Reusable cup",
+      "applies_to": "All members",
+      "formula": "30 bonus points each time a reusable cup is used",
+      "value": "30",
+      "cap": "1 per visit",
+      "stackable": "Yes",
+      "notes": "Cashier or app confirms"
+    },
+    {
+      "rule_id": "E09",
+      "name": "Feedback survey",
+      "applies_to": "All members",
+      "formula": "60 points after a completed post-visit survey",
+      "value": "60",
+      "cap": "2 per month",
+      "stackable": "Yes",
+      "notes": null
+    },
+    {
+      "rule_id": "E10",
+      "name": "Join anniversary",
+      "applies_to": "All members",
+      "formula": "150 points in the week of the join anniversary",
+      "value": "150",
+      "cap": "1 per year",
+      "stackable": "Yes",
+      "notes": null
+    },
+    {
+      "rule_id": "E11",
+      "name": "Whole bean and filter powder",
+      "applies_to": "All members",
+      "formula": "2X base earn on retail coffee",
+      "value": "2.0x",
+      "cap": "Per purchase",
+      "stackable": "Yes",
+      "notes": null
+    },
+    {
+      "rule_id": "E12",
+      "name": "Gift voucher purchase",
+      "applies_to": "All members",
+      "formula": "Voucher purchases earn nothing unless a campaign bonus applies",
+      "value": "0 or promo",
+      "cap": "Per campaign",
+      "stackable": null,
+      "notes": "Voucher tender earns on use, not on load"
+    },
+    {
+      "rule_id": "E13",
+      "name": "Delivery partner orders",
+      "applies_to": "Linked accounts",
+      "formula": "Base earn on item subtotal when the ZoomEats account is linked",
+      "value": "8 per Rs 100",
+      "cap": "5,000 per day",
+      "stackable": "Yes",
+      "notes": "Earn posts within 24 hours"
+    },
+    {
+      "rule_id": "E14",
+      "name": "Campaign multiplier",
+      "applies_to": "Targeted segment",
+      "formula": "Base earn x campaign multiplier inside a window (the 2X and 3X offers)",
+      "value": "1.5x to 3x",
+      "cap": "Window max 7 days; total max 3x",
+      "stackable": "No",
+      "notes": "Highest multiplier applies; cannot stack with E05"
+    },
+    {
+      "rule_id": "E15",
+      "name": "Campaign bonus",
+      "applies_to": "Targeted segment",
+      "formula": "Flat bonus points after a qualifying visit",
+      "value": "100 to 600",
+      "cap": "3,000 points per member per month",
+      "stackable": "Yes",
+      "notes": "Bonus must expire within 14 days of issue"
+    },
+    {
+      "rule_id": "E16",
+      "name": "Earning transaction cap",
+      "applies_to": "All members",
+      "formula": "Maximum earning transactions per day",
+      "value": "3",
+      "cap": "3 per day",
+      "stackable": null,
+      "notes": "Fraud control"
+    },
+    {
+      "rule_id": "E17",
+      "name": "Goodwill adjustment",
+      "applies_to": "Care",
+      "formula": "Points added by Customer Care after service issues",
+      "value": "Up to 300",
+      "cap": "CX approval above 300",
+      "stackable": null,
+      "notes": "Logged with a reason code"
+    },
+    {
+      "rule_id": "E18",
+      "name": "Wallet top-up bonus",
+      "applies_to": "Wallet users",
+      "formula": "100 bonus points on a Rs 1,000 wallet top-up",
+      "value": "100",
+      "cap": "500 per month",
+      "stackable": "Yes",
+      "notes": "Closed-loop prepaid wallet; RBI rules apply"
+    }
+  ]
+}

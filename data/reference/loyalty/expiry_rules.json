@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "source_sheet": "company:2.5 Expiry_Rules",
+    "rows": 11,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "rule_id",
+      "rule",
+      "detail"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "rule_id": "X01",
+      "rule": "Inactivity expiry",
+      "detail": "All points expire 12 months after the last earning activity. Any earn resets the clock"
+    },
+    {
+      "rule_id": "X02",
+      "rule": "Expiry warnings",
+      "detail": "WhatsApp and SMS utility messages and push at 60, 30 and 7 days before expiry. These are service messages, not promotions"
+    },
+    {
+      "rule_id": "X03",
+      "rule": "Expiry run",
+      "detail": "Nightly at 02:00 IST. One expire event per member with the balance removed"
+    },
+    {
+      "rule_id": "X04",
+      "rule": "Redemption order",
+      "detail": "Oldest points are used first"
+    },
+    {
+      "rule_id": "X05",
+      "rule": "Balance cap",
+      "detail": "17,500 points per member"
+    },
+    {
+      "rule_id": "X06",
+      "rule": "Redemption controls",
+      "detail": "Balance must cover the reward; maximum 5 redemptions per day; redemption needs one earning purchase in the last 90 days; OTP for redemptions above 2,000 points"
+    },
+    {
+      "rule_id": "X07",
+      "rule": "Reinstatement",
+      "detail": "Care can reinstate expired points within 30 days of expiry once per member"
+    },
+    {
+      "rule_id": "X08",
+      "rule": "Account closure",
+      "detail": "Points are forfeited when an account is closed at the member's request; data is deleted under the DPDP Act within 30 days"
+    },
+    {
+      "rule_id": "X09",
+      "rule": "Fraud holds",
+      "detail": "Accounts with unusual activity are held and reviewed within 2 business days"
+    },
+    {
+      "rule_id": "X10",
+      "rule": "Bonus expiry",
+      "detail": "Campaign bonus points expire within 14 days of issue unless stated otherwise"
+    },
+    {
+      "rule_id": "X11",
+      "rule": "Program changes",
+      "detail": "Roast Republic may change earn or burn rates with 30 days of notice to members"
+    }
+  ]
+}

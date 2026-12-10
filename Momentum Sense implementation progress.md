@@ -1,0 +1,392 @@
+# Momentum Sense: implementation progress
+
+Status snapshot: December 10, 2026, 18:00 IST.
+
+This document records what is implemented, what was verified, what earlier assumptions turned out to be wrong, and the next steps in enough detail for anyone on the team to pick one up. It measures progress against the [plan and architecture](./Momentum%20Sense%20plan%20and%20architecture.md). It describes local source and data, not a deployed AWS environment.
+
+## 1. Executive summary
+
+**Steps 1 to 9 and 11 are built and run locally: all 31 competitor offers go from messages to a recorded decision, a checked draft, a human approval and a decision log. A local agent with six tools is built for step 10. No model has been called yet; the code is ready for an OpenRouter key. AWS deployment and the inbox are not built.**
+
+The code follows the plan's principle: **"Code where there is an exact answer."** Costing, guardrail checks, approval routing, the trigger time windows, audience sizing, send timing and the choice between actions all run in Python. Models read the posters, understand each offer and match it to a trigger, write the reason for the recommendation, write and review the draft copy, and decide which tool to call next. A model never chooses the action and cannot approve one.
+
+The end-to-end flow:
+
+```text
+Messages -> group by offer -> read poster -> understand offer and match trigger (model)
+         -> conflict, evidence and time-window checks (code) -> covered by our own calendar? (code)
+         -> shortlist (default, alternative, A00) -> audience size -> start time -> cost -> constraint checks with state
+         -> choose (fixed policy) and justify (model) -> draft (model writes, code and a second model check)
+         -> human approve, edit or reject -> budget, sends and cooldown recorded -> decision log and lessons
+```
+
+Available now:
+
+- One ingestion script, [build_json.py](./scripts/build_json.py), writing one file format.
+- 14 posters with extracted text and 31 cached offer understandings, both waiting for a person to check them.
+- An agent, [agent.py](./src/agent.py), that handles each offer through six tools and falls back to a fixed order when no model is reachable.
+- State, approval with a decision log, drafts, a learning loop and an evaluation report.
+- 84 tests, all passing: 30 for the decision core, 28 for steps 1 to 5, 26 for the agent layer.
+
+**One caveat on the model steps.** No model has been called from this code. The poster text and the 31 offer understandings were produced by Claude in a Claude Code session, and every file says so in `extracted_by` or `produced_by`. The OpenRouter request format is tested against a stand-in, and the model ids were checked against OpenRouter's public model list, but the first real call happens when the key is added. Section 9, step 3b says how.
+
+Still to build: AWS deployment (step 10) and the inbox (step 12).
+
+## 2. Corrections to earlier assumptions
+
+Reading the full Triggers, Action_Library and Guardrails sheets changed several parts of the plan. Anything built on the old assumptions should be updated.
+
+| Earlier assumption | What the pack says | Effect |
+| --- | --- | --- |
+| Evidence is scored with freshness points and source-strength points | Guardrail R08 defines evidence by source tier: Tier 1; or Tier 2 with attribution; or two Tier 2 sources. Each trigger adds its own `min_evidence` | The points scheme is dropped. `evidence_ok()` implements R08. The scoring config written by the old `ingest.py` is gone |
+| Freshness separates strong signals from weak ones | All 66 messages fall between December 3 and December 9, within 7 days of the fixed "now" | Freshness does not discriminate. Timing matters through offer dates and lead times instead (R10) |
+| Evidence will filter out many signals | Every current signal is a competitor's own email, SMS or WhatsApp, which triggers T28 and T30 treat as a primary source | All 31 offers pass the evidence rule. Trigger fit, timing, the calendar and conflicts do the filtering |
+| The unit of decision is a message | R09: reports of the same event from several sources are one signal | Decide once per `offer_id` (31 offers), never per message (66) |
+| Signals come from seven channels | Social_Posts, Influencer_Posts, Blog_Posts and Posters sheets are empty | Signals are email, SMS and WhatsApp only |
+| Poster metadata comes from the Posters sheet | The sheet has headers but no rows; the 14 images have no metadata | Vision extraction is required. The sheet's headers define the fields to extract |
+| The shortlist is the 3 to 5 best-fitting actions | Each trigger names one `default_action_id` and one `alternative_action_id` | The shortlist is default, alternative and A00 |
+| Do-nothing is a fallback the build must invent | A00 "Do nothing (log and monitor)" and A17 "Hold and escalate" are actions in the library | Both are first-class outcomes with zero cost |
+| The marketer approves or rejects | R03: every play needs a named approver and a recorded reason for approve, edit or reject | The inbox needs three outcomes, each with a reason |
+| A competitor discount may be answered with an offer | R21 and trigger T02: Roast Republic does not match discounts. T02 routes to A12, a content-only action | Price cuts get value messaging, never a counter-discount |
+| A 20% budget reserve is part of the rules | It is not in the pack. It was a design suggestion | Optional. Not implemented |
+| Every competitor offer needs a reactive answer | Campaign_Calendar lists Roast Republic's own running and planned campaigns: Festive Gifting, Double Points Weekend, New Year Reset, Lohri, Republic Day, Valentine's Day | 17 of 31 offers are already answered by one of these. Found while building step 5; see section 5 |
+
+Trigger T30 says that when sources disagree on a multiplier, date or region for the same offer, the answer is A00. The understanding step compares every message and poster, and code also compares poster dates with message dates. **No offer in the pack has a conflict**: all messages and posters for each offer agree. The T30 route is covered by tests instead.
+
+## 3. Data preparation
+
+### One ingestion script (step 1, done)
+
+[build_json.py](./scripts/build_json.py) is the only ingestion script. `ingest.py` is retired to [scripts/retired/](./scripts/retired/) and kept for reference; nothing imports it.
+
+- **Format.** Every data file is `{"meta": {...}, "rows": [...]}`. There are two exceptions: `config/runtime.json`, which is a config object, and `reference/company/brand_summary.md`, which is prompt text.
+- **Sheets.** Every non-empty sheet in the three workbooks has a named target file. Empty channel sheets are written with zero rows and a note.
+- **Ported from `ingest.py`.** Competitor profiles (`reference/competitors/profiles.json`), the brand summary, the empty channel sheets and the manifest (`data/manifest.json`, now in the same envelope).
+- **Rebuilt on every run.** `reference/`, `config/`, `signals/by_channel/`, `signals.json`, `offers.json` and the manifest.
+- **Never deleted.** `signals/posters/` (extractions and human checks are kept; link fields are refreshed), `signals/understanding/` and `eval/`.
+
+Run it with `.venv/bin/python scripts/build_json.py`.
+
+### Signal data verified locally
+
+| Channel | Messages |
+| --- | ---: |
+| Email | 29 |
+| SMS | 23 |
+| WhatsApp | 14 |
+| **Total** | **66** |
+
+The messages cover 31 distinct offers from six brands: Starbucks India, Cafe Coffee Day, Chaayos, Chai Sutta Bar, Third Wave Coffee and Zepto Cafe. Eleven offers appear on all three channels. One email is marked `REAL`; the rest are `SYNTHETIC`.
+
+### Posters (step 2, done except the human check)
+
+All 14 poster files have `extracted` filled with the 12 fields the empty Posters sheet defines. The fine print on PST-01 and PST-05 is too small to read even when cropped, so it is `null` rather than guessed. Every poster has `verified_by_human: false`.
+
+[extract_posters.py](./scripts/extract_posters.py) runs the Bedrock vision step for any poster whose `extracted` is null, and records the human check:
+
+```bash
+.venv/bin/python scripts/extract_posters.py --status
+.venv/bin/python scripts/extract_posters.py --verify PST-01 PST-02 --by "Uma"
+```
+
+## 4. The decision engine
+
+[decision_core.py](./src/decision_core.py) is unchanged, apart from one backward-compatible addition: `evaluate_candidates` accepts a function for `start`, because each action has its own lead time. Each candidate row now carries its `proposed_start`. Its functions and checks are as before:
+
+| Function | What it does | Rules |
+| --- | --- | --- |
+| `cost_action(action, audience_size, case)` | The README cost formula with low, mid and high cases; caps A05 at 25,000 participants | R20, R22, R23 |
+| `shortlist_actions(trigger, actions)` | Default action, alternative action and A00 | |
+| `audience_segments(text)` | Segment ids found in a text field | |
+| `evidence_ok(trigger, tier, ...)` | The evidence rule plus the trigger's own `min_evidence` | R08 |
+| `approval_tier(total_inr)` | Approver role by cost | R01 |
+| `confidence_cap(action)` | Low with no past plays, Medium with fewer than 5, otherwise High | R11 |
+| `check_constraints(...)` | Hard blocks and soft flags for one action at one start time | R02, R04, R05, R06, R10, R15, R16, R17, R29, R30 and others |
+| `check_copy(text, competitor_names, metros)` | Keyword checks on draft copy | R12, R14, R17, R24, R25 |
+| `return_per_rupee(history, action_id)` | Median revenue per cost rupee from Campaign_History, blended with the all-action median when plays are few | |
+| `expected_return(cost, rpr, gross_margin)` | Incremental revenue, profit and ROI. Always labelled "modelled estimate" | |
+| `evaluate_candidates(trigger, actions, ...)` | One row per shortlisted action with start, cost, checks, approver, confidence cap and expected return | |
+
+**`ok` means "passed the implemented hard checks", not "satisfies every guardrail".** Rules listed in a trigger's `blocked_if` are passed to the approver as items to verify. R26 (consent), R31 (DLT templates), R32 (ad disclosure), R33 (food labelling) and R34 (national symbols) are not coded and belong on the approver's checklist.
+
+### New modules for steps 3 to 5
+
+| Module | What it does |
+| --- | --- |
+| [llm.py](./src/llm.py) | The only place that calls Claude: `AnthropicBedrockMantle`, region `us-west-2`. Poster reading uses `anthropic.claude-sonnet-5-5` and reasoning uses `anthropic.claude-opus-5-5`; both can be changed through environment variables. When the SDK or credentials are missing it raises `ModelUnavailable`, and callers fall back |
+| [understand_offer.py](./src/understand_offer.py) | Step 3. Builds the prompt, with competitor text marked as data and not instructions. Retries an invalid answer once, caches the raw answer, then runs the code checks |
+| [audience.py](./src/audience.py) | Step 4. `audience_size(trigger, offer_metros, offer_text)` |
+| [run_offer.py](./src/run_offer.py) | Step 5. `decide(offer_id)`, the run over all offers, the run summary and the inbox samples |
+
+### Agent layer (steps 6 to 11)
+
+| File | Step | Purpose |
+| --- | --- | --- |
+| [llm.py](./src/llm.py) | 3b | One place that calls a model. OpenRouter if `OPENROUTER_API_KEY` is set, else Bedrock. One model per role |
+| [state.py](./src/state.py) | 6 | Budget commitments, sends per segment, trigger dates, decisions, lessons, and the append-only decision log, in `data/state/` |
+| [approval.py](./src/approval.py) | 7 | `approve()` for a person: approve, edit or reject, with role and reason checks |
+| [drafts.py](./src/drafts.py) | 8 | Draft copy: a writer model, code checks, a reviewer model, at most two retries |
+| [evaluate.py](./src/evaluate.py) | 9 | The one-slide numbers, written to `data/eval/report.json` |
+| [tools.py](./src/tools.py) | 10 | The six tools the agent may call, with their schemas and limits |
+| [agent.py](./src/agent.py) | 10 | The orchestrator loop, one short conversation per offer |
+
+**Which model does what.** Ids are OpenRouter's; each can be changed with `MS_<ROLE>_MODEL`.
+
+| Role | Job | Model | Why this one |
+| --- | --- | --- | --- |
+| `vision` | Read a poster image into fields | `anthropic/claude-sonnet-5.5` | Reads small print and Hindi text well; 14 images, so cost is not a concern |
+| `reason` | Understand an offer and match one of 32 triggers | `anthropic/claude-opus-5.5` | The judgement that decides most outcomes; 31 calls |
+| `write` | Two-sentence justification from facts already decided | `anthropic/claude-haiku-5.5` | Restating given facts needs no large model |
+| `draft` | Customer copy in the brand voice, Hinglish included | `anthropic/claude-sonnet-5.5` | Tone and language quality matter; short outputs |
+| `review` | Check a draft against Brand_Voice and the copy rules | `anthropic/claude-opus-5.5` | A different, stronger model than the writer, so it does not approve its own work |
+| `agent` | Decide which tool to call next; write the justification; raise concerns | `anthropic/claude-sonnet-5.5` | Reliable tool calling at moderate cost; the hard judgement sits inside `understand_offer` |
+
+**The tools the agent has.**
+
+| Tool | What it does | Limit enforced in code |
+| --- | --- | --- |
+| `list_new_offers` | Offers with no decision yet | |
+| `get_offer` | Messages and poster text for one offer | |
+| `understand_offer` | Model reads the offer; code checks the answer | |
+| `evaluate_candidates` | Costs and checks each candidate, applies the policy, returns lessons | Refused before `understand_offer` |
+| `propose_action` | Records the decision and writes a log entry | Only the action the policy selected; one decision per offer; above Rs 25,00,000 the status is `needs_review` (the stand-in for AgentCore Policy) |
+| `create_draft` | Draft copy for a pending play | Only for `pending_approval` decisions |
+
+There is no approval tool. `approve()` is called by a person from the command line now, and from the inbox later.
+
+**What the agent adds beyond the fixed order.** It reads the raw evidence, writes the justification, and can attach a one-sentence `concern` when the evidence does not fit the understanding. The concern appears in the decision's flags as "Agent concern". It cannot change the action.
+
+**Rules decided while building, for the team to confirm:**
+
+- **A higher role may approve a lower tier.** A Director can approve a play under Rs 5,00,000.
+- **An edit switches to another candidate that passed its checks.** Changing the audience or start time is not supported yet.
+- **Approval checks state again.** Budget, the two-messages-in-seven-days cap and the trigger cooldown are checked at approval, because other plays may have been approved since the recommendation.
+- **A cooldown starts when a play is approved,** not when it is recommended. Approving SB01 (T28) therefore blocks CC03 (also T28) for 7 days.
+- **Template for each action.** `drafts.py` maps actions to the pack's creative templates (A06 to M10, A12 to A12, A01 to M02, and so on). A03, A07 and A08 have no template, so their draft status is `no_template`.
+- **After a rejection, the alternative goes first** for the same trigger, if it passes its checks. A later approval of the default clears this.
+
+## 5. Results of the first full run
+
+Command: `.venv/bin/python src/run_offer.py --no-model --samples`. Output: `data/eval/runs/<time>/results.json` and `understanding.json`. The understanding is the cached Claude Code answers; the justifications are templates.
+
+| Recommendation | Offers |
+| --- | ---: |
+| A00 Do nothing, because one of our own campaigns already covers it | 17 |
+| A00 Do nothing, because relevance is low | 4 |
+| A12 Value reassurance messaging | 4 |
+| A06 Daypart points boost | 4 |
+| A07 Menu spotlight | 2 |
+
+The 10 offers with an action:
+
+| Offer | What the competitor does | Trigger | Action | Cost | Approver |
+| --- | --- | --- | --- | ---: | --- |
+| SB01 | Starbucks: 2X Stars on December 24 | T28 | A06 from Dec 24 | Rs 19,06,373 | Director of Marketing |
+| CC03 | CCD: 3X Beans on New Year's Eve | T28 | A06 from Dec 31 | Rs 20,93,450 | Director of Marketing |
+| CH01 | Chaayos: buy 2 chai, get 1 free, Dec 21 to 27 | T21 | A06 from Dec 21 | Rs 3,09,612 | Loyalty Marketing Manager |
+| CS04 | Chai Sutta Bar: free snack with 2 chai, Dec 31 | T21 | A06 from Dec 31 | Rs 3,39,782 | Loyalty Marketing Manager |
+| TW03 | Third Wave: Rs 100 off app orders, Dec 21 to 27 | T02 | A12 from Dec 21 | Rs 1,95,050 | Loyalty Marketing Manager |
+| CS01 | Chai Sutta Bar: chai and snack for Rs 99 until Jan 31 | T02 | A12 from Dec 10 | Rs 1,55,500 | Loyalty Marketing Manager |
+| CS02 | Chai Sutta Bar: 10 chai for Rs 499, Dec 21 to 25 | T02 | A12 from Dec 21 | Rs 1,55,500 | Loyalty Marketing Manager |
+| CH03 | Chaayos: New Year's Eve combo for 4, Rs 699 | T02 | A12 from Dec 31 | Rs 1,44,874 | Loyalty Marketing Manager |
+| TW01 | Third Wave: winter menu | T22 | A07 from Dec 10 | Rs 4,60,000 | Loyalty Marketing Manager |
+| SB03 | Starbucks: festive menu until Jan 5 | T22 | A07 from Dec 10 | Rs 4,60,000 | Loyalty Marketing Manager |
+
+Together these cost **Rs 62,20,141 against Rs 70,00,000 remaining in December**. Each decision is checked against the budget on its own; step 6 deducts on approval.
+
+What the run shows:
+
+- **Our own calendar decides most cases.** CCD's 2X Beans on December 19 and 20 falls on our Double Points Weekend. Four gifting offers fall inside our running Festive Gifting push. The January and February teasers fall on our planned Lohri, New Year Reset, Republic Day and Valentine's campaigns. The model names the covering campaign, and code accepts it only if it is a calendar entry that is Running, Scheduled, In planning, Planned or Operational.
+- **Every price cut gets value messaging (A12), never a counter-discount**, as R21 and T02 require.
+- **The modelled ROI is negative for most loyalty actions**, for example -47% for A06. This follows from Campaign_History's revenue per cost rupee and the pack's 30% incremental margin. It is a modelled estimate, but the approver should see it, and step 9 should check it.
+- **No offer has a blocked default with a passing alternative.** Every alternative in these triggers costs more than its default and needs at least as much lead time. The inbox sample for that case is therefore a labelled hypothetical; see step 5 below.
+- **The two A07 menu spotlights both use T22.** T22 has a 14-day cooldown, so once state exists (step 6), the second one would be blocked.
+- **TW01 has no end date**, so it carries an R10 flag: set an expiry before approving.
+
+## 6. Progress against the pipeline stations
+
+| # | Station | Status | What remains |
+| --- | --- | --- | --- |
+| 1 | Intake and grouping | Done | |
+| 2 | Poster reading | Done; no model call yet | A person checks the 14 posters |
+| 3 | Offer understanding and trigger match | Done; no model call yet | A person reviews at least 10 answers; step 3b |
+| 4 | Evidence and conflict | Done | |
+| 5 | Shortlist | Done | |
+| 6 | Audience size | Done | Segment overlap is not removed; the size is an upper bound |
+| 7 | Cost | Done | |
+| 8 | Constraint checks | Done, with state for budget, contact counts and cooldowns | Contact counts start at zero; the pack has no send history per segment |
+| 9 | Choose and justify | Done; model justification not yet run | |
+| 10 | Approve, edit or reject | Done from the command line | The inbox buttons (step 12) |
+| 11 | Drafts | Done; template text until a model is connected | |
+| 12 | Learning | Done: lessons recorded and used | Lessons live in the state file, not AgentCore Memory |
+
+## 7. AWS and interface status
+
+Nothing is deployed. Models are reached through OpenRouter for now; `llm.py` switches to Bedrock when no OpenRouter key is set.
+
+| Planned component | Local stand-in today | Remaining |
+| --- | --- | --- |
+| Amazon S3 | `data/` | Upload |
+| Bedrock | OpenRouter, same roles | Set `MS_PROVIDER=bedrock` in the sandbox |
+| Strands on AgentCore Runtime | `agent.py` loop | Port the system prompt and loop to a Strands agent |
+| AgentCore Gateway and Lambda tools | `tools.py` (functions and schemas) | Wrap each function as a Lambda target |
+| AgentCore Policy | Checks inside `propose_action` | Cost cap on `propose_action`; deny the approval endpoint |
+| DynamoDB | `data/state/state.json` | Same functions over a table |
+| AgentCore Memory | `lessons` in the state file | Store and retrieve lessons |
+| Evaluations and Observability | `evaluate.py`; the decision log | Traces |
+| Cognito, API Gateway and web inbox | `approval.py` command line | Step 12 |
+
+## 8. Verification performed
+
+| Check | Result |
+| --- | --- |
+| `build_json.py` rebuilds `data/` from the workbooks, writes 45 files in the envelope, and keeps poster extractions | Confirmed locally |
+| 84 tests (`.venv/bin/python -m pytest -q`) | All pass locally |
+| `src/agent.py --reset --no-model` decides all 31 offers through the tools | Same 10 actions and 21 A00 as the stateless run |
+| Approving SB01, then CC03: the second is refused by the T28 cooldown. Approving TW01, then SB03: refused by the T22 cooldown. A reject with no reason: refused by R03 | Confirmed from the command line; all five calls are in the decision log |
+| Tests for state and approval: budget is committed only on approval and survives a reload; a play is refused when the budget is used up; the frequency cap; all three outcomes; refusals for a missing reason, an unknown role, a role below the tier and an invalid edit; a refused edit changes nothing | All pass |
+| Tests for drafts: template text passes; a draft naming a competitor or the January 11 price revision is stopped after three attempts; the writer is retried with the reviewer's findings; SMS and WhatsApp format rules | All pass, with stand-in model replies |
+| Tests for the agent: no approval tool exists; tools refuse a wrong action, a second decision and an out-of-order call; the cost cap; the loop runs the tools a model asks for; fallback to the fixed order | All pass, with stand-in model replies |
+| Model ids exist on OpenRouter with image input and tool calling | Checked against OpenRouter's public model list on December 10 |
+
+Not verified anywhere: any real model call (OpenRouter or Bedrock), the human checks of posters and understanding, any AWS service and the interface.
+
+## 9. Next steps
+
+Steps 1 to 9 and 11 are built. Steps 10 (AWS) and 12 (inbox) remain, plus the first real model run (step 3b) and the human checks.
+
+Suggested owners: Uma for the human checks and step 3b; Santhosh for steps 10 and 12. The inbox can be built against `data/state/state.json` (31 decisions with drafts) and the samples in `data/eval/samples/`.
+
+### Done: steps 1 to 5
+
+| Step | Built | Remaining |
+| --- | --- | --- |
+| 1. One ingestion contract | `build_json.py`; `ingest.py` retired | None |
+| 2. Poster text | `extract_posters.py`; 14 posters extracted | A person opens each image beside its JSON, corrects it, and runs `--verify` |
+| 3. Understand and match | `understand_offer.py`; 31 answers cached in `data/signals/understanding/`; code checks for conflict, evidence, time window, expiry and calendar coverage | A person reads at least 10 answers against the messages and sets `reviewed_by_human`; step 3b |
+| 4. Audience size | `audience.py`; every trigger returns a size and a one-line basis | None |
+| 5. End to end | `run_offer.py`; 31 decisions; three samples | Model-written justifications (step 3b) |
+
+**Rules decided while building, for the team to confirm:**
+
+- **Start time.** A play starts on the competitor's first day at 10:00, but never before now plus the action's lead time. It then moves to the next allowed time if it falls outside 9am to 9pm, on December 25 or January 30, or before 10am on January 1 or January 26. The plan said "now plus lead time"; aligning with the competitor seemed more useful. Change `proposed_start` if the team disagrees.
+- **Policy order.** needs_review, conflict and evidence come first, then covered by our calendar, then outside the trigger window, then low relevance, then default, alternative, A00.
+- **Reason codes.** Three codes were added to the list in the plan: `needs_review`, `outside_window` and `trigger_default`.
+- **Status.** An A00 decision has status `logged`, not `pending_approval`, because nothing is sent.
+- **"Narrow segment" (T02) is picked by rule from the offer text:** chai goes to S15, delivery to S14, app orders to S09, cold coffee to S12, gifting to S11, and anything else to S13.
+
+### Step 3b. Run the model steps (OpenRouter now, Bedrock in the sandbox)
+
+```bash
+cp .env.example .env                                   # then put the OpenRouter key in .env
+.venv/bin/python scripts/extract_posters.py --redo PST-01            # compare with the Claude Code extraction
+.venv/bin/python src/understand_offer.py SB01 CC01 TW03 --refresh    # compare with the cached answers
+.venv/bin/python src/agent.py --reset SB01 TW02 CS01                 # the agent on three offers, with drafts
+.venv/bin/python src/agent.py                                        # the remaining 28
+.venv/bin/python src/evaluate.py
+```
+
+`--refresh` overwrites a cached answer only when the model answers. The agent prints token use and cost per role at the end. Rough size of a full run: 31 agent conversations of about five tool calls each, plus 10 drafts with reviews.
+
+**Done when:** at least three offers give the same trigger and route through a model as in the cached run, the agent's steps for them are `get_offer > understand_offer > evaluate_candidates > propose_action`, and a justification and a reviewed draft are written by models.
+
+### Decision shape (the contract for the inbox)
+
+The shape in the plan, with these additions:
+
+- `trigger_name`, `trigger_id_final` (T30 or T27 when a check overrides the trigger) and `route`.
+- `covered_by`, `offer_dates`, `condition_checks`, `reason_note` (why a default was blocked) and `justification_source`.
+- `recommended_action_name`, `cost_inr`, `flags` and `understanding` (mechanic, terms, trigger reason, conflict, who produced it).
+- `proposed_start` on each candidate.
+- `what_if: true` on hypothetical samples.
+- `metros`, `lessons`, and `draft` (`status`, `copy` by channel, `findings`, `written_by`, `reviewed_by`).
+- `approval` gains `role`; `edited_from` is set when an approver switched the action.
+- Status values: `logged`, `pending_approval`, `needs_review`, `approved`, `rejected`.
+
+Samples:
+
+- [acted.json](./data/eval/samples/acted.json): SB01, A06.
+- [blocked_then_alternative.json](./data/eval/samples/blocked_then_alternative.json): a hypothetical T03 with December's remaining budget cut to Rs 10 lakh, so A01 fails R02 and A12 is chosen.
+- [do_nothing.json](./data/eval/samples/do_nothing.json): TW02, covered by Festive Gifting.
+
+### Done: steps 6 to 9 and 11
+
+| Step | Built | Remaining |
+| --- | --- | --- |
+| 6. State | `state.py`; `decide()` reads budget, contact counts, cooldowns and lessons from it | DynamoDB behind the same functions |
+| 7. Approval and log | `approval.py`; every call, refused ones included, is logged | The API endpoint for the inbox |
+| 8. Drafts | `drafts.py`; 8 of the 10 recommended plays get a draft, 2 (A07) have no template | Run with models; a person reads the copy |
+| 9. Evaluate | `evaluate.py`; `data/eval/report.json` | Decide what to do about negative ROI (below) |
+| 11. Learning loop | Lesson line per approval outcome; lessons passed to the justification; a rejected default yields to the alternative | AgentCore Memory |
+
+**Step 9 result: why modelled ROI is negative.** At the pack's 30% incremental margin, a play must bring Rs 3.33 of revenue per rupee of cost to pay for itself inside its own window. 13 of 52 past reactive plays did. Only A07, A12 and A14 clear that line at the median; A06, the action the triggers select for the two largest plays, has a median of Rs 1.99. So the formula reads the data correctly and the negative figure is real. Campaign_History holds no figure for visits kept from a competitor after the play, so negative means "does not pay back in its own window".
+
+| Recommended plays | Cost (low / mid / high) | ROI (low / mid / high) |
+| --- | --- | --- |
+| A07 menu spotlight, 2 plays | Rs 4,60,000 each | 55% / 56% / 223% |
+| A12 value reassurance, 4 plays | Rs 1,44,874 to Rs 1,95,050 each | -61% / -8% / 47% |
+| A06 daypart points boost, 4 plays | Rs 2,64,905 to Rs 24,57,650 | -83% / -47% / -31% |
+| All 10 plays, net profit | | Rs -30.8 lakh / Rs -17.3 lakh / Rs +6.9 lakh |
+
+Low, mid and high pair the action's low, midpoint and high participation with its worst, pooled and best past play. Every candidate with a negative figure now carries a flag that says so, with the break-even number. **For the team to decide:** keep the triggers' defaults and show the flag (the current behaviour), or add a policy step that prefers a candidate with positive modelled ROI.
+
+Each action's `lift_median_pct` and `past_plays_n` in the Action Library match Campaign_History for all 15 actions with history.
+
+### Step 10. Deploy
+
+The agent, its tools and their limits run locally (`agent.py`, `tools.py`). What remains is moving them onto AWS. Start the skeleton now, in parallel.
+
+1. Upload: `aws s3 sync data/ s3://<bucket>/ --region us-west-2`.
+2. Deploy a minimal Strands agent to AgentCore Runtime with direct code deployment. If the CLI cannot create IAM roles, deploy with boto3 and `nxt-hack-app-role`.
+3. Wrap these as Lambda tools on AgentCore Gateway:
+
+| Tool | Function behind it |
+| --- | --- |
+| `get_offer` | Read an offer, its messages and poster from S3 (`understand_offer.gather`) |
+| `understand_offer` | `understand_offer.understand` |
+| `evaluate_candidates` | `run_offer.decide` with state from step 6 |
+| `propose_action` | Write a `pending_approval` decision |
+| `create_draft` | Step 8 |
+| `log_decision` | Append to the decision log |
+
+4. Attach AgentCore Policy to the Gateway: a per-action cost cap on `propose_action`, and no agent access to the approval endpoint.
+5. Store lessons in AgentCore Memory and turn on Observability.
+
+**Checkpoint:** if the agent is not running on Runtime three hours after starting this step, run the same agent on Lambda or ECS and keep Gateway and Memory.
+
+**Done when:** one offer runs through the deployed agent and produces the same decision as the local run.
+
+
+
+### Step 12. Inbox
+
+Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZCqn7dxE7h). Build it against the decision shape and samples above.
+
+- Offer feed with a replay button, ordered by `first_seen`.
+- Decision card: summary, poster image, messages, trigger, candidates with blocks and flags, cost breakdown, expected return labelled as a modelled estimate, approver role, confidence, and `covered_by` when it applies.
+- Three buttons: approve, edit, reject. Each requires a reason.
+- Decision log screen.
+- Header: the fixed date, budget remaining, next calendar rule.
+
+**Done when:** the demo script in the plan runs from the interface without touching a terminal.
+
+## 10. Open questions
+
+- [x] Does `budget.json` use the pool name "Reactive play budget" for all three months? Yes.
+- [x] Is there a gross margin figure in Economics? Yes: "Incremental margin assumption on promo visits", 30%. It is used for profit and ROI.
+- [x] What are the columns of Segments, Regions_Stores and Metros? Members by segment; members and share by region; members by metro. Step 4 uses them.
+- [x] Does anything depend on the `ingest.py` format? Nothing in `src/`, `scripts/` or `tests/`. It is retired.
+- [ ] Where does the pack define Tier 1 to Tier 4 sources? Not found in any sheet beyond R08 and the trigger texts. The build treats a competitor's own email, SMS or WhatsApp as Tier 1.
+- [ ] Which Claude models and which AgentCore services are enabled in the sandbox? Until then models run through OpenRouter.
+- [ ] Should a negative modelled ROI change the choice, or only be flagged? (Step 9 result.)
+- [ ] Does the team agree with the approval and learning rules listed under "Agent layer"?
+- [ ] Does the team agree with the start-time rule and the policy order in "Done: steps 1 to 5"?
+- [ ] What are the judging criteria?
+
+## Bottom line
+
+**Completed:** steps 1 to 9 and 11, and a local agent with six tools for step 10; 31 offers decided (10 plays, 21 A00), 8 drafts, approvals with a decision log; 84 passing tests.
+
+**Waiting on people:** the OpenRouter key in `.env` for the first real model run; checking the 14 posters and at least 10 understandings; a decision on negative ROI.
+
+**Next:** run step 3b, then move the tools onto AgentCore (step 10) and build the inbox (step 12).

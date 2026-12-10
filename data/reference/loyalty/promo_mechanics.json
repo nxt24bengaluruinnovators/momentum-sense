@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "source_sheet": "company:2.7 Promo_Mechanics",
+    "rows": 11,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "mechanic_id",
+      "name",
+      "description",
+      "parameters_json",
+      "linked_action_id",
+      "rule_refs"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "mechanic_id": "M01",
+      "name": "Points multiplier window",
+      "description": "2X or 3X points for a window, like a credit card offer. Example: 2X Republic Points till 8pm.",
+      "parameters_json": "{\"multiplier\": [1.5, 2, 3], \"window_hours_max\": 168, \"segment_required\": true}",
+      "linked_action_id": "A01",
+      "rule_refs": "E14, R04, R29"
+    },
+    {
+      "mechanic_id": "M02",
+      "name": "Bonus on next visit",
+      "description": "Bonus points after the next qualifying visit; used for lapsing members.",
+      "parameters_json": "{\"points\": [100, 300, 500], \"expiry_days\": 14, \"eligible_segments\": [\"S05\", \"S06\"]}",
+      "linked_action_id": "A04",
+      "rule_refs": "E15, R04"
+    },
+    {
+      "mechanic_id": "M03",
+      "name": "Streak challenge",
+      "description": "Reward for completing a set number of visits in a window.",
+      "parameters_json": "{\"visits_required\": [3, 5, 8], \"window_days\": 14, \"reward_points\": [200, 300, 400], \"max_reward_points\": 400, \"chance_based\": false}",
+      "linked_action_id": "A11",
+      "rule_refs": "E15, R24"
+    },
+    {
+      "mechanic_id": "M04",
+      "name": "Points match",
+      "description": "Bonus points for members who show an active account with another coffee loyalty program.",
+      "parameters_json": "{\"bonus_points\": 1500, \"valid_days\": 30, \"proof_required\": true, \"cap_total\": 25000, \"legal_review_hours\": 72, \"name_competitor\": false}",
+      "linked_action_id": "A05",
+      "rule_refs": "R12, R20"
+    },
+    {
+      "mechanic_id": "M05",
+      "name": "Free add-on",
+      "description": "Free extra shot, oat milk, syrup or cold foam with any handcrafted drink.",
+      "parameters_json": "{\"max_value_inr\": 60, \"window_days\": [3, 7]}",
+      "linked_action_id": "A02",
+      "rule_refs": "R21"
+    },
+    {
+      "mechanic_id": "M06",
+      "name": "Combo price",
+      "description": "Fixed-price drink plus snack pairing.",
+      "parameters_json": "{\"max_discount_pct\": 25}",
+      "linked_action_id": "A03",
+      "rule_refs": "R21"
+    },
+    {
+      "mechanic_id": "M07",
+      "name": "Round-up donation",
+      "description": "Round-up donation at checkout with points match.",
+      "parameters_json": "{\"match_points_per_rupee\": 2, \"donation_cap_inr\": 300000}",
+      "linked_action_id": "A10",
+      "rule_refs": "R24"
+    },
+    {
+      "mechanic_id": "M08",
+      "name": "Voucher bonus",
+      "description": "Bonus points on e-gift voucher purchases.",
+      "parameters_json": "{\"bonus_points_per_2000_inr\": [500, 1000], \"purchase_window_ends\": \"before send freeze\"}",
+      "linked_action_id": "A14",
+      "rule_refs": "R06"
+    },
+    {
+      "mechanic_id": "M09",
+      "name": "Weather offer",
+      "description": "Hot drink points boost in pin codes under an official alert.",
+      "parameters_json": "{\"requires_active_alert\": true, \"multiplier\": 2, \"window_hours\": 48}",
+      "linked_action_id": "A09",
+      "rule_refs": "R19"
+    },
+    {
+      "mechanic_id": "M10",
+      "name": "Daypart multiplier",
+      "description": "2X points in a 3-hour window.",
+      "parameters_json": "{\"window_hours\": 3, \"multiplier\": 2, \"dayparts\": [\"7-10\", \"16-19\", \"19-22\"]}",
+      "linked_action_id": "A06",
+      "rule_refs": "R04, R05"
+    },
+    {
+      "mechanic_id": "M11",
+      "name": "Delivery fee subsidy",
+      "description": "Fee subsidy on partner delivery orders.",
+      "parameters_json": "{\"subsidy_inr_max\": 80, \"partner_opt_in_required\": true}",
+      "linked_action_id": "A15",
+      "rule_refs": "R23"
+    }
+  ]
+}

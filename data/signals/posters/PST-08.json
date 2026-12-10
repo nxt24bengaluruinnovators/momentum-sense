@@ -1,0 +1,53 @@
+{
+  "poster_id": "PST-08",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-08_photo.jpg",
+  "brand": "Third Wave Coffee",
+  "offer_ids": [
+    "TW02"
+  ],
+  "referenced_by": [
+    "EML-003",
+    "WAM-001"
+  ],
+  "first_seen": "2026-12-04T11:29:00+05:30",
+  "metros": [
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "Christmas gift box with a festive mug, s'mores and plum cake for Rs 1,499, available till December 24",
+    "offer_start": null,
+    "offer_end": "2026-12-24",
+    "headline": "THE CHRISTMAS GIFT BOX",
+    "hindi_line": null,
+    "subline": "A festive mug, indulgent s'mores, rich plum cake and more, in one box for Rs 1,499.",
+    "key_terms": "TILL DEC 24 | CAFES AND APP",
+    "badge": "Rs 1,499 GIFT BOX",
+    "fine_print": "Veg. Limited quantity. Available till December 24. Synthetic sample creative for the hackathon.",
+    "call_to_action": "PRE-ORDER OR BUY",
+    "all_text_on_poster": "THIRD WAVE COFFEE / GIFTING / THE CHRISTMAS GIFT BOX / A festive mug, indulgent s'mores, rich plum cake and more, in one box for Rs 1,499. / TILL DEC 24 / CAFES AND APP / Rs 1,499 GIFT BOX / PRE-ORDER OR BUY / Veg. Limited quantity. Available till December 24. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | THIRD WAVE APP",
+    "photo_scene": "Bus shelter poster at night, one person waiting, red bus passing"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

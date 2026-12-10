@@ -1,0 +1,52 @@
+{
+  "offer_id": "SB05",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SB05",
+    "summary": "Starbucks India teases January 26 as a Double Stars Day for Rewards members.",
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": 2,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "teaser, final terms in January"
+      ]
+    },
+    "offer_start": "2027-01-26",
+    "offer_end": "2027-01-26",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A festival points multiplier on Republic Day.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 47
+    },
+    "covered_by_campaign_id": "CC-2701-06",
+    "relevance": {
+      "level": "medium",
+      "reason": "Roast Republic's own Republic Day 2X points (Jan 26) is in planning and answers it."
+    }
+  }
+}

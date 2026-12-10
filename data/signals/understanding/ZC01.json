@@ -1,0 +1,54 @@
+{
+  "offer_id": "ZC01",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "ZC01",
+    "summary": "Zepto Pass members get free delivery on Zepto Cafe orders above Rs 149, December 21 to 27.",
+    "mechanic": "other",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": 149,
+      "exclusions": [
+        "Zepto Pass members only",
+        "handling fees may apply"
+      ]
+    },
+    "offer_start": "2026-12-21",
+    "offer_end": "2026-12-27",
+    "metros": [
+      "Ahmedabad",
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T02",
+    "trigger_reason": "A delivery-fee waiver works like a price cut on delivered orders.",
+    "condition_fields": {
+      "signal_type": "competitor_pricing",
+      "change": "price_cut",
+      "overlap_regions_min": 4
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "low",
+      "reason": "Limited to Zepto's paid subscribers and delivery orders; little effect on Roast Republic store visits."
+    }
+  }
+}

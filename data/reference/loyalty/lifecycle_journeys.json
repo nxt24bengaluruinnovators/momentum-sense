@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "source_sheet": "company:2.9 Lifecycle_Journeys",
+    "rows": 10,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "journey_id",
+      "name",
+      "trigger",
+      "sequence",
+      "incentive",
+      "success_measure",
+      "owner"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "journey_id": "J01",
+      "name": "Welcome series",
+      "trigger": "New member",
+      "sequence": "Day 0 WhatsApp and push; day 3 WhatsApp (how to earn); day 7 push (first mobile order)",
+      "incentive": "Welcome bonus E03, app bonus E04",
+      "success_measure": "First purchase within 7 days",
+      "owner": "CRM"
+    },
+    {
+      "journey_id": "J02",
+      "name": "First reward nudge",
+      "trigger": "Balance reaches 400 points",
+      "sequence": "WhatsApp: you are 100 points from a free drink",
+      "incentive": null,
+      "success_measure": "First redemption within 14 days",
+      "owner": "CRM"
+    },
+    {
+      "journey_id": "J03",
+      "name": "Lapsing",
+      "trigger": "30 days since last visit",
+      "sequence": "WhatsApp day 30; push day 37; offer day 45 (300 bonus points after next visit)",
+      "incentive": "M02",
+      "success_measure": "Return visit within 21 days",
+      "owner": "CRM"
+    },
+    {
+      "journey_id": "J04",
+      "name": "Lapsed",
+      "trigger": "61 days since last visit",
+      "sequence": "WhatsApp and SMS with a stronger win-back",
+      "incentive": "M02",
+      "success_measure": "Return within 30 days",
+      "owner": "CRM"
+    },
+    {
+      "journey_id": "J05",
+      "name": "Birthday",
+      "trigger": "7 days before birthday",
+      "sequence": "WhatsApp and push; reward B01",
+      "incentive": "Birthday reward",
+      "success_measure": "Redemption in birthday week",
+      "owner": "CRM"
+    },
+    {
+      "journey_id": "J06",
+      "name": "Near-reward nudge",
+      "trigger": "Balance 400 to 499 points and a visit in the last 30 days",
+      "sequence": "WhatsApp and push: you are close to a free drink; 2X points on the next visit",
+      "incentive": "M01",
+      "success_measure": "Reward redeemed within 21 days",
+      "owner": "Loyalty Marketing"
+    },
+    {
+      "journey_id": "J07",
+      "name": "Fifth redemption thank-you",
+      "trigger": "Member completes a fifth redemption",
+      "sequence": "In-app card and WhatsApp thank-you with a free add-on",
+      "incentive": "Free add-on",
+      "success_measure": "Repeat redemption within 60 days",
+      "owner": "CRM"
+    },
+    {
+      "journey_id": "J08",
+      "name": "Expiry warning",
+      "trigger": "60, 30 and 7 days before expiry",
+      "sequence": "Utility WhatsApp, SMS and push",
+      "incentive": null,
+      "success_measure": "Return before expiry",
+      "owner": "Care"
+    },
+    {
+      "journey_id": "J09",
+      "name": "Referral invite",
+      "trigger": "After third redemption",
+      "sequence": "In-app card and WhatsApp share link",
+      "incentive": "E06",
+      "success_measure": "Referral completed",
+      "owner": "CRM"
+    },
+    {
+      "journey_id": "J10",
+      "name": "Service incident",
+      "trigger": "App or store incident confirmed",
+      "sequence": "In-app notice, then WhatsApp utility message",
+      "incentive": "Goodwill up to 300 points with CX approval",
+      "success_measure": "Ticket deflection",
+      "owner": "Operations"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "offer_id": "CS03",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "CS03",
+    "summary": "Chai Sutta Bar teases a Lohri bonfire combo of chai, peanuts and gajak for Rs 299 on January 13 in North India.",
+    "mechanic": "price_cut",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": 299,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "teaser",
+        "North India stores"
+      ]
+    },
+    "offer_start": "2027-01-13",
+    "offer_end": "2027-01-13",
+    "metros": [
+      "Delhi NCR"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T31",
+    "trigger_reason": "A regional festival moment (Lohri) in Delhi NCR.",
+    "condition_fields": {
+      "signal_type": "scheduled_moment",
+      "festival_regional": true,
+      "within_days": 34
+    },
+    "covered_by_campaign_id": "CC-2701-04",
+    "relevance": {
+      "level": "medium",
+      "reason": "A North India Lohri offer; Roast Republic already plans Lohri content for the North."
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "source_sheet": "company:2.15 Budget",
+    "rows": 3,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "month",
+      "pool",
+      "budget_inr",
+      "committed_inr",
+      "remaining_inr",
+      "note"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "month": "2026-12",
+      "pool": "Reactive play budget",
+      "budget_inr": "10000000",
+      "committed_inr": "3000000",
+      "remaining_inr": "7000000",
+      "note": "As of Dec 10, 2026 07:00 IST; Rs 30 lakh already committed to earlier plays and Double Points Weekend media"
+    },
+    {
+      "month": "2027-01",
+      "pool": "Reactive play budget",
+      "budget_inr": "10000000",
+      "committed_inr": "1500000",
+      "remaining_inr": "8500000",
+      "note": "Committed spend relates to New Year Reset support media"
+    },
+    {
+      "month": "2027-02",
+      "pool": "Reactive play budget",
+      "budget_inr": "10000000",
+      "committed_inr": "0",
+      "remaining_inr": "10000000",
+      "note": null
+    }
+  ]
+}

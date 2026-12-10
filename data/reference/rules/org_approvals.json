@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "source_sheet": "company:1.7 Org_Approvals",
+    "rows": 23,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "team",
+      "role_or_approver",
+      "responsibility",
+      "size"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "team": "Loyalty Marketing",
+      "role_or_approver": "Loyalty Marketing Manager (approves plays under Rs 5,00,000)",
+      "responsibility": "Owns program mechanics, offers and reactive plays",
+      "size": "6 people"
+    },
+    {
+      "team": "Marketing leadership",
+      "role_or_approver": "Director of Marketing (approves Rs 5,00,000 to Rs 25,00,000)",
+      "responsibility": "Owns the annual plan and budget",
+      "size": "1 director"
+    },
+    {
+      "team": "Executive",
+      "role_or_approver": "VP Marketing plus Finance (approves over Rs 25,00,000)",
+      "responsibility": "Final approval for large spend and pricing communications",
+      "size": "VP, FP&A partner"
+    },
+    {
+      "team": "Campaign Operations",
+      "role_or_approver": "Campaign Ops lead",
+      "responsibility": "Builds and schedules sends; maintains the send calendar; DLT and WhatsApp template registry",
+      "size": "7 people"
+    },
+    {
+      "team": "CRM and Data",
+      "role_or_approver": "Head of CRM",
+      "responsibility": "Segments, holdouts, measurement, member data, consent records",
+      "size": "9 people"
+    },
+    {
+      "team": "Insights and Competitive Intelligence",
+      "role_or_approver": "Insights lead",
+      "responsibility": "Monitors competitors, runs seed phones and mailboxes, social listening",
+      "size": "5 people"
+    },
+    {
+      "team": "Social and Content",
+      "role_or_approver": "Social lead",
+      "responsibility": "Owns brand social accounts and creator partnerships",
+      "size": "8 people"
+    },
+    {
+      "team": "Brand and Creative",
+      "role_or_approver": "Creative director",
+      "responsibility": "Copy, design, regional language adaptation, cultural review (5 working days for festival content)",
+      "size": "10 people"
+    },
+    {
+      "team": "Legal and Compliance",
+      "role_or_approver": "Marketing counsel",
+      "responsibility": "Terms, points match, TRAI DLT, DPDP consent, ASCI (72 hours for points match terms)",
+      "size": "3 people"
+    },
+    {
+      "team": "Finance",
+      "role_or_approver": "Pricing and FP&A",
+      "responsibility": "Owns pricing, program liability and budget",
+      "size": "3 people"
+    },
+    {
+      "team": "Operations",
+      "role_or_approver": "Regional ops heads (North, South, East, West)",
+      "responsibility": "Store hours, supply, service notices",
+      "size": "per region"
+    },
+    {
+      "team": "Customer Care",
+      "role_or_approver": "Care lead",
+      "responsibility": "Support tickets, WhatsApp care, escalations, goodwill (CX approves up to 300 points per member)",
+      "size": "60 agents"
+    },
+    {
+      "team": "Brand Protection and Comms",
+      "role_or_approver": "Comms lead",
+      "responsibility": "Misinformation, fraud, crises",
+      "size": "3 people"
+    },
+    {
+      "team": "Approval matrix",
+      "role_or_approver": null,
+      "responsibility": null,
+      "size": null
+    },
+    {
+      "team": "decision",
+      "role_or_approver": "approver",
+      "responsibility": "turnaround",
+      "size": null
+    },
+    {
+      "team": "Under Rs 5,00,000",
+      "role_or_approver": "Loyalty Marketing Manager",
+      "responsibility": "Within 4 business hours for P1 signals",
+      "size": null
+    },
+    {
+      "team": "Rs 5,00,000 to Rs 25,00,000",
+      "role_or_approver": "Director of Marketing",
+      "responsibility": "Within 1 business day",
+      "size": null
+    },
+    {
+      "team": "Over Rs 25,00,000",
+      "role_or_approver": "VP Marketing and Finance",
+      "responsibility": "Within 2 business days",
+      "size": null
+    },
+    {
+      "team": "Points match terms",
+      "role_or_approver": "Legal (72 hours)",
+      "responsibility": "Required before any points match launch",
+      "size": null
+    },
+    {
+      "team": "Festival and cultural moments",
+      "role_or_approver": "Brand and Inclusion review (5 working days)",
+      "responsibility": "Required for Lohri, Pongal, Sankranti, Christmas, Diwali, Eid, Holi",
+      "size": null
+    },
+    {
+      "team": "Price communications",
+      "role_or_approver": "Finance",
+      "responsibility": "No price claims without Finance sign-off",
+      "size": null
+    },
+    {
+      "team": "Operational notices",
+      "role_or_approver": "Operations",
+      "responsibility": "Required for any service notice",
+      "size": null
+    },
+    {
+      "team": "WhatsApp and SMS templates",
+      "role_or_approver": "Compliance and Campaign Ops",
+      "responsibility": "DLT registration (SMS) and template approval (WhatsApp) before any send",
+      "size": null
+    }
+  ]
+}

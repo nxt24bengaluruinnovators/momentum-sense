@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "source_sheet": "company:2.10 Partners",
+    "rows": 11,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "partner",
+      "role",
+      "relationship",
+      "notes"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "partner": "ZoomEats",
+      "role": "Third-party delivery app",
+      "relationship": "Active; opt-in needed per promotion",
+      "notes": "Zero-fee coffee weekend Dec 11 to 13; opt-in closes Dec 10 at noon IST"
+    },
+    {
+      "partner": "Meals for Many",
+      "role": "Charity partner",
+      "relationship": "Active",
+      "notes": "Receives round-up and point donations"
+    },
+    {
+      "partner": "Coorg Estate Collective",
+      "role": "Coffee supplier",
+      "relationship": "Active supplier",
+      "notes": "Single-estate beans"
+    },
+    {
+      "partner": "Prairie Oat Co.",
+      "role": "Oat milk supplier",
+      "relationship": "Active supplier",
+      "notes": "Oat milk supply in the South through Dec 22"
+    },
+    {
+      "partner": "Harvest Bakery Supply",
+      "role": "Bakery supplier",
+      "relationship": "Active supplier",
+      "notes": "Bun Maska, plum cake and pastries; Western region delivery delay until Dec 14"
+    },
+    {
+      "partner": "StreamBox",
+      "role": "Streaming service",
+      "relationship": "Prospect",
+      "notes": "Seeking a coffee partner; proposals due Dec 18; 3 week lead time"
+    },
+    {
+      "partner": "ChatBridge",
+      "role": "WhatsApp provider",
+      "relationship": "Active",
+      "notes": null
+    },
+    {
+      "partner": "TextRoute",
+      "role": "SMS provider",
+      "relationship": "Active",
+      "notes": "DLT-registered"
+    },
+    {
+      "partner": "MailPilot",
+      "role": "Email provider",
+      "relationship": "Active",
+      "notes": null
+    },
+    {
+      "partner": "NotifyHub",
+      "role": "Push provider",
+      "relationship": "Active",
+      "notes": null
+    },
+    {
+      "partner": "PayBridge",
+      "role": "Payments, UPI and e-gift vouchers",
+      "relationship": "Active",
+      "notes": null
+    }
+  ]
+}

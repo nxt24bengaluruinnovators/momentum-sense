@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "source_sheet": "company:2.8 Channels_Comms",
+    "rows": 8,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "channel",
+      "provider",
+      "opt_in_rule",
+      "frequency_rule",
+      "allowed_hours_ist",
+      "send_cost_per_1000_inr",
+      "avg_open_or_view_rate_pct",
+      "avg_click_or_response_rate_pct",
+      "notes"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "channel": "WhatsApp",
+      "provider": "ChatBridge",
+      "opt_in_rule": "Explicit opt-in; 58% of members",
+      "frequency_rule": "Counts toward 2 promotional messages per member per 7 days",
+      "allowed_hours_ist": "9am to 9pm (promotional)",
+      "send_cost_per_1000_inr": "800",
+      "avg_open_or_view_rate_pct": "92",
+      "avg_click_or_response_rate_pct": "14",
+      "notes": "Primary channel; approved templates; buttons for quick reply and opt-out"
+    },
+    {
+      "channel": "SMS",
+      "provider": "TextRoute (DLT-registered headers)",
+      "opt_in_rule": "Promotional consent; 64% of members",
+      "frequency_rule": "Counts toward the weekly cap",
+      "allowed_hours_ist": "9am to 9pm (promotional)",
+      "send_cost_per_1000_inr": "200",
+      "avg_open_or_view_rate_pct": "89",
+      "avg_click_or_response_rate_pct": "4.5",
+      "notes": "DLT header and template id required; keep under 160 characters"
+    },
+    {
+      "channel": "Push",
+      "provider": "NotifyHub",
+      "opt_in_rule": "App notifications opt-in; 48% of members",
+      "frequency_rule": "Counts toward the weekly cap",
+      "allowed_hours_ist": "9am to 9pm (promotional)",
+      "send_cost_per_1000_inr": "15",
+      "avg_open_or_view_rate_pct": "9.5",
+      "avg_click_or_response_rate_pct": "2.4",
+      "notes": null
+    },
+    {
+      "channel": "Email",
+      "provider": "MailPilot",
+      "opt_in_rule": "Marketing opt-in; 41% of members",
+      "frequency_rule": "Counts toward the weekly cap",
+      "allowed_hours_ist": "Any",
+      "send_cost_per_1000_inr": "60",
+      "avg_open_or_view_rate_pct": "26",
+      "avg_click_or_response_rate_pct": "2.1",
+      "notes": "Least used channel"
+    },
+    {
+      "channel": "In-app",
+      "provider": "Roast Republic app",
+      "opt_in_rule": "Always on for app users",
+      "frequency_rule": "Not counted in the cap",
+      "allowed_hours_ist": "Any",
+      "send_cost_per_1000_inr": "15",
+      "avg_open_or_view_rate_pct": "44",
+      "avg_click_or_response_rate_pct": "5",
+      "notes": "Hero cards, offers tab, inbox"
+    },
+    {
+      "channel": "Paid social and search",
+      "provider": "Agency",
+      "opt_in_rule": null,
+      "frequency_rule": "Budgeted per play",
+      "allowed_hours_ist": null,
+      "send_cost_per_1000_inr": "per play budget",
+      "avg_open_or_view_rate_pct": null,
+      "avg_click_or_response_rate_pct": null,
+      "notes": "No competitor brand terms"
+    },
+    {
+      "channel": "Organic social",
+      "provider": "Social team",
+      "opt_in_rule": null,
+      "frequency_rule": "1 to 2 posts per day",
+      "allowed_hours_ist": null,
+      "send_cost_per_1000_inr": "0",
+      "avg_open_or_view_rate_pct": null,
+      "avg_click_or_response_rate_pct": null,
+      "notes": "Instagram, YouTube, Facebook, X, WhatsApp Channel"
+    },
+    {
+      "channel": "In-store",
+      "provider": "Store teams",
+      "opt_in_rule": null,
+      "frequency_rule": null,
+      "allowed_hours_ist": null,
+      "send_cost_per_1000_inr": "0",
+      "avg_open_or_view_rate_pct": null,
+      "avg_click_or_response_rate_pct": null,
+      "notes": "Menu boards, cup sleeves, table tents"
+    }
+  ]
+}

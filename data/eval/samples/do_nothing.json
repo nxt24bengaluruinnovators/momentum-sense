@@ -1,0 +1,207 @@
+{
+  "offer_id": "TW02",
+  "brand": "Third Wave Coffee",
+  "status": "logged",
+  "summary": "Third Wave Coffee sells a Christmas gift box (mug, s'mores, plum cake) for Rs 1,499 until December 24.",
+  "evidence": {
+    "tier": 1,
+    "ok": true,
+    "signal_ids": [
+      "EML-003",
+      "WAM-001"
+    ],
+    "poster_ids": [
+      "PST-08"
+    ],
+    "n_channels": 2,
+    "channels": [
+      "email",
+      "whatsapp"
+    ]
+  },
+  "trigger_id": "T22",
+  "trigger_name": "Competitor product launch",
+  "trigger_id_final": "T22",
+  "route": null,
+  "relevance": {
+    "level": "low",
+    "reason": "Roast Republic's Festive Gifting push (Dec 1 to 23) already covers gifting in this window."
+  },
+  "covered_by": {
+    "campaign_id": "CC-2612-01",
+    "name": "Festive Gifting push",
+    "start": "Dec 1, 2026",
+    "end": "Dec 23, 2026",
+    "status": "Running",
+    "mechanic_or_type": "Voucher reminders and bonus points"
+  },
+  "offer_dates": {
+    "start": null,
+    "end": "2026-12-24",
+    "signal_expiry": "2026-12-24T23:59:59+05:30"
+  },
+  "condition_checks": [],
+  "candidates": [
+    {
+      "action_id": "A07",
+      "name": "Menu spotlight",
+      "proposed_start": "2026-12-10T19:00:00+05:30",
+      "cost": {
+        "action_id": "A07",
+        "case": "mid",
+        "audience_size": 1200000,
+        "participation_pct": 0.0,
+        "participants": 0,
+        "participants_capped": false,
+        "fixed_inr": 40000,
+        "sends_inr": 420000,
+        "rewards_inr": 0,
+        "media_inr": 0,
+        "total_inr": 460000
+      },
+      "ok": true,
+      "blocks": [],
+      "flags": [
+        "Verify R12 (Hard): Customer-facing copy never names a competitor, or refers to a competitor's stores, closures, layoffs, data incidents or controversies.",
+        "Verify R25 (Hard): Only promote products where they are sold. Protein Cold Foam is limited to its 60 pilot stores in Mumbai, Bengaluru, Hyderabad and Pune.",
+        "Trigger checks: Product in stock; no competitor name in copy",
+        "R07: keep a random holdout of at least 10%",
+        "Restrictions: Only items available in the targeted geography (R25) and in stock."
+      ],
+      "approval_tier": "Loyalty Marketing Manager",
+      "confidence_cap": "High",
+      "lift_median_pct": "2.9",
+      "primary_kpi": "visit_lift_pct",
+      "expected_return": {
+        "incremental_revenue_inr": 2396600,
+        "revenue_per_cost_rupee": 5.21,
+        "based_on_plays": 6,
+        "label": "modelled estimate",
+        "net_profit_inr": 258980,
+        "roi_pct": 56.3
+      }
+    },
+    {
+      "action_id": "A02",
+      "name": "Free add-on with a handcrafted drink",
+      "proposed_start": "2026-12-11T10:00:00+05:30",
+      "cost": {
+        "action_id": "A02",
+        "case": "mid",
+        "audience_size": 1200000,
+        "participation_pct": 8.0,
+        "participants": 96000,
+        "participants_capped": false,
+        "fixed_inr": 80000,
+        "sends_inr": 420000,
+        "rewards_inr": 3840000,
+        "media_inr": 0,
+        "total_inr": 4340000
+      },
+      "ok": true,
+      "blocks": [],
+      "flags": [
+        "Verify R12 (Hard): Customer-facing copy never names a competitor, or refers to a competitor's stores, closures, layoffs, data incidents or controversies.",
+        "Verify R25 (Hard): Only promote products where they are sold. Protein Cold Foam is limited to its 60 pilot stores in Mumbai, Bengaluru, Hyderabad and Pune.",
+        "Trigger checks: Product in stock; no competitor name in copy",
+        "R07: keep a random holdout of at least 10%",
+        "Restrictions: Add-on value capped at Rs 60 (R21)."
+      ],
+      "approval_tier": "VP Marketing and Finance",
+      "confidence_cap": "Medium",
+      "lift_median_pct": "6.9",
+      "primary_kpi": "visit_lift_pct",
+      "expected_return": {
+        "incremental_revenue_inr": 6119400,
+        "revenue_per_cost_rupee": 1.41,
+        "based_on_plays": 3,
+        "label": "modelled estimate",
+        "net_profit_inr": -2504180,
+        "roi_pct": -57.7
+      }
+    },
+    {
+      "action_id": "A00",
+      "name": "Do nothing (log and monitor)",
+      "proposed_start": null,
+      "cost": {
+        "action_id": "A00",
+        "case": "mid",
+        "audience_size": 1200000,
+        "participation_pct": 0.0,
+        "participants": 0,
+        "participants_capped": false,
+        "fixed_inr": 0,
+        "sends_inr": 0,
+        "rewards_inr": 0,
+        "media_inr": 0,
+        "total_inr": 0
+      },
+      "ok": true,
+      "blocks": [],
+      "flags": [],
+      "approval_tier": null,
+      "confidence_cap": "Low",
+      "lift_median_pct": null,
+      "primary_kpi": null,
+      "expected_return": {
+        "incremental_revenue_inr": 0,
+        "label": "modelled estimate"
+      }
+    }
+  ],
+  "recommended_action_id": "A00",
+  "recommended_action_name": "Do nothing (log and monitor)",
+  "reason_code": "covered_by_baseline",
+  "reason_note": null,
+  "justification": "Third Wave Coffee sells a Christmas gift box (mug, s'mores, plum cake) for Rs 1,499 until December 24. It matches T22 Competitor product launch. Roast Republic's own Festive Gifting push (Dec 1, 2026 to Dec 23, 2026, running) already answers it, so no reactive play.",
+  "justification_source": "template",
+  "audience": {
+    "segment_ids": [
+      "S01"
+    ],
+    "size": 1200000,
+    "basis": "S01 All active members (1,200,000) x national = 1,200,000"
+  },
+  "proposed_start": null,
+  "cost_inr": 0,
+  "approval_tier": null,
+  "confidence": null,
+  "flags": [
+    "poster PST-08 text is not yet verified by a person",
+    "offer understanding not yet reviewed by a person"
+  ],
+  "understanding": {
+    "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+    "reviewed_by_human": false,
+    "mechanic": "product_launch",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": 1499,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "limited quantity"
+      ]
+    },
+    "trigger_reason": "A seasonal gifting product; Roast Republic has plum cake, tumblers and e-gift vouchers.",
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    }
+  },
+  "approval": {
+    "outcome": null,
+    "approver": null,
+    "reason": null,
+    "at": null
+  },
+  "feedback": {
+    "source": null
+  },
+  "decided_at": "2026-12-10T13:54:22+05:30",
+  "as_of": "2026-12-10T07:00:00+05:30"
+}

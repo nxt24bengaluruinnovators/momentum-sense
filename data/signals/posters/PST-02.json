@@ -1,0 +1,55 @@
+{
+  "poster_id": "PST-02",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-02_photo.jpg",
+  "brand": "Starbucks India",
+  "offer_ids": [
+    "SB04"
+  ],
+  "referenced_by": [
+    "EML-017",
+    "SMS-021",
+    "WAM-014"
+  ],
+  "first_seen": "2026-12-09T07:52:00+05:30",
+  "metros": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "Opt in on the app, visit five times between January 4 and 17 and earn 150 bonus Stars",
+    "offer_start": "2027-01-04",
+    "offer_end": "2027-01-17",
+    "headline": "STARS STREAK FOR 2027",
+    "hindi_line": null,
+    "subline": "Opt in on the app, then visit five times between January 4 and January 17 and earn 150 bonus Stars.",
+    "key_terms": "JAN 4 TO 17 | OPT IN IN THE APP",
+    "badge": "150 BONUS STARS",
+    "fine_print": "Starbucks Rewards members only. Opt in before your first qualifying visit. Synthetic sample creative for the hackathon.",
+    "call_to_action": "SEE THE OFFER",
+    "all_text_on_poster": "STARBUCKS INDIA / NEW YEAR 2027 / STARS STREAK FOR 2027 / Opt in on the app, then visit five times between January 4 and January 17 and earn 150 bonus Stars. / JAN 4 TO 17 / OPT IN IN THE APP / 150 BONUS STARS / SEE THE OFFER / Starbucks Rewards members only. Opt in before your first qualifying visit. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | STARBUCKS REWARDS",
+    "photo_scene": "Large banner on the side of an apartment building, overhead wires"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

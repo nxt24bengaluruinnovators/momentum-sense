@@ -1,0 +1,50 @@
+{
+  "poster_id": "PST-14",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-14_photo.jpg",
+  "brand": "Zepto Cafe",
+  "offer_ids": [
+    "ZC03"
+  ],
+  "referenced_by": [
+    "EML-014",
+    "SMS-009",
+    "WAM-011"
+  ],
+  "first_seen": "2026-12-09T07:32:00+05:30",
+  "metros": [
+    "Bengaluru",
+    "Delhi NCR",
+    "Mumbai"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "No surge fee on Zepto Cafe orders from 8pm to midnight on December 31",
+    "offer_start": "2026-12-31",
+    "offer_end": "2026-12-31",
+    "headline": "NO SURGE FEE ON NYE",
+    "hindi_line": null,
+    "subline": "On December 31 from 8pm to midnight there is no surge fee on Zepto Cafe orders.",
+    "key_terms": "DEC 31 | 8PM TO MIDNIGHT",
+    "badge": "NO SURGE FEE",
+    "fine_print": "Select areas. Delivery times vary. Synthetic sample creative for the hackathon.",
+    "call_to_action": "ORDER NOW",
+    "all_text_on_poster": "ZEPTO CAFE / NEW YEAR'S EVE / NO SURGE FEE ON NYE / On December 31 from 8pm to midnight there is no surge fee on Zepto Cafe orders. / DEC 31 / 8PM TO MIDNIGHT / NO SURGE FEE / ORDER NOW / Select areas. Delivery times vary. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | ZEPTO PASS",
+    "photo_scene": "Highway billboard at night, car headlights on the road"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

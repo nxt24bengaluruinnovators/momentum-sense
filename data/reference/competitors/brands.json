@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "source_sheet": "comp_info:1_Brands",
+    "rows": 7,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "brand",
+      "legal_entity_or_operator",
+      "positioning",
+      "footprint_reported",
+      "loyalty_program",
+      "website",
+      "mobile_app"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "brand": "Starbucks India",
+      "legal_entity_or_operator": "Tata Starbucks Private Limited (50:50 joint venture of Tata Consumer Products and Starbucks)",
+      "positioning": "Premium global cafe brand; app-led rewards",
+      "footprint_reported": "Over 390 stores across 54 Indian cities (Starbucks company page; confirm the latest count)",
+      "loyalty_program": "Starbucks Rewards (Green, Gold, Reserve tiers; revamp announced June 26, 2026)",
+      "website": "starbucks.in (confirm)",
+      "mobile_app": "Starbucks India app (App Store id 1210203958)"
+    },
+    {
+      "brand": "Cafe Coffee Day (CCD)",
+      "legal_entity_or_operator": "Coffee Day Global Private Limited (subsidiary of Coffee Day Enterprises), Bengaluru",
+      "positioning": "Legacy cafe chain; hangout positioning; also sells gift cards",
+      "footprint_reported": "Counts vary by source (550 outlets as of June 2021 per an encyclopedia entry); confirm the latest from the brand",
+      "loyalty_program": "CCD rewards using Beans (third-party offer sites describe 1 Bean = Rs 1 and up to 10% back; confirm in the app)",
+      "website": "cafecoffeeday.com",
+      "mobile_app": "CCD app (with wallet)"
+    },
+    {
+      "brand": "Third Wave Coffee",
+      "legal_entity_or_operator": "Heisetasse Beverages Private Limited, Bengaluru",
+      "positioning": "Specialty coffee-first QSR chain",
+      "footprint_reported": "220+ cafes in India (DealStreetAsia, 2026); FY25 revenue reported at Rs 285.2 crore (Inc42)",
+      "loyalty_program": "Not confirmed. Check the Third Wave Coffee app for rewards or membership",
+      "website": "thirdwavecoffeeroasters.com",
+      "mobile_app": "Third Wave Coffee app (confirm)"
+    },
+    {
+      "brand": "Chaayos",
+      "legal_entity_or_operator": "Sunshine Teahouse Private Limited (verify legal name on the website)",
+      "positioning": "Chai cafe chain with app and delivery",
+      "footprint_reported": "Cafes across Delhi NCR, Mumbai, Chandigarh and Bengaluru (App Store listing; count dated, confirm latest)",
+      "loyalty_program": "Not confirmed. Check the Chaayos app for rewards, wallet or membership",
+      "website": "chaayos.com",
+      "mobile_app": "Chaayos India app (App Store id 1521406820)"
+    },
+    {
+      "brand": "Chai Sutta Bar",
+      "legal_entity_or_operator": "Chai Sutta Bar India Private Limited, Indore",
+      "positioning": "Value kulhad chai chain; franchise-led",
+      "footprint_reported": "500 stores reached in July 2023; claims presence in about 300 Indian cities and expansion in the Middle East",
+      "loyalty_program": "Not confirmed. Check the Chai Sutta Bar app",
+      "website": "chaisuttabarindia.com",
+      "mobile_app": "Chai Sutta Bar app (confirm)"
+    },
+    {
+      "brand": "Zepto Cafe",
+      "legal_entity_or_operator": "Kiranakart Technologies Private Limited (Zepto)",
+      "positioning": "Quick-commerce cafe: chai, coffee, breakfast, snacks delivered from Zepto's dark-store network",
+      "footprint_reported": "Nationwide rollout announced November 2024 with 148+ items; Zepto reported 1.1K+ dark stores across large Indian cities as of 2026 (Contrary Research)",
+      "loyalty_program": "Zepto Pass (membership with free delivery and discounts; introductory price of Rs 19 to Rs 39 a month for most customers when launched in February 2024)",
+      "website": "zepto.com",
+      "mobile_app": "Zepto app and a separate Zepto Cafe app (App Store listing mentions up to 40% off the first cafe order)"
+    },
+    {
+      "brand": "Chai Point (optional)",
+      "legal_entity_or_operator": "Chai Point (Bengaluru; verify entity)",
+      "positioning": "Tea cafe chain and workplace chai dispensers",
+      "footprint_reported": "Retail network reported at 180+ stores in 9 cities (India Retailing; dated)",
+      "loyalty_program": "Chai Point Rewards (launched as product-based rewards; older sources mention Tea Leaves, 30 for a free chai)",
+      "website": "chaipoint.com",
+      "mobile_app": "Chai Point app"
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "meta": {
+    "source_sheet": "company:1.4 Menu_Pricing",
+    "rows": 31,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "item",
+      "category",
+      "size_and_price_inr",
+      "diet",
+      "seasonality",
+      "availability",
+      "reward_eligible_id",
+      "margin_tier"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "item": "Filter Coffee (South Indian)",
+      "category": "Brewed",
+      "size_and_price_inr": "Rs 120 / 160",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R04",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Masala Chai",
+      "category": "Brewed",
+      "size_and_price_inr": "Rs 110 / 150",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R04",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Kadak Cutting Chai",
+      "category": "Brewed",
+      "size_and_price_inr": "Rs 70",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R04",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Cappuccino",
+      "category": "Handcrafted drink",
+      "size_and_price_inr": "R Rs 210 / T Rs 250 / G Rs 290",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Cafe Latte",
+      "category": "Handcrafted drink",
+      "size_and_price_inr": "R Rs 220 / T Rs 260 / G Rs 300",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Americano",
+      "category": "Handcrafted drink",
+      "size_and_price_inr": "R Rs 180 / T Rs 210",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Cold Coffee",
+      "category": "Cold drink",
+      "size_and_price_inr": "R Rs 230 / T Rs 270",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Classic Cold Brew",
+      "category": "Cold drink",
+      "size_and_price_inr": "R Rs 250 / T Rs 290",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Gingerbread Latte",
+      "category": "Handcrafted drink",
+      "size_and_price_inr": "T Rs 290",
+      "diet": "V",
+      "seasonality": "Seasonal until Jan 5, 2027",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Kesar Pistachio Latte",
+      "category": "Handcrafted drink",
+      "size_and_price_inr": "T Rs 310",
+      "diet": "V",
+      "seasonality": "Seasonal until Feb 28, 2027",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Jaggery Cappuccino",
+      "category": "Handcrafted drink",
+      "size_and_price_inr": "T Rs 270",
+      "diet": "V",
+      "seasonality": "Winter special until Feb 15, 2027",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Hot Chocolate",
+      "category": "Handcrafted drink",
+      "size_and_price_inr": "T Rs 250",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Matcha Latte",
+      "category": "Handcrafted drink",
+      "size_and_price_inr": "T Rs 290",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R01",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Iced Lemon Tea",
+      "category": "Cold drink",
+      "size_and_price_inr": "T Rs 190",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R04",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Bun Maska",
+      "category": "Bakery",
+      "size_and_price_inr": "Rs 120",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R02",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Butter Croissant",
+      "category": "Bakery",
+      "size_and_price_inr": "Rs 150",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R02",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Plum Cake Slice",
+      "category": "Bakery",
+      "size_and_price_inr": "Rs 140",
+      "diet": "V",
+      "seasonality": "Seasonal until Jan 3, 2027",
+      "availability": "All stores",
+      "reward_eligible_id": "R02",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Chocolate Brownie",
+      "category": "Bakery",
+      "size_and_price_inr": "Rs 160",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R02",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Veg Puff",
+      "category": "Snack",
+      "size_and_price_inr": "Rs 90",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R02",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Samosa (2 pieces)",
+      "category": "Snack",
+      "size_and_price_inr": "Rs 110",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R02",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Paneer Tikka Sandwich",
+      "category": "Food",
+      "size_and_price_inr": "Rs 210",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R05",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Chicken Club Sandwich",
+      "category": "Food",
+      "size_and_price_inr": "Rs 250",
+      "diet": "NV",
+      "seasonality": "Year-round",
+      "availability": "All stores except pure-veg outlets",
+      "reward_eligible_id": "R05",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Extra shot",
+      "category": "Add-on",
+      "size_and_price_inr": "Rs 60",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R03",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Oat milk",
+      "category": "Add-on",
+      "size_and_price_inr": "Rs 70",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R03",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Flavoured syrup",
+      "category": "Add-on",
+      "size_and_price_inr": "Rs 40",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R03",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Cold foam",
+      "category": "Add-on",
+      "size_and_price_inr": "Rs 70",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R03",
+      "margin_tier": "High"
+    },
+    {
+      "item": "Protein Cold Foam",
+      "category": "Add-on",
+      "size_and_price_inr": "Rs 110",
+      "diet": "V",
+      "seasonality": "Pilot",
+      "availability": "60 stores in Mumbai, Bengaluru, Hyderabad, Pune",
+      "reward_eligible_id": "R03",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Filter coffee powder 250g",
+      "category": "Retail",
+      "size_and_price_inr": "Rs 399",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R06",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Whole beans 250g",
+      "category": "Retail",
+      "size_and_price_inr": "Rs 549",
+      "diet": "V",
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R06",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "Tumbler",
+      "category": "Retail",
+      "size_and_price_inr": "Rs 899",
+      "diet": null,
+      "seasonality": "Year-round",
+      "availability": "All stores",
+      "reward_eligible_id": "R07",
+      "margin_tier": "Medium"
+    },
+    {
+      "item": "E-gift voucher",
+      "category": "Retail",
+      "size_and_price_inr": "Rs 250 to Rs 5,000",
+      "diet": null,
+      "seasonality": "Year-round",
+      "availability": "App, web and stores",
+      "reward_eligible_id": null,
+      "margin_tier": null
+    }
+  ]
+}

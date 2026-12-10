@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "source_sheet": "company:3.4 Creative_Templates",
+    "rows": 12,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "mechanic_or_action",
+      "name",
+      "whatsapp_text_under_300",
+      "sms_text_under_160",
+      "push_body",
+      "in_app_card"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "mechanic_or_action": "M01",
+      "name": "Points multiplier window",
+      "whatsapp_text_under_300": "Aaj 2X Republic Points on every order till 8pm. App se order karo, chai-time banao. T&C apply.",
+      "sms_text_under_160": "ROASTR: 2X Republic Points on all orders till 8pm today. Order on app. T&C apply. Opt out: STOP",
+      "push_body": "2X Republic Points till 8pm today",
+      "in_app_card": "2X points till 8pm"
+    },
+    {
+      "mechanic_or_action": "M02",
+      "name": "Bonus on next visit",
+      "whatsapp_text_under_300": "Aapki yaad aa rahi hai! Agle visit par 300 bonus points, 14 din ke liye valid.",
+      "sms_text_under_160": "ROASTR: 300 bonus points on your next visit, valid 14 days. T&C apply. Opt out: STOP",
+      "push_body": "We saved your spot. 300 bonus points on your next visit.",
+      "in_app_card": "300 points when you are back"
+    },
+    {
+      "mechanic_or_action": "M03",
+      "name": "Streak challenge",
+      "whatsapp_text_under_300": "Aap 5 mein se 3 visits kar chuke ho. 2 aur visits aur 300 bonus points aapke.",
+      "sms_text_under_160": "ROASTR: 2 more visits = 300 bonus points. Ends Sunday. T&C apply. Opt out: STOP",
+      "push_body": "2 more visits for 300 bonus points",
+      "in_app_card": "Streak: 3 of 5 visits"
+    },
+    {
+      "mechanic_or_action": "M04",
+      "name": "Points match",
+      "whatsapp_text_under_300": "Dusre coffee program ka account dikhaiye aur 1,500 bonus points paiye, 30 din ke liye.",
+      "sms_text_under_160": "ROASTR: Show your active coffee rewards account, get 1,500 bonus points (30 days). T&C apply. Opt out: STOP",
+      "push_body": "Bring your coffee rewards, get 1,500 points",
+      "in_app_card": "Bring your account, get 1,500 points"
+    },
+    {
+      "mechanic_or_action": "M05",
+      "name": "Free add-on",
+      "whatsapp_text_under_300": "Aaj kisi bhi handcrafted drink ke saath free add-on. Aapki pasand, hamari taraf se.",
+      "sms_text_under_160": "ROASTR: Free add-on with any handcrafted drink today. T&C apply. Opt out: STOP",
+      "push_body": "Free add-on with any handcrafted drink today",
+      "in_app_card": "Free add-on today"
+    },
+    {
+      "mechanic_or_action": "M07",
+      "name": "Round-up donation",
+      "whatsapp_text_under_300": "Round up karo, Meals for Many ke liye. Hum points match karenge.",
+      "sms_text_under_160": "ROASTR: Round up at checkout for Meals for Many; we match in points. Opt out: STOP",
+      "push_body": "Round up and we match in points",
+      "in_app_card": "Round up and we match"
+    },
+    {
+      "mechanic_or_action": "M08",
+      "name": "Voucher bonus",
+      "whatsapp_text_under_300": "Rs 2,000 ke e-gift vouchers par 500 bonus points. 23 Dec tak.",
+      "sms_text_under_160": "ROASTR: Buy Rs 2000 e-gift vouchers by 23 Dec, get 500 bonus points. T&C apply. Opt out: STOP",
+      "push_body": "Gift vouchers earn 500 bonus points",
+      "in_app_card": "Vouchers earn bonus points"
+    },
+    {
+      "mechanic_or_action": "M09",
+      "name": "Weather offer",
+      "whatsapp_text_under_300": "Dilli mein cold wave! App se order karo, garam pickup lo. 2X points aaj raat 8 baje tak.",
+      "sms_text_under_160": "ROASTR: Cold wave in Delhi. Order ahead, pick up warm. 2X points till 8pm. Opt out: STOP",
+      "push_body": "Cold wave: order ahead, 2X points till 8pm",
+      "in_app_card": "Cold wave: 2X points"
+    },
+    {
+      "mechanic_or_action": "M10",
+      "name": "Daypart multiplier",
+      "whatsapp_text_under_300": "Subah 7 se 10 baje 2X Republic Points. Is hafte roz.",
+      "sms_text_under_160": "ROASTR: 2X points 7-10am this week. T&C apply. Opt out: STOP",
+      "push_body": "2X points, 7 to 10am",
+      "in_app_card": "2X points, 7 to 10am"
+    },
+    {
+      "mechanic_or_action": "A12",
+      "name": "Value reassurance",
+      "whatsapp_text_under_300": "Aapka roz ka cup, har visit par points. Roast Republic mein hamesha.",
+      "sms_text_under_160": null,
+      "push_body": "Your Republic Points, every visit",
+      "in_app_card": "Your points, every visit"
+    },
+    {
+      "mechanic_or_action": "A13",
+      "name": "Service notice",
+      "whatsapp_text_under_300": "App par UPI payment mein dikkat aayi thi. Fix 11 Dec ko aa raha hai. Tab tak counter par pay karein.",
+      "sms_text_under_160": "ROASTR: UPI issue in app, fix due 11 Dec. Please pay at the counter. Opt out: STOP",
+      "push_body": "UPI issue: fix due Dec 11",
+      "in_app_card": "UPI issue: fix due Dec 11"
+    },
+    {
+      "mechanic_or_action": "M11",
+      "name": "Delivery fee subsidy",
+      "whatsapp_text_under_300": "ZoomEats par 11 se 13 Dec zero delivery fee.",
+      "sms_text_under_160": "ROASTR: Zero delivery fee on ZoomEats 11-13 Dec. T&C apply. Opt out: STOP",
+      "push_body": "Zero delivery fee, Dec 11 to 13",
+      "in_app_card": "Free delivery Dec 11 to 13"
+    }
+  ]
+}

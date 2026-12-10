@@ -1,0 +1,308 @@
+{
+  "meta": {
+    "source_sheet": "derived",
+    "rows": 7,
+    "ingested_at": "2026-12-10",
+    "brand_aliases": {
+      "Cafe Coffee Day (CCD)": "Cafe Coffee Day",
+      "Chai Point (optional)": "Chai Point",
+      "Zepto": "Zepto Cafe"
+    }
+  },
+  "rows": [
+    {
+      "brand": "Cafe Coffee Day",
+      "names_in_source": [
+        "Cafe Coffee Day",
+        "Cafe Coffee Day (CCD)"
+      ],
+      "profile": {
+        "legal_entity_or_operator": "Coffee Day Global Private Limited (subsidiary of Coffee Day Enterprises), Bengaluru",
+        "positioning": "Legacy cafe chain; hangout positioning; also sells gift cards",
+        "footprint_reported": "Counts vary by source (550 outlets as of June 2021 per an encyclopedia entry); confirm the latest from the brand",
+        "loyalty_program": "CCD rewards using Beans (third-party offer sites describe 1 Bean = Rs 1 and up to 10% back; confirm in the app)",
+        "website": "cafecoffeeday.com",
+        "mobile_app": "CCD app (with wallet)"
+      },
+      "loyalty_program": {
+        "program_name": "CCD Beans (reported)"
+      },
+      "seed_metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune",
+        "Kolkata",
+        "Ahmedabad"
+      ],
+      "references": [
+        {
+          "ref_id": "RR11",
+          "what_is_publicly_reported": "Third-party offer sites describe CCD Beans (1 Bean = Rs 1; up to 10% back) and app offers; confirm in the app",
+          "date_or_basis": "Undated listing",
+          "source_url": "https://www.grabon.in/cafecoffeeday-coupons/",
+          "how_it_is_used": "Basis for the Beans mechanics",
+          "brand_in_source": "Cafe Coffee Day"
+        }
+      ]
+    },
+    {
+      "brand": "Chaayos",
+      "names_in_source": [
+        "Chaayos"
+      ],
+      "profile": {
+        "legal_entity_or_operator": "Sunshine Teahouse Private Limited (verify legal name on the website)",
+        "positioning": "Chai cafe chain with app and delivery",
+        "footprint_reported": "Cafes across Delhi NCR, Mumbai, Chandigarh and Bengaluru (App Store listing; count dated, confirm latest)",
+        "loyalty_program": "Not confirmed. Check the Chaayos app for rewards, wallet or membership",
+        "website": "chaayos.com",
+        "mobile_app": "Chaayos India app (App Store id 1521406820)"
+      },
+      "loyalty_program": {
+        "program_name": "Not confirmed"
+      },
+      "seed_metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad"
+      ],
+      "references": [
+        {
+          "ref_id": "RR13",
+          "what_is_publicly_reported": "App Store listing describes India's most loved chai cafe with 80+ cafes across Delhi NCR, Mumbai, Chandigarh and Bangalore at the time",
+          "date_or_basis": "Listing, date not stated",
+          "source_url": "https://apps.apple.com/in/app/chaayos-india/id1521406820",
+          "how_it_is_used": "Scale reference (dated)",
+          "brand_in_source": "Chaayos"
+        }
+      ]
+    },
+    {
+      "brand": "Chai Point",
+      "names_in_source": [
+        "Chai Point (optional)"
+      ],
+      "profile": {
+        "legal_entity_or_operator": "Chai Point (Bengaluru; verify entity)",
+        "positioning": "Tea cafe chain and workplace chai dispensers",
+        "footprint_reported": "Retail network reported at 180+ stores in 9 cities (India Retailing; dated)",
+        "loyalty_program": "Chai Point Rewards (launched as product-based rewards; older sources mention Tea Leaves, 30 for a free chai)",
+        "website": "chaipoint.com",
+        "mobile_app": "Chai Point app"
+      },
+      "loyalty_program": {
+        "program_name": "Chai Point Rewards"
+      },
+      "seed_metros": [],
+      "references": []
+    },
+    {
+      "brand": "Chai Sutta Bar",
+      "names_in_source": [
+        "Chai Sutta Bar"
+      ],
+      "profile": {
+        "legal_entity_or_operator": "Chai Sutta Bar India Private Limited, Indore",
+        "positioning": "Value kulhad chai chain; franchise-led",
+        "footprint_reported": "500 stores reached in July 2023; claims presence in about 300 Indian cities and expansion in the Middle East",
+        "loyalty_program": "Not confirmed. Check the Chai Sutta Bar app",
+        "website": "chaisuttabarindia.com",
+        "mobile_app": "Chai Sutta Bar app (confirm)"
+      },
+      "loyalty_program": {
+        "program_name": "Not confirmed"
+      },
+      "seed_metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune",
+        "Kolkata",
+        "Ahmedabad"
+      ],
+      "references": [
+        {
+          "ref_id": "RR12",
+          "what_is_publicly_reported": "Reached 500 stores in India in July 2023 and says it operates across about 300 cities; franchise-led",
+          "date_or_basis": "July 2023",
+          "source_url": "https://worldcoffeeportal.com/Latest/News/2023/July/Chai-Sutta-Bar-reaches-500-stores-in-India-and-pla",
+          "how_it_is_used": "Scale reference",
+          "brand_in_source": "Chai Sutta Bar"
+        }
+      ]
+    },
+    {
+      "brand": "Starbucks India",
+      "names_in_source": [
+        "Starbucks India"
+      ],
+      "profile": {
+        "legal_entity_or_operator": "Tata Starbucks Private Limited (50:50 joint venture of Tata Consumer Products and Starbucks)",
+        "positioning": "Premium global cafe brand; app-led rewards",
+        "footprint_reported": "Over 390 stores across 54 Indian cities (Starbucks company page; confirm the latest count)",
+        "loyalty_program": "Starbucks Rewards (Green, Gold, Reserve tiers; revamp announced June 26, 2026)",
+        "website": "starbucks.in (confirm)",
+        "mobile_app": "Starbucks India app (App Store id 1210203958)"
+      },
+      "loyalty_program": {
+        "program_name": "Starbucks Rewards"
+      },
+      "seed_metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune",
+        "Kolkata",
+        "Ahmedabad"
+      ],
+      "references": [
+        {
+          "ref_id": "RR01",
+          "what_is_publicly_reported": "Starbucks Rewards revamped with Green, Gold and a new Reserve tier; Gold by accumulating 1,000 Stars within a year of joining; lower redemption thresholds; Double Stars Days; complimentary drink customisations every Monday",
+          "date_or_basis": "June 26, 2026",
+          "source_url": "https://theprint.in/ani-press-releases/tata-starbucks-reimagines-its-loyalty-program-with-new-rewards-and-enhanced-benefits/2970810/ ; https://indiantelevision.com/mam/tata-starbucks-brews-up-rewards-revamp-with-new-reserve-membership-tier/",
+          "how_it_is_used": "Basis for the Starbucks Rewards mechanics used in the synthetic offers",
+          "brand_in_source": "Starbucks India"
+        },
+        {
+          "ref_id": "RR02",
+          "what_is_publicly_reported": "Tata Starbucks operates over 390 stores across 54 Indian cities (50:50 joint venture of Tata Consumer Products and Starbucks)",
+          "date_or_basis": "Company page, date not stated",
+          "source_url": "https://about.starbucks.com/?p=188573",
+          "how_it_is_used": "Scale reference",
+          "brand_in_source": "Starbucks India"
+        }
+      ]
+    },
+    {
+      "brand": "Third Wave Coffee",
+      "names_in_source": [
+        "Third Wave Coffee"
+      ],
+      "profile": {
+        "legal_entity_or_operator": "Heisetasse Beverages Private Limited, Bengaluru",
+        "positioning": "Specialty coffee-first QSR chain",
+        "footprint_reported": "220+ cafes in India (DealStreetAsia, 2026); FY25 revenue reported at Rs 285.2 crore (Inc42)",
+        "loyalty_program": "Not confirmed. Check the Third Wave Coffee app for rewards or membership",
+        "website": "thirdwavecoffeeroasters.com",
+        "mobile_app": "Third Wave Coffee app (confirm)"
+      },
+      "loyalty_program": {
+        "program_name": "Not confirmed"
+      },
+      "seed_metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune",
+        "Kolkata"
+      ],
+      "references": [
+        {
+          "ref_id": "RR03",
+          "what_is_publicly_reported": "Winter limited-time collection with the Tiramisu Frappe, peppermint drinks and festive bakes; new all-day breakfast menu",
+          "date_or_basis": "December 3, 2025",
+          "source_url": "https://www.passionateinmarketing.com/third-wave-coffee-introduces-holiday-specials-featuring-the-viral-tiramisu-frappe/",
+          "how_it_is_used": "Pattern used for the synthetic 2026 winter menu",
+          "brand_in_source": "Third Wave Coffee"
+        },
+        {
+          "ref_id": "RR04",
+          "what_is_publicly_reported": "Christmas Gift Box at Rs 1,499 (festive mug, s'mores, plum cake), merchandise from Rs 699 and drinks and food from Rs 289, in cafes and on the app",
+          "date_or_basis": "About December 2024",
+          "source_url": "https://www.konexionetwork.com/NewsDetails.aspx?newsid=d2fd4e82-c3d0-4504-842f-25f2532ce749",
+          "how_it_is_used": "Pattern used for the synthetic 2026 gift box",
+          "brand_in_source": "Third Wave Coffee"
+        },
+        {
+          "ref_id": "RR05",
+          "what_is_publicly_reported": "Reached its 250th cafe; CEO says it can create offerings around Christmas, Diwali and Valentine's Day, with about 56 limited-time offerings last year",
+          "date_or_basis": "About autumn 2026",
+          "source_url": "https://www.businessworld.in/article/third-wave-coffee-s-decade-long-brew-reaches-250-caf-s-625484",
+          "how_it_is_used": "Shows that festival LTOs are routine",
+          "brand_in_source": "Third Wave Coffee"
+        },
+        {
+          "ref_id": "RR06",
+          "what_is_publicly_reported": "Valentine's drinks announced with prices starting at Rs 305 (year not stated on the listing)",
+          "date_or_basis": "Not stated",
+          "source_url": "https://qsrmedia.com/company/third-wave-coffee",
+          "how_it_is_used": "Pattern used for the synthetic Valentine's teaser",
+          "brand_in_source": "Third Wave Coffee"
+        }
+      ]
+    },
+    {
+      "brand": "Zepto Cafe",
+      "names_in_source": [
+        "Zepto",
+        "Zepto Cafe"
+      ],
+      "profile": {
+        "legal_entity_or_operator": "Kiranakart Technologies Private Limited (Zepto)",
+        "positioning": "Quick-commerce cafe: chai, coffee, breakfast, snacks delivered from Zepto's dark-store network",
+        "footprint_reported": "Nationwide rollout announced November 2024 with 148+ items; Zepto reported 1.1K+ dark stores across large Indian cities as of 2026 (Contrary Research)",
+        "loyalty_program": "Zepto Pass (membership with free delivery and discounts; introductory price of Rs 19 to Rs 39 a month for most customers when launched in February 2024)",
+        "website": "zepto.com",
+        "mobile_app": "Zepto app and a separate Zepto Cafe app (App Store listing mentions up to 40% off the first cafe order)"
+      },
+      "loyalty_program": {
+        "program_name": "Zepto Pass"
+      },
+      "seed_metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune",
+        "Kolkata",
+        "Ahmedabad"
+      ],
+      "references": [
+        {
+          "ref_id": "RR07",
+          "what_is_publicly_reported": "Nationwide rollout of Zepto Cafe with 148+ items including chai, coffee, breakfast and snacks",
+          "date_or_basis": "November 2024",
+          "source_url": "https://india.entrepreneur.com/news-and-trends/zepto-cafe-rolls-out-nationwide-delivering-cafe-quality/483050",
+          "how_it_is_used": "Real; the Zepto Cafe product range",
+          "brand_in_source": "Zepto Cafe"
+        },
+        {
+          "ref_id": "RR08",
+          "what_is_publicly_reported": "App Store listing mentions up to 40% off on the first cafe order and a signature Vietnamese cold coffee",
+          "date_or_basis": "App Store listing, date not stated",
+          "source_url": "https://apps.apple.com/us/app/-/id6683306445",
+          "how_it_is_used": "Real; the first-order offer is a continuing mechanic",
+          "brand_in_source": "Zepto Cafe"
+        },
+        {
+          "ref_id": "RR09",
+          "what_is_publicly_reported": "Zepto Pass launched with an introductory price of Rs 19 to Rs 39 a month for most customers, offering free delivery and discounts",
+          "date_or_basis": "February 2024",
+          "source_url": "https://www.business-standard.com/companies/news/zepto-launches-loyalty-programme-offering-free-delivery-discounts-124022900611_1.html",
+          "how_it_is_used": "Basis for the Zepto Pass mechanics",
+          "brand_in_source": "Zepto"
+        },
+        {
+          "ref_id": "RR10",
+          "what_is_publicly_reported": "Zepto dropped its specific 10-minute delivery claim in January 2026 after a government order to instant-delivery platforms",
+          "date_or_basis": "January 2026 (per a research report)",
+          "source_url": "https://research.contrary.com/report/zepto",
+          "how_it_is_used": "Do not use '10-minute' claims in copy",
+          "brand_in_source": "Zepto"
+        }
+      ]
+    }
+  ]
+}

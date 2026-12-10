@@ -1,0 +1,27 @@
+{
+  "now": "2026-12-10T07:00:00+05:30",
+  "timezone": "Asia/Kolkata",
+  "currency": "INR",
+  "send_cost_per_1000": {
+    "whatsapp": 800,
+    "sms": 200,
+    "email": 60,
+    "push": 15,
+    "in_app": 15,
+    "blended": 350
+  },
+  "points": {
+    "earn_per_100_inr": 8,
+    "value_to_member_inr": 0.5,
+    "cost_to_company_inr": 0.2
+  },
+  "costing": {
+    "participation": "midpoint_of_range",
+    "media_budget_actions": [
+      "A05",
+      "A08"
+    ]
+  },
+  "budget_pool": "Reactive play budget",
+  "fallback_action_id": "A00"
+}

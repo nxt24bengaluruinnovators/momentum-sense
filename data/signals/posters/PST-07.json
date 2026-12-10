@@ -1,0 +1,51 @@
+{
+  "poster_id": "PST-07",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-07_photo.jpg",
+  "brand": "Cafe Coffee Day",
+  "offer_ids": [
+    "CC05"
+  ],
+  "referenced_by": [
+    "EML-025"
+  ],
+  "first_seen": "2026-12-09T10:45:00+05:30",
+  "metros": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Chennai",
+    "Hyderabad",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "A couple combo for Rs 499 and 2X Beans for two on February 13 and 14 (teaser)",
+    "offer_start": "2027-02-13",
+    "offer_end": "2027-02-14",
+    "headline": "COUPLE COMBO",
+    "hindi_line": null,
+    "subline": "Save the date. A couple combo for Rs 499 and 2X Beans for two, February 13 and 14.",
+    "key_terms": "FEB 13 AND 14 | SAVE THE DATE",
+    "badge": "Rs 499 FOR TWO",
+    "fine_print": "Teaser. Final terms in January. Synthetic sample creative for the hackathon.",
+    "call_to_action": "SAVE THE DATE",
+    "all_text_on_poster": "CAFE COFFEE DAY / VALENTINE'S WEEKEND / COUPLE COMBO / Save the date. A couple combo for Rs 499 and 2X Beans for two, February 13 and 14. / FEB 13 AND 14 / SAVE THE DATE / Rs 499 FOR TWO / SAVE THE DATE / Teaser. Final terms in January. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | CCD BEANS",
+    "photo_scene": "Bus shelter poster at night, one person waiting, train passing"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

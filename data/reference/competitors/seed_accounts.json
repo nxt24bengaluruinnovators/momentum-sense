@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "source_sheet": "comp_signals:Seed_Accounts",
+    "rows": 8,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "seed_id",
+      "metro",
+      "region_code",
+      "brands_available_in_this_metro"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "seed_id": "SEED01",
+      "metro": "Delhi NCR",
+      "region_code": "N",
+      "brands_available_in_this_metro": "Starbucks India, Cafe Coffee Day, Third Wave Coffee, Chaayos, Chai Sutta Bar, Zepto Cafe"
+    },
+    {
+      "seed_id": "SEED02",
+      "metro": "Mumbai",
+      "region_code": "W",
+      "brands_available_in_this_metro": "Starbucks India, Cafe Coffee Day, Third Wave Coffee, Chaayos, Chai Sutta Bar, Zepto Cafe"
+    },
+    {
+      "seed_id": "SEED03",
+      "metro": "Bengaluru",
+      "region_code": "S",
+      "brands_available_in_this_metro": "Starbucks India, Cafe Coffee Day, Third Wave Coffee, Chaayos, Chai Sutta Bar, Zepto Cafe"
+    },
+    {
+      "seed_id": "SEED04",
+      "metro": "Hyderabad",
+      "region_code": "S",
+      "brands_available_in_this_metro": "Starbucks India, Cafe Coffee Day, Third Wave Coffee, Chaayos, Chai Sutta Bar, Zepto Cafe"
+    },
+    {
+      "seed_id": "SEED05",
+      "metro": "Chennai",
+      "region_code": "S",
+      "brands_available_in_this_metro": "Starbucks India, Cafe Coffee Day, Third Wave Coffee, Chai Sutta Bar, Zepto Cafe"
+    },
+    {
+      "seed_id": "SEED06",
+      "metro": "Pune",
+      "region_code": "W",
+      "brands_available_in_this_metro": "Starbucks India, Cafe Coffee Day, Third Wave Coffee, Chai Sutta Bar, Zepto Cafe"
+    },
+    {
+      "seed_id": "SEED07",
+      "metro": "Kolkata",
+      "region_code": "E",
+      "brands_available_in_this_metro": "Starbucks India, Cafe Coffee Day, Third Wave Coffee, Chai Sutta Bar, Zepto Cafe"
+    },
+    {
+      "seed_id": "SEED08",
+      "metro": "Ahmedabad",
+      "region_code": "W",
+      "brands_available_in_this_metro": "Starbucks India, Cafe Coffee Day, Chai Sutta Bar, Zepto Cafe"
+    }
+  ]
+}

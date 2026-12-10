@@ -1,0 +1,54 @@
+{
+  "offer_id": "TW03",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "TW03",
+    "summary": "Third Wave Coffee gives Rs 100 off app orders above Rs 499, December 21 to 27.",
+    "mechanic": "price_cut",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": 100,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": 499,
+      "exclusions": [
+        "app orders only",
+        "one use per user per day",
+        "excludes gift boxes"
+      ]
+    },
+    "offer_start": "2026-12-21",
+    "offer_end": "2026-12-27",
+    "metros": [
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T02",
+    "trigger_reason": "A discount of up to 20% in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_pricing",
+      "change": "price_cut",
+      "overlap_regions_min": 4
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A week-long app discount across seven metros, seen on three channels and a poster, aimed at app-heavy members."
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "offer_id": "SB06",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SB06",
+    "summary": "Starbucks India teases 2X Stars on orders for two on February 13 and 14; terms come in January.",
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": 2,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "teaser, final terms in January"
+      ]
+    },
+    "offer_start": "2027-02-13",
+    "offer_end": "2027-02-14",
+    "metros": [
+      "Bengaluru",
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A festival points multiplier for Valentine's weekend.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 65
+    },
+    "covered_by_campaign_id": "CC-2702-01",
+    "relevance": {
+      "level": "medium",
+      "reason": "A teaser two months out; Roast Republic's own Valentine's plan (2X points for two) is already in planning."
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "source_sheet": "company:1.1 Company_Profile",
+    "rows": 28,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "item",
+      "detail"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "item": "Legal name",
+      "detail": "Roast Republic Foods Private Limited (fictional)"
+    },
+    {
+      "item": "Consumer brand",
+      "detail": "Roast Republic"
+    },
+    {
+      "item": "Founded",
+      "detail": "2014, Bengaluru"
+    },
+    {
+      "item": "Headquarters",
+      "detail": "Bengaluru, Karnataka"
+    },
+    {
+      "item": "Ownership",
+      "detail": "Venture-backed, privately held"
+    },
+    {
+      "item": "Business",
+      "detail": "Specialty coffee, chai and snacks; company-operated stores only, no franchises"
+    },
+    {
+      "item": "Net sales, FY2025-26",
+      "detail": "Rs 1,360 crore (fiscal year runs April to March)"
+    },
+    {
+      "item": "Stores",
+      "detail": "480 company-operated stores in 22 cities across 14 states"
+    },
+    {
+      "item": "Store formats",
+      "detail": "Mall 38%, high street 34%, tech park and office 18%, airport and metro 6%, drive-thru 4%"
+    },
+    {
+      "item": "Average unit volume",
+      "detail": "Rs 2.8 crore per store per year"
+    },
+    {
+      "item": "Employees",
+      "detail": "About 9,500 (store teams, support centre in Bengaluru, regional offices)"
+    },
+    {
+      "item": "Transactions per year",
+      "detail": "About 42.5 million; average ticket Rs 320"
+    },
+    {
+      "item": "Dayparts (share of visits)",
+      "detail": "Morning 38%, midday 17%, evening 35%, late evening 10%"
+    },
+    {
+      "item": "App and mobile order",
+      "detail": "38% of orders; UPI is the most used payment method (61%)"
+    },
+    {
+      "item": "Third-party delivery",
+      "detail": "14% of sales through ZoomEats and other partners"
+    },
+    {
+      "item": "Loyalty program",
+      "detail": "Republic Club: 1.2 million active members, 66% of transactions"
+    },
+    {
+      "item": "Active member definition",
+      "detail": "Visited at least once in the last 90 days"
+    },
+    {
+      "item": "Peak season",
+      "detail": "October to January (festive season and winter); cold coffee peaks April to June; December is about 6% above the annual average and January about 3% below"
+    },
+    {
+      "item": "Core competitors",
+      "detail": "Starbucks India (Tata Starbucks, premium), Cafe Coffee Day (legacy cafe chain), Third Wave Coffee (specialty coffee), Chaayos (chai cafe), Chai Sutta Bar (value kulhad chai) and Zepto Cafe (quick-commerce cafe). Live competitor feeds are tracked in the Competitor Pull Kit"
+    },
+    {
+      "item": "Mission",
+      "detail": "Make everyday coffee a small act of joy"
+    },
+    {
+      "item": "Brand pillars",
+      "detail": "Craft, Adda (community), Comfort, Everyday ritual"
+    },
+    {
+      "item": "Sourcing and sustainability",
+      "detail": "Single-estate beans from Coorg and Chikmagalur; compostable packaging in 70% of stores; reusable cup bonus; Meals for Many charity partnership"
+    },
+    {
+      "item": "Standard store hours",
+      "detail": "8am to 11pm local; mall stores follow mall hours. Open on Christmas Day and Republic Day. New Year's Eve open until 1am in select metros"
+    },
+    {
+      "item": "Festive traffic index (normal day = 100)",
+      "detail": "Christmas Eve 112, Christmas Day 118, New Year's Eve 135, New Year's Day 108, Republic Day 106, Valentine's Day 118, Lohri 104"
+    },
+    {
+      "item": "Marketing approach",
+      "detail": "Always-on loyalty offers plus reactive plays that respond to signals within 48 hours; reactive budget Rs 1 crore per month"
+    },
+    {
+      "item": "Key dates, Dec 2026 to Feb 2027",
+      "detail": "Dec 19-20 Double Points Weekend; Dec 25 send freeze; Jan 4-10 New Year Reset; Jan 11 planned price revision (confidential); Jan 13 Lohri; Jan 14-17 Sankranti and Pongal; Jan 26 Republic Day (Tuesday); Feb 14 Valentine's Day (Sunday)"
+    },
+    {
+      "item": "As-of date for this data",
+      "detail": "Thursday, December 10, 2026, 07:00 IST"
+    },
+    {
+      "item": "Note",
+      "detail": "Fictional company. All figures are synthetic and internally consistent."
+    }
+  ]
+}

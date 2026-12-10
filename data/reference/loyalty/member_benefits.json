@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "source_sheet": "company:2.2 Member_Benefits",
+    "rows": 8,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "benefit_id",
+      "benefit",
+      "type",
+      "limit",
+      "estimated_cost_inr"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "benefit_id": "B01",
+      "benefit": "Birthday drink (free handcrafted drink in birthday week)",
+      "type": "Reward",
+      "limit": "1 per year",
+      "estimated_cost_inr": "90"
+    },
+    {
+      "benefit_id": "B02",
+      "benefit": "10% off whole beans and filter coffee powder",
+      "type": "Pricing",
+      "limit": "Always on",
+      "estimated_cost_inr": "0"
+    },
+    {
+      "benefit_id": "B03",
+      "benefit": "Mobile order and skip the queue",
+      "type": "Service",
+      "limit": "Unlimited",
+      "estimated_cost_inr": "0"
+    },
+    {
+      "benefit_id": "B04",
+      "benefit": "8 points per Rs 100 on every eligible purchase",
+      "type": "Earn",
+      "limit": "Always on",
+      "estimated_cost_inr": "0"
+    },
+    {
+      "benefit_id": "B05",
+      "benefit": "Points never expire while you visit at least once a year",
+      "type": "Earn",
+      "limit": "Always on",
+      "estimated_cost_inr": "0"
+    },
+    {
+      "benefit_id": "B06",
+      "benefit": "Early access to seasonal drinks for members who opt in to app notifications (2 days)",
+      "type": "Access",
+      "limit": "Each launch",
+      "estimated_cost_inr": "0"
+    },
+    {
+      "benefit_id": "B07",
+      "benefit": "Free delivery fee on ZoomEats when you redeem 160 points",
+      "type": "Reward",
+      "limit": "1 per day",
+      "estimated_cost_inr": "80"
+    },
+    {
+      "benefit_id": "B08",
+      "benefit": "WhatsApp care line for all members",
+      "type": "Service",
+      "limit": "Always on",
+      "estimated_cost_inr": "0"
+    }
+  ]
+}

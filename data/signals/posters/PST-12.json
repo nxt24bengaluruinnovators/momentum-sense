@@ -1,0 +1,56 @@
+{
+  "poster_id": "PST-12",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-12_photo.jpg",
+  "brand": "Chai Sutta Bar",
+  "offer_ids": [
+    "CS02"
+  ],
+  "referenced_by": [
+    "SMS-005",
+    "EML-012",
+    "WAM-006",
+    "SMS-023"
+  ],
+  "first_seen": "2026-12-08T09:01:00+05:30",
+  "metros": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Chennai",
+    "Delhi NCR",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai",
+    "Pune"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "Party pack of ten kulhad chai for Rs 499, December 21 to 25",
+    "offer_start": "2026-12-21",
+    "offer_end": "2026-12-25",
+    "headline": "PARTY PACK 10 KULHAD CHAI",
+    "hindi_line": null,
+    "subline": "Ten kulhad chai for Rs 499, for the whole office or family. Dec 21 to 25.",
+    "key_terms": "DEC 21 TO 25",
+    "badge": "Rs 499 10 CHAI",
+    "fine_print": "Participating stores. Order 1 hour ahead. Veg. Synthetic sample creative for the hackathon.",
+    "call_to_action": "PRE-ORDER OR BUY",
+    "all_text_on_poster": "CHAI SUTTA BAR / CHRISTMAS WEEK / PARTY PACK 10 KULHAD CHAI / Ten kulhad chai for Rs 499, for the whole office or family. Dec 21 to 25. / DEC 21 TO 25 / Rs 499 10 CHAI / PRE-ORDER OR BUY / Participating stores. Order 1 hour ahead. Veg. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | KULHAD CHAI",
+    "photo_scene": "Bus shelter poster at night, one person waiting, red bus passing"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

@@ -1,0 +1,51 @@
+{
+  "offer_id": "CS05",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "CS05",
+    "summary": "Chai Sutta Bar teases two kulhad chai for Rs 149 on February 13 and 14.",
+    "mechanic": "price_cut",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": 149,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "teaser, final terms in January"
+      ]
+    },
+    "offer_start": "2027-02-13",
+    "offer_end": "2027-02-14",
+    "metros": [
+      "Ahmedabad",
+      "Chennai",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T02",
+    "trigger_reason": "A two-for price deal in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_pricing",
+      "change": "price_cut",
+      "overlap_regions_min": 3
+    },
+    "covered_by_campaign_id": "CC-2702-01",
+    "relevance": {
+      "level": "low",
+      "reason": "A teaser two months out; Roast Republic's Valentine's plan is in planning."
+    }
+  }
+}

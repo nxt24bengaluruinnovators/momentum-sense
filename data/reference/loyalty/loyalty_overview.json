@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "source_sheet": "company:2.1 Loyalty_Overview",
+    "rows": 25,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "item",
+      "detail"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "item": "Program name",
+      "detail": "Republic Club"
+    },
+    {
+      "item": "Program id",
+      "detail": "PRG-REPUBLIC"
+    },
+    {
+      "item": "Launched",
+      "detail": "April 1, 2018"
+    },
+    {
+      "item": "Currency",
+      "detail": "Republic Points (code RPT)"
+    },
+    {
+      "item": "Active members",
+      "detail": "1.2 million (visited in the last 90 days); 3.1 million registered accounts"
+    },
+    {
+      "item": "New members",
+      "detail": "About 3,600 per day"
+    },
+    {
+      "item": "Share of transactions and sales",
+      "detail": "66%"
+    },
+    {
+      "item": "Enrolment",
+      "detail": "Free. Join in the app, on WhatsApp or at the register with a mobile number and OTP. Minimum age 13 (under 18 needs a parent or guardian)"
+    },
+    {
+      "item": "Identification",
+      "detail": "Mobile number with OTP, app wallet QR, or phone number at the register"
+    },
+    {
+      "item": "Earning",
+      "detail": "Every member earns 8 Republic Points per Rs 100 of eligible spend. There are no tiers: the rate is the same for everyone, like a flat-rate credit card"
+    },
+    {
+      "item": "Burning",
+      "detail": "Members redeem points for drinks, snacks, add-ons, merchandise, vouchers and donations (see Burn_Catalog)"
+    },
+    {
+      "item": "Face value of a point",
+      "detail": "Rs 0.50 to the member (500 points is Rs 250)"
+    },
+    {
+      "item": "Cost of a point to Roast Republic",
+      "detail": "Rs 0.20 for estimating liability"
+    },
+    {
+      "item": "Credit-card style offers",
+      "detail": "Promotions are written as 2X, 3X points or bonus points, like bank card programs. 2X means 16 points per Rs 100"
+    },
+    {
+      "item": "Expiry",
+      "detail": "Points expire after 12 months without earning"
+    },
+    {
+      "item": "Balance cap",
+      "detail": "17,500 points per member"
+    },
+    {
+      "item": "Account sharing and transfers",
+      "detail": "Not allowed. Points cannot be sold or transferred; household sharing is not supported"
+    },
+    {
+      "item": "Consent",
+      "detail": "Mobile number is verified by OTP; marketing consent is captured per channel (WhatsApp, SMS, email, push). Opt-in: WhatsApp 58%, SMS 64%, push 48%, email 41%"
+    },
+    {
+      "item": "Average member balance",
+      "detail": "About 600 points; 24% of members hold 500 or more"
+    },
+    {
+      "item": "Redemption mix by reward",
+      "detail": "Handcrafted drink 58%, snack and bakery 18%, add-on 8%, small brew 9%, other 7%"
+    },
+    {
+      "item": "Burn to earn ratio",
+      "detail": "About 0.75 of points earned are redeemed each year; about 0.4% of earn expires"
+    },
+    {
+      "item": "Member satisfaction",
+      "detail": "Republic Club NPS 49; top complaint themes: expiry surprises, UPI payment failures, reward thresholds"
+    },
+    {
+      "item": "Program owner",
+      "detail": "Loyalty Marketing, reporting to the Director of Marketing"
+    },
+    {
+      "item": "Engine",
+      "detail": "RepublicCore; expiry runs nightly at 02:00 IST"
+    },
+    {
+      "item": "Regulatory notes",
+      "detail": "DPDP Act consent; TRAI DLT for promotional SMS; RBI rules apply to the closed-loop wallet and e-gift vouchers; ASCI for advertising claims"
+    }
+  ]
+}

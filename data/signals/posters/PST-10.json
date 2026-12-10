@@ -1,0 +1,50 @@
+{
+  "poster_id": "PST-10",
+  "image_file": "raw_data/02 Competitor information and sample signals/Posters/PST-10_photo.jpg",
+  "brand": "Chaayos",
+  "offer_ids": [
+    "CH01"
+  ],
+  "referenced_by": [
+    "EML-011",
+    "SMS-006",
+    "WAM-008"
+  ],
+  "first_seen": "2026-12-08T08:47:00+05:30",
+  "metros": [
+    "Bengaluru",
+    "Delhi NCR",
+    "Mumbai"
+  ],
+  "fields_to_extract": [
+    "offer",
+    "offer_start",
+    "offer_end",
+    "headline",
+    "hindi_line",
+    "subline",
+    "key_terms",
+    "badge",
+    "fine_print",
+    "call_to_action",
+    "all_text_on_poster",
+    "photo_scene"
+  ],
+  "extracted": {
+    "offer": "Order any two chai on the Chaayos app between December 21 and 27 and get the third free",
+    "offer_start": "2026-12-21",
+    "offer_end": "2026-12-27",
+    "headline": "BUY 2 CHAI GET 1 FREE",
+    "hindi_line": null,
+    "subline": "Order any two chai on the Chaayos app between December 21 and 27 and get the third free.",
+    "key_terms": "DEC 21 TO 27 | APP ONLY",
+    "badge": "B2G1 CHAI",
+    "fine_print": "App orders only. Lowest priced chai is free. Delivery and dine-in. Synthetic sample creative for the hackathon.",
+    "call_to_action": "SEE THE OFFER",
+    "all_text_on_poster": "CHAAYOS / CHRISTMAS WEEK / BUY 2 CHAI GET 1 FREE / Order any two chai on the Chaayos app between December 21 and 27 and get the third free. / DEC 21 TO 27 / APP ONLY / B2G1 CHAI / SEE THE OFFER / App orders only. Lowest priced chai is free. Delivery and dine-in. Synthetic sample creative for the hackathon. / SYNTHETIC SAMPLE, NOT AN OFFICIAL AD | CHAAYOS APP",
+    "photo_scene": "Large banner on the side of an apartment building, overhead wires"
+  },
+  "extracted_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "verified_by_human": false,
+  "verified_by": null
+}

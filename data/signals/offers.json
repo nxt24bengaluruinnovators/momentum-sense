@@ -1,0 +1,805 @@
+{
+  "meta": {
+    "source_sheet": "derived from signals.json",
+    "rows": 31,
+    "ingested_at": "2026-12-10"
+  },
+  "rows": [
+    {
+      "offer_id": "TW01",
+      "brand": "Third Wave Coffee",
+      "signal_ids": [
+        "EML-001"
+      ],
+      "channels": [
+        "email"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-03T10:12:00+05:30",
+      "last_seen": "2026-12-03T10:12:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    },
+    {
+      "offer_id": "SB03",
+      "brand": "Starbucks India",
+      "signal_ids": [
+        "EML-002"
+      ],
+      "channels": [
+        "email"
+      ],
+      "metros": [
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-03T11:05:00+05:30",
+      "last_seen": "2026-12-03T11:05:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    },
+    {
+      "offer_id": "TW02",
+      "brand": "Third Wave Coffee",
+      "signal_ids": [
+        "EML-003",
+        "WAM-001"
+      ],
+      "channels": [
+        "email",
+        "whatsapp"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-08"
+      ],
+      "first_seen": "2026-12-04T11:29:00+05:30",
+      "last_seen": "2026-12-04T14:20:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "CH02",
+      "brand": "Chaayos",
+      "signal_ids": [
+        "EML-004",
+        "WAM-002"
+      ],
+      "channels": [
+        "email",
+        "whatsapp"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-05T10:09:00+05:30",
+      "last_seen": "2026-12-05T10:23:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "CS01",
+      "brand": "Chai Sutta Bar",
+      "signal_ids": [
+        "EML-005",
+        "SMS-001"
+      ],
+      "channels": [
+        "email",
+        "sms"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-06T08:00:00+05:30",
+      "last_seen": "2026-12-06T10:16:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "CC02",
+      "brand": "Cafe Coffee Day",
+      "signal_ids": [
+        "EML-006",
+        "SMS-003"
+      ],
+      "channels": [
+        "email",
+        "sms"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-06T10:32:00+05:30",
+      "last_seen": "2026-12-06T11:31:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "ZC04",
+      "brand": "Zepto Cafe",
+      "signal_ids": [
+        "SMS-002",
+        "WAM-003"
+      ],
+      "channels": [
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-06T10:37:00+05:30",
+      "last_seen": "2026-12-06T14:16:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "SB07",
+      "brand": "Starbucks India",
+      "signal_ids": [
+        "EML-007"
+      ],
+      "channels": [
+        "email"
+      ],
+      "metros": [
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-07T09:23:00+05:30",
+      "last_seen": "2026-12-07T09:23:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    },
+    {
+      "offer_id": "SB02",
+      "brand": "Starbucks India",
+      "signal_ids": [
+        "SMS-004",
+        "EML-008",
+        "WAM-004"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-07T11:38:00+05:30",
+      "last_seen": "2026-12-07T12:42:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "SB01",
+      "brand": "Starbucks India",
+      "signal_ids": [
+        "EML-009",
+        "WAM-005",
+        "SMS-008"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-01"
+      ],
+      "first_seen": "2026-12-08T07:20:00+05:30",
+      "last_seen": "2026-12-08T12:39:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "CC01",
+      "brand": "Cafe Coffee Day",
+      "signal_ids": [
+        "EML-010",
+        "WAM-007",
+        "SMS-007"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-05"
+      ],
+      "first_seen": "2026-12-08T07:27:00+05:30",
+      "last_seen": "2026-12-08T12:26:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "CH01",
+      "brand": "Chaayos",
+      "signal_ids": [
+        "EML-011",
+        "SMS-006",
+        "WAM-008"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "poster_ids": [
+        "PST-10"
+      ],
+      "first_seen": "2026-12-08T08:47:00+05:30",
+      "last_seen": "2026-12-08T11:55:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "CS02",
+      "brand": "Chai Sutta Bar",
+      "signal_ids": [
+        "SMS-005",
+        "EML-012",
+        "WAM-006",
+        "SMS-023"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-12"
+      ],
+      "first_seen": "2026-12-08T09:01:00+05:30",
+      "last_seen": "2026-12-09T15:38:00+05:30",
+      "n_signals": 4,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "ZC01",
+      "brand": "Zepto Cafe",
+      "signal_ids": [
+        "EML-013",
+        "SMS-014",
+        "WAM-012"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-13"
+      ],
+      "first_seen": "2026-12-09T07:06:00+05:30",
+      "last_seen": "2026-12-09T11:52:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "ZC03",
+      "brand": "Zepto Cafe",
+      "signal_ids": [
+        "EML-014",
+        "SMS-009",
+        "WAM-011"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "poster_ids": [
+        "PST-14"
+      ],
+      "first_seen": "2026-12-09T07:32:00+05:30",
+      "last_seen": "2026-12-09T11:34:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "SB06",
+      "brand": "Starbucks India",
+      "signal_ids": [
+        "EML-015"
+      ],
+      "channels": [
+        "email"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai"
+      ],
+      "poster_ids": [
+        "PST-04"
+      ],
+      "first_seen": "2026-12-09T07:35:00+05:30",
+      "last_seen": "2026-12-09T07:35:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    },
+    {
+      "offer_id": "CH04",
+      "brand": "Chaayos",
+      "signal_ids": [
+        "EML-016",
+        "SMS-013",
+        "SMS-022",
+        "WAM-013"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Delhi NCR"
+      ],
+      "poster_ids": [
+        "PST-11"
+      ],
+      "first_seen": "2026-12-09T07:39:00+05:30",
+      "last_seen": "2026-12-09T14:37:00+05:30",
+      "n_signals": 4,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "SB04",
+      "brand": "Starbucks India",
+      "signal_ids": [
+        "EML-017",
+        "SMS-021",
+        "WAM-014"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-02"
+      ],
+      "first_seen": "2026-12-09T07:52:00+05:30",
+      "last_seen": "2026-12-09T14:45:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "CH05",
+      "brand": "Chaayos",
+      "signal_ids": [
+        "EML-018",
+        "SMS-010"
+      ],
+      "channels": [
+        "email",
+        "sms"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T08:15:00+05:30",
+      "last_seen": "2026-12-09T08:32:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "TW05",
+      "brand": "Third Wave Coffee",
+      "signal_ids": [
+        "EML-019"
+      ],
+      "channels": [
+        "email"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T08:27:00+05:30",
+      "last_seen": "2026-12-09T08:27:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    },
+    {
+      "offer_id": "CS03",
+      "brand": "Chai Sutta Bar",
+      "signal_ids": [
+        "EML-020",
+        "SMS-017"
+      ],
+      "channels": [
+        "email",
+        "sms"
+      ],
+      "metros": [
+        "Delhi NCR"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T08:50:00+05:30",
+      "last_seen": "2026-12-09T12:02:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "CH03",
+      "brand": "Chaayos",
+      "signal_ids": [
+        "SMS-011",
+        "EML-028"
+      ],
+      "channels": [
+        "email",
+        "sms"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T09:06:00+05:30",
+      "last_seen": "2026-12-09T11:34:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "TW03",
+      "brand": "Third Wave Coffee",
+      "signal_ids": [
+        "WAM-009",
+        "EML-024",
+        "SMS-020"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-09"
+      ],
+      "first_seen": "2026-12-09T09:14:00+05:30",
+      "last_seen": "2026-12-09T12:43:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "TW04",
+      "brand": "Third Wave Coffee",
+      "signal_ids": [
+        "EML-021",
+        "SMS-019"
+      ],
+      "channels": [
+        "email",
+        "sms"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T09:29:00+05:30",
+      "last_seen": "2026-12-09T12:18:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "SB05",
+      "brand": "Starbucks India",
+      "signal_ids": [
+        "EML-022",
+        "SMS-018"
+      ],
+      "channels": [
+        "email",
+        "sms"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-03"
+      ],
+      "first_seen": "2026-12-09T09:59:00+05:30",
+      "last_seen": "2026-12-09T12:13:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "ZC05",
+      "brand": "Zepto Cafe",
+      "signal_ids": [
+        "EML-023"
+      ],
+      "channels": [
+        "email"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T10:20:00+05:30",
+      "last_seen": "2026-12-09T10:20:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    },
+    {
+      "offer_id": "CC03",
+      "brand": "Cafe Coffee Day",
+      "signal_ids": [
+        "WAM-010",
+        "SMS-015",
+        "EML-029"
+      ],
+      "channels": [
+        "email",
+        "sms",
+        "whatsapp"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-06"
+      ],
+      "first_seen": "2026-12-09T10:35:00+05:30",
+      "last_seen": "2026-12-09T11:56:00+05:30",
+      "n_signals": 3,
+      "n_channels": 3
+    },
+    {
+      "offer_id": "CS04",
+      "brand": "Chai Sutta Bar",
+      "signal_ids": [
+        "SMS-012"
+      ],
+      "channels": [
+        "sms"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T10:38:00+05:30",
+      "last_seen": "2026-12-09T10:38:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    },
+    {
+      "offer_id": "CC05",
+      "brand": "Cafe Coffee Day",
+      "signal_ids": [
+        "EML-025"
+      ],
+      "channels": [
+        "email"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Chennai",
+        "Hyderabad",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [
+        "PST-07"
+      ],
+      "first_seen": "2026-12-09T10:45:00+05:30",
+      "last_seen": "2026-12-09T10:45:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    },
+    {
+      "offer_id": "CC04",
+      "brand": "Cafe Coffee Day",
+      "signal_ids": [
+        "EML-026",
+        "SMS-016"
+      ],
+      "channels": [
+        "email",
+        "sms"
+      ],
+      "metros": [
+        "Bengaluru",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T10:56:00+05:30",
+      "last_seen": "2026-12-09T11:34:00+05:30",
+      "n_signals": 2,
+      "n_channels": 2
+    },
+    {
+      "offer_id": "CS05",
+      "brand": "Chai Sutta Bar",
+      "signal_ids": [
+        "EML-027"
+      ],
+      "channels": [
+        "email"
+      ],
+      "metros": [
+        "Ahmedabad",
+        "Chennai",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai",
+        "Pune"
+      ],
+      "poster_ids": [],
+      "first_seen": "2026-12-09T11:19:00+05:30",
+      "last_seen": "2026-12-09T11:19:00+05:30",
+      "n_signals": 1,
+      "n_channels": 1
+    }
+  ]
+}

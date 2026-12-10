@@ -1,0 +1,49 @@
+{
+  "offer_id": "SB07",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SB07",
+    "summary": "Starbucks Rewards members get free drink customisations every Monday, sent as a reminder.",
+    "mechanic": "free_item_or_daypart",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": "drink customisation",
+      "min_spend_inr": null,
+      "exclusions": [
+        "Starbucks Rewards members"
+      ]
+    },
+    "offer_start": null,
+    "offer_end": null,
+    "metros": [
+      "Chennai",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T21",
+    "trigger_reason": "A standing free-item day for members.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "free_item_or_daypart"
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "low",
+      "reason": "A standing member benefit, not a new offer; a reminder email does not change the market."
+    }
+  }
+}

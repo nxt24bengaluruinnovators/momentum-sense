@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "source_sheet": "comp_info:2_Loyalty_Programs",
+    "rows": 7,
+    "ingested_at": "2026-12-10",
+    "columns": [
+      "brand",
+      "program_name"
+    ],
+    "note": ""
+  },
+  "rows": [
+    {
+      "brand": "Starbucks India",
+      "program_name": "Starbucks Rewards"
+    },
+    {
+      "brand": "Cafe Coffee Day",
+      "program_name": "CCD Beans (reported)"
+    },
+    {
+      "brand": "Third Wave Coffee",
+      "program_name": "Not confirmed"
+    },
+    {
+      "brand": "Chaayos",
+      "program_name": "Not confirmed"
+    },
+    {
+      "brand": "Chai Sutta Bar",
+      "program_name": "Not confirmed"
+    },
+    {
+      "brand": "Zepto Cafe",
+      "program_name": "Zepto Pass"
+    },
+    {
+      "brand": "Chai Point (optional)",
+      "program_name": "Chai Point Rewards"
+    }
+  ]
+}

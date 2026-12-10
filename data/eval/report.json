@@ -1,0 +1,543 @@
+{
+  "offers": 31,
+  "by_action": {
+    "A00": 21,
+    "A12": 4,
+    "A06": 4,
+    "A07": 2
+  },
+  "do_nothing_share_pct": 68,
+  "do_nothing_by_reason": {
+    "covered_by_baseline": 17,
+    "low_relevance": 4
+  },
+  "by_status": {
+    "pending_approval": 10,
+    "logged": 21
+  },
+  "by_approval_tier": {
+    "Loyalty Marketing Manager": 8,
+    "Director of Marketing": 2
+  },
+  "cost_by_month": {
+    "2026-12": {
+      "recommended_inr": 6220141,
+      "remaining_before_inr": 7000000.0,
+      "approved_inr": 0
+    }
+  },
+  "decisions_by_flag": {
+    "offer understanding not yet reviewed by a person": 31,
+    "R10": 5,
+    "poster PST-08 text is not yet verified by a person": 1,
+    "poster PST-01 text is not yet verified by a person": 1,
+    "poster PST-05 text is not yet verified by a person": 1,
+    "poster PST-10 text is not yet verified by a person": 1,
+    "poster PST-12 text is not yet verified by a person": 1,
+    "poster PST-13 text is not yet verified by a person": 1,
+    "poster PST-14 text is not yet verified by a person": 1,
+    "poster PST-04 text is not yet verified by a person": 1,
+    "poster PST-11 text is not yet verified by a person": 1,
+    "poster PST-02 text is not yet verified by a person": 1,
+    "poster PST-09 text is not yet verified by a person": 1,
+    "poster PST-03 text is not yet verified by a person": 1,
+    "poster PST-06 text is not yet verified by a person": 1,
+    "poster PST-07 text is not yet verified by a person": 1
+  },
+  "drafts": {
+    "no_template": 2,
+    "draft": 8
+  },
+  "justifications_by_source": {
+    "template": 31
+  },
+  "understandings_reviewed_by_a_person": 0,
+  "portfolio_low_mid_high": {
+    "low": {
+      "cost_inr": 5430430,
+      "incremental_revenue_inr": 7829225,
+      "net_profit_inr": -3081662
+    },
+    "mid": {
+      "cost_inr": 6220141,
+      "incremental_revenue_inr": 14974158,
+      "net_profit_inr": -1727892
+    },
+    "high": {
+      "cost_inr": 7009850,
+      "incremental_revenue_inr": 25664538,
+      "net_profit_inr": 689509
+    }
+  },
+  "plays_low_mid_high": [
+    {
+      "offer_id": "TW01",
+      "action_id": "A07",
+      "past_plays": 6,
+      "low": {
+        "cost_inr": 460000,
+        "revenue_per_cost_rupee": 5.15,
+        "incremental_revenue_inr": 2369000,
+        "net_profit_inr": 250700,
+        "roi_pct": 54.5
+      },
+      "mid": {
+        "cost_inr": 460000,
+        "revenue_per_cost_rupee": 5.21,
+        "incremental_revenue_inr": 2396600,
+        "net_profit_inr": 258980,
+        "roi_pct": 56.3
+      },
+      "high": {
+        "cost_inr": 460000,
+        "revenue_per_cost_rupee": 10.78,
+        "incremental_revenue_inr": 4958800,
+        "net_profit_inr": 1027640,
+        "roi_pct": 223.4
+      }
+    },
+    {
+      "offer_id": "SB03",
+      "action_id": "A07",
+      "past_plays": 6,
+      "low": {
+        "cost_inr": 460000,
+        "revenue_per_cost_rupee": 5.15,
+        "incremental_revenue_inr": 2369000,
+        "net_profit_inr": 250700,
+        "roi_pct": 54.5
+      },
+      "mid": {
+        "cost_inr": 460000,
+        "revenue_per_cost_rupee": 5.21,
+        "incremental_revenue_inr": 2396600,
+        "net_profit_inr": 258980,
+        "roi_pct": 56.3
+      },
+      "high": {
+        "cost_inr": 460000,
+        "revenue_per_cost_rupee": 10.78,
+        "incremental_revenue_inr": 4958800,
+        "net_profit_inr": 1027640,
+        "roi_pct": 223.4
+      }
+    },
+    {
+      "offer_id": "CS01",
+      "action_id": "A12",
+      "past_plays": 3,
+      "low": {
+        "cost_inr": 155500,
+        "revenue_per_cost_rupee": 1.31,
+        "incremental_revenue_inr": 203705,
+        "net_profit_inr": -94388,
+        "roi_pct": -60.7
+      },
+      "mid": {
+        "cost_inr": 155500,
+        "revenue_per_cost_rupee": 3.07,
+        "incremental_revenue_inr": 477385,
+        "net_profit_inr": -12284,
+        "roi_pct": -7.9
+      },
+      "high": {
+        "cost_inr": 155500,
+        "revenue_per_cost_rupee": 4.89,
+        "incremental_revenue_inr": 760395,
+        "net_profit_inr": 72618,
+        "roi_pct": 46.7
+      }
+    },
+    {
+      "offer_id": "SB01",
+      "action_id": "A06",
+      "past_plays": 5,
+      "low": {
+        "cost_inr": 1575679,
+        "revenue_per_cost_rupee": 0.58,
+        "incremental_revenue_inr": 913894,
+        "net_profit_inr": -1301511,
+        "roi_pct": -82.6
+      },
+      "mid": {
+        "cost_inr": 1906373,
+        "revenue_per_cost_rupee": 1.76,
+        "incremental_revenue_inr": 3355216,
+        "net_profit_inr": -899808,
+        "roi_pct": -47.2
+      },
+      "high": {
+        "cost_inr": 2237066,
+        "revenue_per_cost_rupee": 2.31,
+        "incremental_revenue_inr": 5167622,
+        "net_profit_inr": -686779,
+        "roi_pct": -30.7
+      }
+    },
+    {
+      "offer_id": "CH01",
+      "action_id": "A06",
+      "past_plays": 5,
+      "low": {
+        "cost_inr": 264905,
+        "revenue_per_cost_rupee": 0.58,
+        "incremental_revenue_inr": 153645,
+        "net_profit_inr": -218812,
+        "roi_pct": -82.6
+      },
+      "mid": {
+        "cost_inr": 309612,
+        "revenue_per_cost_rupee": 1.76,
+        "incremental_revenue_inr": 544917,
+        "net_profit_inr": -146137,
+        "roi_pct": -47.2
+      },
+      "high": {
+        "cost_inr": 354318,
+        "revenue_per_cost_rupee": 2.31,
+        "incremental_revenue_inr": 818475,
+        "net_profit_inr": -108776,
+        "roi_pct": -30.7
+      }
+    },
+    {
+      "offer_id": "CS02",
+      "action_id": "A12",
+      "past_plays": 3,
+      "low": {
+        "cost_inr": 155500,
+        "revenue_per_cost_rupee": 1.31,
+        "incremental_revenue_inr": 203705,
+        "net_profit_inr": -94388,
+        "roi_pct": -60.7
+      },
+      "mid": {
+        "cost_inr": 155500,
+        "revenue_per_cost_rupee": 3.07,
+        "incremental_revenue_inr": 477385,
+        "net_profit_inr": -12284,
+        "roi_pct": -7.9
+      },
+      "high": {
+        "cost_inr": 155500,
+        "revenue_per_cost_rupee": 4.89,
+        "incremental_revenue_inr": 760395,
+        "net_profit_inr": 72618,
+        "roi_pct": 46.7
+      }
+    },
+    {
+      "offer_id": "CH03",
+      "action_id": "A12",
+      "past_plays": 3,
+      "low": {
+        "cost_inr": 144874,
+        "revenue_per_cost_rupee": 1.31,
+        "incremental_revenue_inr": 189785,
+        "net_profit_inr": -87939,
+        "roi_pct": -60.7
+      },
+      "mid": {
+        "cost_inr": 144874,
+        "revenue_per_cost_rupee": 3.07,
+        "incremental_revenue_inr": 444763,
+        "net_profit_inr": -11445,
+        "roi_pct": -7.9
+      },
+      "high": {
+        "cost_inr": 144874,
+        "revenue_per_cost_rupee": 4.89,
+        "incremental_revenue_inr": 708434,
+        "net_profit_inr": 67656,
+        "roi_pct": 46.7
+      }
+    },
+    {
+      "offer_id": "TW03",
+      "action_id": "A12",
+      "past_plays": 3,
+      "low": {
+        "cost_inr": 195050,
+        "revenue_per_cost_rupee": 1.31,
+        "incremental_revenue_inr": 255516,
+        "net_profit_inr": -118395,
+        "roi_pct": -60.7
+      },
+      "mid": {
+        "cost_inr": 195050,
+        "revenue_per_cost_rupee": 3.07,
+        "incremental_revenue_inr": 598804,
+        "net_profit_inr": -15409,
+        "roi_pct": -7.9
+      },
+      "high": {
+        "cost_inr": 195050,
+        "revenue_per_cost_rupee": 4.89,
+        "incremental_revenue_inr": 953794,
+        "net_profit_inr": 91088,
+        "roi_pct": 46.7
+      }
+    },
+    {
+      "offer_id": "CC03",
+      "action_id": "A06",
+      "past_plays": 5,
+      "low": {
+        "cost_inr": 1729250,
+        "revenue_per_cost_rupee": 0.58,
+        "incremental_revenue_inr": 1002965,
+        "net_profit_inr": -1428360,
+        "roi_pct": -82.6
+      },
+      "mid": {
+        "cost_inr": 2093450,
+        "revenue_per_cost_rupee": 1.76,
+        "incremental_revenue_inr": 3684472,
+        "net_profit_inr": -988108,
+        "roi_pct": -47.2
+      },
+      "high": {
+        "cost_inr": 2457650,
+        "revenue_per_cost_rupee": 2.31,
+        "incremental_revenue_inr": 5677172,
+        "net_profit_inr": -754499,
+        "roi_pct": -30.7
+      }
+    },
+    {
+      "offer_id": "CS04",
+      "action_id": "A06",
+      "past_plays": 5,
+      "low": {
+        "cost_inr": 289672,
+        "revenue_per_cost_rupee": 0.58,
+        "incremental_revenue_inr": 168010,
+        "net_profit_inr": -239269,
+        "roi_pct": -82.6
+      },
+      "mid": {
+        "cost_inr": 339782,
+        "revenue_per_cost_rupee": 1.76,
+        "incremental_revenue_inr": 598016,
+        "net_profit_inr": -160377,
+        "roi_pct": -47.2
+      },
+      "high": {
+        "cost_inr": 389892,
+        "revenue_per_cost_rupee": 2.31,
+        "incremental_revenue_inr": 900651,
+        "net_profit_inr": -119697,
+        "roi_pct": -30.7
+      }
+    }
+  ],
+  "roi": {
+    "margin": 0.3,
+    "break_even_revenue_per_cost_rupee": 3.33,
+    "past_plays_with_revenue": 52,
+    "past_plays_above_break_even": 13,
+    "by_action": {
+      "A01": {
+        "plays": 6,
+        "median_revenue_per_cost_rupee": 0.65,
+        "pays_back_in_window": false
+      },
+      "A02": {
+        "plays": 3,
+        "median_revenue_per_cost_rupee": 1.43,
+        "pays_back_in_window": false
+      },
+      "A03": {
+        "plays": 4,
+        "median_revenue_per_cost_rupee": 3.29,
+        "pays_back_in_window": false
+      },
+      "A04": {
+        "plays": 5,
+        "median_revenue_per_cost_rupee": 0.28,
+        "pays_back_in_window": false
+      },
+      "A05": {
+        "plays": 2,
+        "median_revenue_per_cost_rupee": 1.53,
+        "pays_back_in_window": false
+      },
+      "A06": {
+        "plays": 5,
+        "median_revenue_per_cost_rupee": 1.99,
+        "pays_back_in_window": false
+      },
+      "A07": {
+        "plays": 6,
+        "median_revenue_per_cost_rupee": 7.12,
+        "pays_back_in_window": true
+      },
+      "A08": {
+        "plays": 4,
+        "median_revenue_per_cost_rupee": 0.14,
+        "pays_back_in_window": false
+      },
+      "A09": {
+        "plays": 5,
+        "median_revenue_per_cost_rupee": 1.32,
+        "pays_back_in_window": false
+      },
+      "A10": {
+        "plays": 2,
+        "median_revenue_per_cost_rupee": 0.57,
+        "pays_back_in_window": false
+      },
+      "A11": {
+        "plays": 3,
+        "median_revenue_per_cost_rupee": 2.91,
+        "pays_back_in_window": false
+      },
+      "A12": {
+        "plays": 3,
+        "median_revenue_per_cost_rupee": 4.76,
+        "pays_back_in_window": true
+      },
+      "A14": {
+        "plays": 2,
+        "median_revenue_per_cost_rupee": 8.12,
+        "pays_back_in_window": true
+      },
+      "A15": {
+        "plays": 2,
+        "median_revenue_per_cost_rupee": 0.89,
+        "pays_back_in_window": false
+      }
+    },
+    "reading": "At the pack's 30% incremental margin a play must bring Rs 3.33 of revenue per rupee of cost to pay for itself inside its own window. 13 of 52 past reactive plays did. Campaign_History measures revenue during the play against a holdout; it holds no figure for visits kept from a competitor afterwards, so a negative figure means 'does not pay back in its own window', not 'loses money overall'."
+  },
+  "lift_check": [
+    {
+      "action_id": "A01",
+      "library_lift_median_pct": 7.2,
+      "library_past_plays_n": 6,
+      "history_lift_median_pct": 7.2,
+      "history_plays": 6,
+      "match": true
+    },
+    {
+      "action_id": "A02",
+      "library_lift_median_pct": 6.9,
+      "library_past_plays_n": 3,
+      "history_lift_median_pct": 6.9,
+      "history_plays": 3,
+      "match": true
+    },
+    {
+      "action_id": "A03",
+      "library_lift_median_pct": 6.8,
+      "library_past_plays_n": 4,
+      "history_lift_median_pct": 6.8,
+      "history_plays": 4,
+      "match": true
+    },
+    {
+      "action_id": "A04",
+      "library_lift_median_pct": 11.1,
+      "library_past_plays_n": 5,
+      "history_lift_median_pct": 11.1,
+      "history_plays": 5,
+      "match": true
+    },
+    {
+      "action_id": "A05",
+      "library_lift_median_pct": 12.7,
+      "library_past_plays_n": 2,
+      "history_lift_median_pct": 12.7,
+      "history_plays": 2,
+      "match": true
+    },
+    {
+      "action_id": "A06",
+      "library_lift_median_pct": 4.0,
+      "library_past_plays_n": 5,
+      "history_lift_median_pct": 4.0,
+      "history_plays": 5,
+      "match": true
+    },
+    {
+      "action_id": "A07",
+      "library_lift_median_pct": 2.9,
+      "library_past_plays_n": 6,
+      "history_lift_median_pct": 2.9,
+      "history_plays": 6,
+      "match": true
+    },
+    {
+      "action_id": "A08",
+      "library_lift_median_pct": 0.8,
+      "library_past_plays_n": 4,
+      "history_lift_median_pct": 0.8,
+      "history_plays": 4,
+      "match": true
+    },
+    {
+      "action_id": "A09",
+      "library_lift_median_pct": 10.2,
+      "library_past_plays_n": 5,
+      "history_lift_median_pct": 10.2,
+      "history_plays": 5,
+      "match": true
+    },
+    {
+      "action_id": "A10",
+      "library_lift_median_pct": 0.8,
+      "library_past_plays_n": 2,
+      "history_lift_median_pct": 0.8,
+      "history_plays": 2,
+      "match": true
+    },
+    {
+      "action_id": "A11",
+      "library_lift_median_pct": 7.6,
+      "library_past_plays_n": 3,
+      "history_lift_median_pct": 7.6,
+      "history_plays": 3,
+      "match": true
+    },
+    {
+      "action_id": "A12",
+      "library_lift_median_pct": 1.2,
+      "library_past_plays_n": 3,
+      "history_lift_median_pct": 1.2,
+      "history_plays": 3,
+      "match": true
+    },
+    {
+      "action_id": "A13",
+      "library_lift_median_pct": 25.5,
+      "library_past_plays_n": 3,
+      "history_lift_median_pct": 25.5,
+      "history_plays": 3,
+      "match": true
+    },
+    {
+      "action_id": "A14",
+      "library_lift_median_pct": 16.1,
+      "library_past_plays_n": 2,
+      "history_lift_median_pct": 16.1,
+      "history_plays": 2,
+      "match": true
+    },
+    {
+      "action_id": "A15",
+      "library_lift_median_pct": 4.4,
+      "library_past_plays_n": 2,
+      "history_lift_median_pct": 4.4,
+      "history_plays": 2,
+      "match": true
+    }
+  ],
+  "approvals": {},
+  "sources": {
+    "decisions": "data/state/state.json",
+    "history": "data/reference/promotions/campaign_history.json",
+    "margin": "data/reference/loyalty/economics.json",
+    "budget": "data/reference/rules/budget.json",
+    "costs and lifts": "data/reference/actions/action_library.json"
+  }
+}

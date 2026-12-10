@@ -1,0 +1,258 @@
+"""Decision core for Momentum Sense: costing, shortlist, guardrail checks, expected return.
+
+Pure Python, no AWS. Reads the JSON files written by scripts/build_json.py.
+Sheet values arrive as strings, so num() converts them. Rule ids (R01...) refer to 2.14 Guardrails.
+"""
+from pathlib import Path
+from statistics import median
+import json, re, datetime as dt
+
+DATA = next((p / "data" for p in [Path.cwd(), *Path.cwd().parents] if (p / "data").is_dir()), Path("data"))
+PROMO_CATEGORIES = {"Loyalty", "Content", "Engagement", "Partner", "Media"}   # Service and Governance are not promotional
+MESSAGE_CHANNELS = ("whatsapp", "sms", "push", "email")
+CAPACITY_DAYS = {f"2026-12-{d}" for d in (19, 20, 21, 22, 23, 24, 31)}        # R30
+CULTURAL_TRIGGERS = {"T08", "T31"}                                            # R16 applies
+
+
+def load(rel):
+    return json.loads((DATA / rel).read_text(encoding="utf-8"))["rows"]
+
+
+def num(value, default=0.0):
+    try:
+        return float(str(value).replace(",", ""))
+    except (TypeError, ValueError):
+        return default
+
+
+def by_id(rows, key):
+    return {r[key]: r for r in rows}
+
+
+def is_promotional(action):
+    return action.get("category") in PROMO_CATEGORIES
+
+
+def sends_messages(action):
+    return any(c in (action.get("channels") or "").lower() for c in MESSAGE_CHANNELS)
+
+
+def add_working_days(start, days):
+    d = start
+    while days:
+        d += dt.timedelta(days=1)
+        days -= d.weekday() < 5
+    return d
+
+
+# ---------- 1. cost (README formula, R22, R23) ----------
+def cost_action(action, audience_size, case="mid"):
+    """Cost = fixed + audience x send cost per 1,000 / 1,000
+            + audience x participation x reward cost per participant + media budget (A05 and A08 only).
+    case "mid" uses the midpoint of the participation range, as the README says. Media uses the same case."""
+    lo, hi = num(action["participation_low_pct"]), num(action["participation_high_pct"])
+    m_lo, m_hi = num(action["media_budget_low_inr"]), num(action["media_budget_high_inr"])
+    part_pct, media = {"low": (lo, m_lo), "mid": ((lo + hi) / 2, (m_lo + m_hi) / 2), "high": (hi, m_hi)}[case]
+    participants = audience_size * part_pct / 100
+    capped = action["action_id"] == "A05" and participants > 25_000            # R20: max 25,000 matches
+    participants = min(participants, 25_000) if capped else participants
+    fixed = num(action["fixed_cost_inr"])
+    sends = audience_size * num(action["send_cost_per_1000_inr"]) / 1000
+    rewards = participants * num(action["reward_cost_per_participant_inr"])
+    return {"action_id": action["action_id"], "case": case, "audience_size": audience_size,
+            "participation_pct": part_pct, "participants": round(participants), "participants_capped": capped,
+            "fixed_inr": round(fixed), "sends_inr": round(sends), "rewards_inr": round(rewards), "media_inr": round(media),
+            "total_inr": round(fixed + sends + rewards + media)}
+
+
+# ---------- 2. shortlist (4.2 Triggers) ----------
+def shortlist_actions(trigger, actions):
+    """Default action, alternative action, and A00, which is always a valid answer."""
+    out = []
+    for i in (trigger.get("default_action_id"), trigger.get("alternative_action_id"), "A00"):
+        if i and i in actions and actions[i] not in out:
+            out.append(actions[i])
+    return out
+
+
+def audience_segments(text):
+    """Segment ids in a text field, e.g. 'S07 and S09 in affected regions' -> ['S07', 'S09']."""
+    return re.findall(r"\bS\d{2}\b", text or "")
+
+
+# ---------- 3. evidence (R08) ----------
+def evidence_ok(trigger, tier, n_sources=1, attributed=False, corroborated=False):
+    """tier: best source tier (1-4). A competitor's own email, SMS, WhatsApp or page is Tier 1 (see T28, T30).
+    R08: Tier 1; or Tier 2 with attribution; or two Tier 2; Tier 3/4 only with first-party or calendar corroboration."""
+    base = tier == 1 or (tier == 2 and (attributed or n_sources >= 2)) or (tier >= 3 and corroborated)
+    need = (trigger.get("min_evidence") or "").lower()
+    if "any evidence" in need:
+        return True
+    if need.startswith("tier 1") and "tier 2" not in need:                     # e.g. "Tier 1", "Tier 1 only"
+        return tier == 1
+    return base
+
+
+# ---------- 4. approval and confidence (R01, R11) ----------
+def approval_tier(total_inr):
+    if total_inr < 500_000:
+        return "Loyalty Marketing Manager"
+    return "Director of Marketing" if total_inr <= 2_500_000 else "VP Marketing and Finance"
+
+
+def confidence_cap(action):
+    n = num(action.get("past_plays_n"))
+    return "Low" if n == 0 else ("Medium" if n < 5 else "High")
+
+
+# ---------- 5. constraint checks ----------
+def check_constraints(action, cost, start, now, budget_rows, key_dates, trigger=None, guardrails=None,
+                      segment_id=None, last_fired=None, signal_expiry=None, promo_msgs_last_7d=0,
+                      pool="Reactive play budget"):
+    """start = first send, now, last_fired, signal_expiry: timezone-aware datetimes.
+    Returns blocks (hard rules, the action cannot be recommended) and flags (soft rules and checks for the approver)."""
+    aid, blocks, flags = action["action_id"], [], []
+    if aid in ("A00", "A17"):                                                  # no customer-facing action
+        return {"ok": True, "blocks": [], "flags": [], "approval_tier": None, "confidence_cap": confidence_cap(action)}
+    promo, messages = is_promotional(action), sends_messages(action)
+    lead = dt.timedelta(hours=num(action["min_lead_time_hours"]))
+    days = [start.date() + dt.timedelta(days=i) for i in range(max(1, int(num(action["typical_duration_days"], 1))))]
+    iso = {d.isoformat() for d in days}
+
+    # R02 budget, for the month of the first send
+    month = start.strftime("%Y-%m")
+    row = next((b for b in budget_rows if b["month"] == month and b["pool"] == pool), None)
+    if row is None:
+        blocks.append(f"R02: no '{pool}' budget row for {month}")
+    elif cost["total_inr"] > num(row["remaining_inr"]):
+        blocks.append(f"R02: cost Rs {cost['total_inr']:,} exceeds remaining budget Rs {num(row['remaining_inr']):,.0f}")
+
+    # lead time, and R10 signal expiry
+    if start < now + lead:
+        blocks.append(f"Lead time: needs {num(action['min_lead_time_hours']):.0f}h, earliest start {now + lead:%d %b %H:%M}")
+    if signal_expiry and now + lead > signal_expiry:
+        blocks.append(f"R10: lead time ends after the signal expires ({signal_expiry:%d %b %H:%M})")
+
+    # R05 promotional window, R04 frequency cap
+    if promo and messages and not (9 <= start.hour < 21):
+        blocks.append("R05: promotional messages only between 9am and 9pm IST")
+    if promo and messages and promo_msgs_last_7d >= 2:
+        blocks.append("R04: audience already has 2 promotional messages in the last 7 days; sequence or merge")
+
+    # R06 freezes, R15 remembrance, R29 baseline overlap, confidential date, cultural moments
+    for k in key_dates:
+        hit = [d for d in days if k["start"] <= d.isoformat() <= k["end"]]
+        if not hit or not promo:
+            continue
+        first_day = start.date() in hit
+        if k["rule"] == "no_sends":
+            (blocks if first_day else flags).append(f"R06: {k['name']}, no promotional sends on {hit[0]:%d %b}")
+        elif k["rule"] == "no_promo_sends_before" and first_day and start.strftime("%H:%M") < k["time"]:
+            blocks.append(f"R06: {k['name']}, no promotional sends before {k['time']}")
+        elif k["rule"] == "no_promotions":
+            blocks.append(f"R15: {k['name']} on {hit[0]:%d %b} carries no promotions")
+        elif k["rule"] == "planned_event":
+            flags.append(f"R29 (soft): overlaps {k['name']}; allowed only if incremental and approved")
+        elif k["rule"] == "confidential":
+            flags.append("R17: runs across the confidential Jan 11 price revision; copy must not reference it")
+        elif k["rule"] == "cultural_event":
+            flags.append(f"R16: {k['name']} in the window; Brand and Inclusion review, approved cultural content only")
+
+    # R16 cultural review lead time for scheduled-moment triggers
+    if trigger and trigger["trigger_id"] in CULTURAL_TRIGGERS and start < add_working_days(now, 5):
+        blocks.append(f"R16: cultural review needs 5 working days; earliest start {add_working_days(now, 5):%d %b}")
+
+    # R30 capacity (soft)
+    if iso & CAPACITY_DAYS and num(action.get("lift_median_pct")) > 8:
+        flags.append(f"R30 (soft): median lift {action['lift_median_pct']}% may exceed the 8% capacity limit on peak days")
+
+    # segment eligibility
+    allowed = audience_segments(action.get("eligible_segments"))
+    if segment_id and allowed and "any" not in (action.get("eligible_segments") or "").lower() and segment_id not in allowed:
+        blocks.append(f"Segment {segment_id} is not eligible for {aid} ({action['eligible_segments']})")
+
+    # trigger cooldown, the rules the trigger names, and its own checks
+    if trigger:
+        cooldown = num(trigger.get("cooldown_days"))
+        if last_fired and (now - last_fired).days < cooldown:
+            blocks.append(f"Trigger {trigger['trigger_id']} is in cooldown ({cooldown:.0f} days)")
+        for rid in re.findall(r"\bR\d{2}\b", trigger.get("blocked_if") or ""):
+            rule = (guardrails or {}).get(rid, {})
+            flags.append(f"Verify {rid} ({rule.get('strength', '?')}): {rule.get('rule', 'rule text not loaded')}")
+        if trigger.get("checks_before_recommending"):
+            flags.append(f"Trigger checks: {trigger['checks_before_recommending']}")
+
+    if cost.get("participants_capped"):
+        flags.append("R20: participants capped at 25,000 matches")
+    if messages:
+        flags.append("R07: keep a random holdout of at least 10%")
+    if (action.get("legal_review_required") or "").lower().startswith("y"):
+        flags.append("Legal review required")
+    if action.get("restrictions"):
+        flags.append(f"Restrictions: {action['restrictions']}")
+    return {"ok": not blocks, "blocks": blocks, "flags": flags,
+            "approval_tier": approval_tier(cost["total_inr"]), "confidence_cap": confidence_cap(action)}
+
+
+# ---------- 6. copy checks for drafts (R12, R14, R17, R24, R25) ----------
+COPY_RULES = [
+    ("R17", r"lowest price|price[- ]match|price freeze|price revision|jan(uary)?\.? 11|11(th)? jan"),
+    ("R14", r"blue monday|mental health|depress|anxiety"),
+    ("R24", r"lucky draw|scratch card|contest|raffle|sweepstake"),
+]
+PILOT_METROS = {"Mumbai", "Bengaluru", "Hyderabad", "Pune"}
+
+
+def check_copy(text, competitor_names, metros=None):
+    """Keyword checks only. A model review against Brand_Voice should follow; this catches the hard breaches."""
+    low, out = text.lower(), []
+    out += [f"R12: names a competitor ({n})" for n in competitor_names if n.lower() in low]
+    out += [f"{rid}: matches '{m.group(0)}'" for rid, pat in COPY_RULES if (m := re.search(pat, low))]
+    if "protein cold foam" in low and metros is not None and not set(metros) <= PILOT_METROS:
+        out.append("R25: Protein Cold Foam is limited to Mumbai, Bengaluru, Hyderabad and Pune")
+    return out
+
+
+# ---------- 7. expected return (3.3 Campaign_History, measured against holdouts) ----------
+def return_per_rupee(history, action_id, pooling=3):
+    """Median revenue per cost rupee for this action, pulled toward the all-action median when plays are few."""
+    def plays(aid=None):
+        return [num(r["revenue_per_cost_rupee"]) for r in history
+                if r.get("revenue_per_cost_rupee") and (aid is None or r.get("action_id") == aid)]
+    own, everyone = plays(action_id), plays()
+    if not everyone:
+        return {"action_id": action_id, "n_plays": 0, "estimate": None}
+    overall = median(everyone)
+    est = (len(own) * median(own) + pooling * overall) / (len(own) + pooling) if own else overall
+    return {"action_id": action_id, "n_plays": len(own), "own_median": median(own) if own else None,
+            "overall_median": overall, "estimate": round(est, 2)}
+
+
+def expected_return(cost, rpr, gross_margin=None):
+    """A modelled estimate, never a measured outcome. gross_margin (0-1) turns revenue into profit when known."""
+    if not rpr.get("estimate") or cost["total_inr"] == 0:
+        return {"incremental_revenue_inr": 0, "label": "modelled estimate"}
+    revenue = cost["total_inr"] * rpr["estimate"]
+    out = {"incremental_revenue_inr": round(revenue), "revenue_per_cost_rupee": rpr["estimate"],
+           "based_on_plays": rpr["n_plays"], "label": "modelled estimate"}
+    if gross_margin is not None:
+        out["net_profit_inr"] = round(revenue * gross_margin - cost["total_inr"])
+        out["roi_pct"] = round(out["net_profit_inr"] / cost["total_inr"] * 100, 1)
+    return out
+
+
+# ---------- 8. everything for one trigger in one call ----------
+def evaluate_candidates(trigger, actions, audience_size, start, now, budget_rows, key_dates,
+                        guardrails=None, history=None, gross_margin=None, **context):
+    """One row per shortlisted action: cost, checks, confidence cap and expected return.
+    The model then chooses among the rows with ok == True; A00 is always among them.
+    start: one datetime for every action, or a function action -> datetime (lead times differ by action)."""
+    rows = []
+    for a in shortlist_actions(trigger, actions):
+        s = start(a) if callable(start) else start
+        cost = cost_action(a, audience_size)
+        checks = check_constraints(a, cost, s, now, budget_rows, key_dates, trigger, guardrails, **context)
+        ret = expected_return(cost, return_per_rupee(history or [], a["action_id"]), gross_margin)
+        rows.append({"action_id": a["action_id"], "name": a["name"], "proposed_start": s.isoformat(), "cost": cost, **checks,
+                     "lift_median_pct": a.get("lift_median_pct"), "primary_kpi": a.get("primary_kpi"), "expected_return": ret})
+    return rows

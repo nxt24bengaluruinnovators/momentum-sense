@@ -1,0 +1,50 @@
+{
+  "offer_id": "TW05",
+  "produced_by": "Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10",
+  "produced_at": "2026-12-10T13:50:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "TW05",
+    "summary": "Third Wave Coffee teases Valentine's drinks starting at Rs 305; the menu comes in January.",
+    "mechanic": "product_launch",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": 305,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "teaser"
+      ]
+    },
+    "offer_start": null,
+    "offer_end": null,
+    "metros": [
+      "Bengaluru",
+      "Delhi NCR",
+      "Hyderabad",
+      "Kolkata",
+      "Mumbai",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T22",
+    "trigger_reason": "A seasonal product launch where Roast Republic will have equivalents.",
+    "condition_fields": {
+      "signal_type": "competitor_product",
+      "roast_republic_equivalent": true
+    },
+    "covered_by_campaign_id": "CC-2702-01",
+    "relevance": {
+      "level": "low",
+      "reason": "A teaser with no dates or details; Roast Republic's Valentine's plan is in planning."
+    }
+  }
+}
