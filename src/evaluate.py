@@ -63,7 +63,7 @@ def lift_check(actions, history):
 
 
 def report(state):
-    decisions = list(state.d["decisions"].values())
+    decisions = state.all_decisions()
     actions = by_id(load("reference/actions/action_library.json"), "action_id")
     history, budget = load("reference/promotions/campaign_history.json"), load("reference/rules/budget.json")
     margin = gross_margin(load("reference/loyalty/economics.json"))
@@ -101,7 +101,7 @@ def report(state):
 
 def main():
     state = State()
-    if not state.d["decisions"]:
+    if not state.all_decisions():
         sys.exit("no decisions in data/state; run src/agent.py first")
     r = report(state)
     out = DATA / "eval/report.json"

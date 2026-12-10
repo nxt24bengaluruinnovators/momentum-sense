@@ -5,9 +5,10 @@ Sheet values arrive as strings, so num() converts them. Rule ids (R01...) refer 
 """
 from pathlib import Path
 from statistics import median
-import json, re, datetime as dt
+import json, os, re, datetime as dt
 
-DATA = next((p / "data" for p in [Path.cwd(), *Path.cwd().parents] if (p / "data").is_dir()), Path("data"))
+DATA = Path(os.environ["MS_DATA_DIR"]) if os.environ.get("MS_DATA_DIR") else next(
+    (p / "data" for p in [Path.cwd(), *Path.cwd().parents] if (p / "data").is_dir()), Path("data"))
 PROMO_CATEGORIES = {"Loyalty", "Content", "Engagement", "Partner", "Media"}   # Service and Governance are not promotional
 MESSAGE_CHANNELS = ("whatsapp", "sms", "push", "email")
 CAPACITY_DAYS = {f"2026-12-{d}" for d in (19, 20, 21, 22, 23, 24, 31)}        # R30

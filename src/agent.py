@@ -67,7 +67,8 @@ def run_scripted(offer_id, box):
     box.call("understand_offer", {"offer_id": offer_id})
     box.call("evaluate_candidates", {"offer_id": offer_id})
     d = box.evaluated[offer_id]
-    r = box.call("propose_action", {"offer_id": offer_id, "action_id": d["recommended_action_id"], "justification": d["justification"]})
+    r = box.call("propose_action", {"offer_id": offer_id, "action_id": d["recommended_action_id"],
+                                     "cost_inr": d["cost_inr"], "justification": d["justification"]})
     steps.append("propose_action")
     if r.get("status") == "pending_approval":
         box.call("create_draft", {"offer_id": offer_id})
@@ -117,7 +118,7 @@ def main():
         print(json.dumps(summarise(decisions, box.ctx.budget), indent=1))
     if llm.USAGE:
         print("model usage:", json.dumps(llm.USAGE))
-    print(f"state: {state.path}")
+    print(f"state: {state.table_name or state.path}")
 
 
 if __name__ == "__main__":

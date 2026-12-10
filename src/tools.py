@@ -33,10 +33,10 @@ SPECS = [
     ("evaluate_candidates", "Cost and check each candidate action for an understood offer and apply the selection policy. "
      "Returns the candidates with blocks and flags, the selected action with its reason code, and lessons from earlier approvals.",
      {"offer_id": "string"}),
-    ("propose_action", "Record the decision. action_id must be the selected action from evaluate_candidates. "
+    ("propose_action", "Record the decision. action_id and cost_inr must be the selected action's, from evaluate_candidates. "
      "justification: two plain sentences for the approver, using only facts from the tool results. "
      "concern: optional, one sentence, if something in the evidence looks wrong and a person should check it.",
-     {"offer_id": "string", "action_id": "string", "justification": "string", "concern": "string?"}),
+     {"offer_id": "string", "action_id": "string", "cost_inr": "integer", "justification": "string", "concern": "string?"}),
     ("create_draft", "Write customer copy for an offer whose decision is pending approval.", {"offer_id": "string"}),
 ]
 
@@ -45,7 +45,7 @@ def tool_specs():
     """The chat-completions 'tools' list."""
     out = []
     for name, description, params in SPECS:
-        props = {k: {"type": "string"} for k in params}
+        props = {k: {"type": v[:-1] if v.endswith("?") else v} for k, v in params.items()}
         out.append({"type": "function", "function": {"name": name, "description": description, "parameters": {
             "type": "object", "properties": props, "required": [k for k, v in params.items() if not v.endswith("?")],
             "additionalProperties": False}}})
@@ -83,19 +83,22 @@ class Toolbox:
 
     def understand_offer(self, offer_id):
         u = self.understood[offer_id] = understand(offer_id, use_model=self.ctx.use_model)
+        self.state.save_work(offer_id, understood=u)
         self.ctx.understandings.append(u)
         keep = ("offer_id", "brand", "summary", "mechanic", "terms", "offer_start", "offer_end", "metros", "trigger_id", "trigger_reason",
                 "route", "relevance", "covered_by", "condition_checks", "evidence", "conflict", "flags", "produced_by", "reviewed_by_human")
         return {k: u.get(k) for k in keep}
 
     def evaluate_candidates(self, offer_id):
-        if offer_id not in self.understood:
+        understood = self.understood.get(offer_id) or self.state.load_work(offer_id).get("understood")
+        if understood is None:
             return {"error": "call understand_offer for this offer first"}
         use_model, self.ctx.use_model = self.ctx.use_model, False          # the agent writes the justification itself
         try:
-            d = self.evaluated[offer_id] = decide(offer_id, self.ctx, self.understood[offer_id])
+            d = self.evaluated[offer_id] = decide(offer_id, self.ctx, understood)
         finally:
             self.ctx.use_model = use_model
+        self.state.save_work(offer_id, evaluated=d)
         slim = [{"action_id": c["action_id"], "name": c["name"], "ok": c["ok"], "blocks": c["blocks"], "flags": c["flags"],
                  "cost_inr": c["cost"]["total_inr"], "approval_tier": c["approval_tier"], "confidence_cap": c["confidence_cap"],
                  "proposed_start": c["proposed_start"], "expected_return": c["expected_return"]} for c in d["candidates"]]
@@ -104,15 +107,23 @@ class Toolbox:
                              "reason_code": d["reason_code"], "note": d["reason_note"]},
                 "lessons": d["lessons"]}
 
-    def propose_action(self, offer_id, action_id, justification, concern=None):
+    def propose_action(self, offer_id, action_id, justification, cost_inr=None, concern=None):
         if self.state.offer_status(offer_id) is not None:
             return {"error": f"{offer_id} already has a decision with status '{self.state.offer_status(offer_id)}'"}
-        d = self.evaluated.get(offer_id)
+        d = self.evaluated.get(offer_id) or self.state.load_work(offer_id).get("evaluated")
         if d is None:
             return {"error": "call evaluate_candidates for this offer first"}
         if action_id != d["recommended_action_id"]:
             return {"error": f"the policy selected {d['recommended_action_id']} ({d['reason_code']}); propose that action. "
                              "If you disagree, say why in 'concern' and a person will see it."}
+        if cost_inr is None:
+            return {"error": "cost_inr is required: the selected action's cost from evaluate_candidates"}
+        try:
+            cost_matches = int(cost_inr) == int(d["cost_inr"])
+        except (TypeError, ValueError):
+            return {"error": f"cost_inr must be a whole number; got {cost_inr!r}"}
+        if not cost_matches:
+            return {"error": f"cost_inr must be the selected action's cost, {d['cost_inr']}"}
         if not (justification or "").strip():
             return {"error": "a justification is required"}
         d = dict(d, justification=justification.strip()[:800], justification_source=getattr(self.ctx, "justification_source", "template"))

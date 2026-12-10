@@ -21,13 +21,13 @@ import base64, json, os, re, time
 
 ROOT = Path(__file__).resolve().parents[1]
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-ROLE_MODELS = {                     # role: (OpenRouter id, Bedrock id)
-    "vision": ("anthropic/claude-sonnet-5.5", "anthropic.claude-sonnet-5-5"),
-    "reason": ("anthropic/claude-opus-5.5", "anthropic.claude-opus-5-5"),
-    "write": ("anthropic/claude-haiku-5.5", "anthropic.claude-haiku-5-5"),
-    "draft": ("anthropic/claude-sonnet-5.5", "anthropic.claude-sonnet-5-5"),
-    "review": ("anthropic/claude-opus-5.5", "anthropic.claude-opus-5-5"),
-    "agent": ("anthropic/claude-sonnet-5.5", "anthropic.claude-sonnet-5-5"),
+ROLE_MODELS = {                     # role: (OpenRouter id, Bedrock inference-profile id)
+    "vision": ("anthropic/claude-sonnet-5.5", "us.anthropic.claude-sonnet-5-5"),
+    "reason": ("anthropic/claude-opus-5.5", "us.anthropic.claude-opus-5-5"),
+    "write": ("anthropic/claude-haiku-5.5", "us.anthropic.claude-haiku-5-5"),
+    "draft": ("anthropic/claude-sonnet-5.5", "us.anthropic.claude-sonnet-5-5"),
+    "review": ("anthropic/claude-opus-5.5", "us.anthropic.claude-opus-5-5"),
+    "agent": ("anthropic/claude-sonnet-5.5", "us.anthropic.claude-sonnet-5-5"),
 }
 USAGE = {}                          # role -> {"calls", "input_tokens", "output_tokens", "cost_usd"}; OpenRouter only
 _bedrock = None
@@ -103,15 +103,15 @@ def _openrouter(role, messages, max_tokens, tools=None):
 
 
 # ---------- Bedrock ----------
+# Uses the bedrock-runtime Converse API directly, not the anthropic SDK's Bedrock client: the sandbox's
+# Mantle endpoint (bedrock-mantle.<region>.api.aws) 404s on every model id, so this is the guide's
+# documented fallback (section 10) rather than the anthropic package's AnthropicBedrockMantle client.
 def _bedrock_client():
     global _bedrock
     if _bedrock is None:
         try:
-            from anthropic import AnthropicBedrockMantle
-        except ImportError as e:
-            raise ModelUnavailable("no OPENROUTER_API_KEY, and the anthropic SDK is not installed") from e
-        try:
-            _bedrock = AnthropicBedrockMantle(aws_region=os.environ.get("AWS_REGION", "us-west-2"))
+            import boto3
+            _bedrock = boto3.client("bedrock-runtime", region_name=os.environ.get("AWS_REGION", "us-west-2"))
         except Exception as e:                                  # missing AWS credentials surface here
             raise ModelUnavailable(f"cannot create the Bedrock client: {e}") from e
     return _bedrock
@@ -119,18 +119,26 @@ def _bedrock_client():
 
 def _bedrock_ask(prompt, system, role, images, max_tokens):
     client = _bedrock_client()                                  # raises ModelUnavailable before anything else
-    import anthropic
-    content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
-                                            "data": base64.standard_b64encode(img).decode()}} for img in images]
-    content.append({"type": "text", "text": prompt})
+    from botocore.exceptions import BotoCoreError, ClientError
+    content = [{"image": {"format": "jpeg", "source": {"bytes": img}}} for img in images]
+    content.append({"text": prompt})
     try:
-        r = client.messages.create(model=model_id(role), max_tokens=max_tokens, system=system,
-                                   messages=[{"role": "user", "content": content}])
-    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.APIConnectionError) as e:
+        r = client.converse(modelId=model_id(role), system=[{"text": system}],
+                            messages=[{"role": "user", "content": content}],
+                            inferenceConfig={"maxTokens": max_tokens})
+    except ClientError as e:
+        code = e.response.get("Error", {}).get("Code", "")
+        # Access/throttling/availability mean "try the fallback"; ValidationException is a real bug in the
+        # request (prompt too long, bad image) and should surface loudly, not be swallowed into template text.
+        if code in ("AccessDeniedException", "UnrecognizedClientException", "ThrottlingException",
+                    "ServiceUnavailableException", "ModelTimeoutException", "ModelNotReadyException"):
+            raise ModelUnavailable(f"{code}: {e}") from e
+        raise
+    except BotoCoreError as e:
         raise ModelUnavailable(f"{type(e).__name__}: {e}") from e
-    if r.stop_reason == "refusal":
-        raise ModelRefused(getattr(r.stop_details, "explanation", None) or "refused")
-    return "".join(b.text for b in r.content if b.type == "text")
+    if r.get("stopReason") in ("content_filtered", "guardrail_intervened"):
+        raise ModelRefused(r["stopReason"])
+    return "".join(b.get("text", "") for b in r["output"]["message"]["content"])
 
 
 # ---------- the two entry points ----------

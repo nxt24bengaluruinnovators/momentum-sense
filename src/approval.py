@@ -19,7 +19,7 @@ import argparse, copy, datetime as dt, json, sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from decision_core import by_id, is_promotional, load, num, sends_messages  # noqa: E402
-from state import State  # noqa: E402
+from state import BudgetExceeded, State  # noqa: E402
 from understand_offer import now as runtime_now  # noqa: E402
 
 ROLES = ["Loyalty Marketing Manager", "Director of Marketing", "VP Marketing and Finance"]      # R01, lowest first
@@ -88,10 +88,14 @@ def _approve(state, offer_id, outcome, approver, role, reason, edits, at):
 
     action, start = actions[d["recommended_action_id"]], dt.datetime.fromisoformat(d["proposed_start"])
     if outcome != "reject":
-        blocks = _state_blocks(state, d, action, trigger, start, at, load("reference/rules/budget.json"))
+        budget_rows = load("reference/rules/budget.json")
+        blocks = _state_blocks(state, d, action, trigger, start, at, budget_rows)
         if blocks:
             raise ApprovalError("; ".join(blocks))
-        state.commit_budget(start.strftime("%Y-%m"), d["cost_inr"], offer_id, at)
+        try:
+            state.commit_budget(start.strftime("%Y-%m"), d["cost_inr"], offer_id, at, base_rows=budget_rows)
+        except BudgetExceeded as e:
+            raise ApprovalError(str(e))
         if is_promotional(action) and sends_messages(action):
             for seg in d["audience"]["segment_ids"]:
                 state.record_send(seg, start, offer_id)

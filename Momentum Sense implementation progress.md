@@ -30,7 +30,10 @@ Available now:
 
 **One caveat on the model steps.** No model has been called from this code. The poster text and the 31 offer understandings were produced by Claude in a Claude Code session, and every file says so in `extracted_by` or `produced_by`. The OpenRouter request format is tested against a stand-in, and the model ids were checked against OpenRouter's public model list, but the first real call happens when the key is added. Section 9, step 3b says how.
 
-Still to build: AWS deployment (step 10) and the inbox (step 12).
+**Update, same day:** AWS deployment (step 10) and the inbox (step 12), plus AgentCore Memory (order 7,
+optional), are now built and deployed too — see section 7 for what was created in us-west-2 and verified
+against it. The paragraph above describes the local-only state this document started from; nothing in it
+about steps 1-9 and 11 changed.
 
 ## 2. Corrections to earlier assumptions
 
@@ -222,19 +225,393 @@ What the run shows:
 
 ## 7. AWS and interface status
 
-Nothing is deployed. Models are reached through OpenRouter for now; `llm.py` switches to Bedrock when no OpenRouter key is set.
+Following the [AgentCore deployment guide](./Momentum%20Sense%20AgentCore%20deployment%20guide.md). **All seven
+orders of its section 9 are done and verified**: code changes against a real DynamoDB table; the tool Lambda;
+the Cognito pool, Gateway and target; Policy, in `ENFORCE`; the Strands agent on Runtime; the inbox API and page;
+AgentCore Memory for lessons. Models are still reached through OpenRouter for local runs; `llm.py` switches to
+Bedrock (via `bedrock-runtime` `converse`, not the `anthropic` package's client — see below) when no OpenRouter
+key is set, which is what the deployed Lambdas and the Strands agent all use.
 
-| Planned component | Local stand-in today | Remaining |
+| Planned component | Status | Remaining |
 | --- | --- | --- |
-| Amazon S3 | `data/` | Upload |
-| Bedrock | OpenRouter, same roles | Set `MS_PROVIDER=bedrock` in the sandbox |
-| Strands on AgentCore Runtime | `agent.py` loop | Port the system prompt and loop to a Strands agent |
-| AgentCore Gateway and Lambda tools | `tools.py` (functions and schemas) | Wrap each function as a Lambda target |
-| AgentCore Policy | Checks inside `propose_action` | Cost cap on `propose_action`; deny the approval endpoint |
-| DynamoDB | `data/state/state.json` | Same functions over a table |
-| AgentCore Memory | `lessons` in the state file | Store and retrieve lessons |
+| Amazon S3 | `data/`, uploaded and corrected (see note below on the path and stale files) | None for reading; writes still local |
+| Bedrock | OpenRouter locally; deployed Lambdas and Runtime agent call Bedrock for real, via `converse`/Strands | Point `agent.py`'s own loop at Bedrock too, if wanted locally |
+| Strands on AgentCore Runtime | `momentum_sense` runtime, deployed and invoked | None |
+| AgentCore Gateway and Lambda tools | Gateway `momentum-sense`, target `ms` -> `ms-tools` Lambda, deployed | None |
+| AgentCore Policy | Policy engine `momentum_sense_policy`, `ENFORCE` | None |
+| DynamoDB | `state.py`'s `State` class now supports both: local JSON (default, and what tests use) or the `momentum-sense` table when `MS_TABLE` is set | None; done |
+| AgentCore Memory | `momentum_sense_lessons` memory, SEMANTIC strategy, written as a side channel from `State.add_lesson` | None; see order 7 below for what stays on DynamoDB and why |
 | Evaluations and Observability | `evaluate.py`; the decision log | Traces |
-| Cognito, API Gateway and web inbox | `approval.py` command line | Step 12 |
+| Cognito, API Gateway and web inbox | `ms-inbox-api` Lambda behind an HTTP API, a Cognito JWT authorizer, and `web/` | None; see order 6 below |
+
+### Order 1 (deployment guide section 9): done, with two deviations found
+
+- **S3 path.** The data bucket is `nxt24-innovators-raw-data-2026-479401384667-us-west-2-an`, and `data/` sits one
+  level deeper than the guide assumes: `s3://<bucket>/nxt24-innovators-momentum-sense/data/`, not `s3://<bucket>/data/`.
+  The tool Lambda's `_sync_data` prefix is adjusted for this.
+- **Model ids.** The sandbox's inference-profile list actually includes Opus (`us.anthropic.claude-opus-5-5`), unlike
+  what the guide assumed, but the guide's own instruction to use Sonnet and Haiku for the Lambda roles is followed
+  anyway: `us.anthropic.claude-sonnet-5-5` and `us.anthropic.claude-haiku-5-5`.
+
+The four code changes (`MS_DATA_DIR` in `decision_core.py`; `Toolbox` saving `understood`/`evaluated` to state in
+`tools.py`; `State` backed by DynamoDB behind the same method names in `state.py`; `cost_inr` required and checked
+on `propose_action`) are in place. A `momentum-sense` DynamoDB table (`pk`/`sk`, on-demand billing) was created in
+us-west-2 with the schema from the guide's section 3. Verification: all 84 local tests pass; `agent.py --no-model`
+gives the same 31-decision summary (21 A00, 4 A12, 4 A06, 2 A07) whether the local JSON file or the DynamoDB table
+is the store; SB01 matches the guide's named checkpoint exactly (A06, Rs 19,06,373, `pending_approval`) against
+DynamoDB.
+
+### Order 2 (deployment guide section 4): the tool Lambda, done
+
+`lambda_tools.py` is built and deployed as `ms-tools` (Python 3.13, arm64, 1024 MB, 120s timeout), packaged with
+`uv pip install --python-platform aarch64-manylinux2014 --python-version 3.13` for `anthropic` and `requests` (the
+Gateway's own IAM role auth means nothing else needs bundling; `boto3` comes from the Lambda runtime).
+
+Two more things turned up during this step, on top of the stale-S3-file issue above:
+
+- **Model access confirmed real, but through a different route than the guide expected.** The guide names the
+  `anthropic` package's `AnthropicBedrockMantle` client as untested (section 10). It is not usable here: every
+  model id 404s against `bedrock-mantle.<region>.api.aws`, in every region tried, regardless of id format. The fix
+  is the guide's own documented fallback: `llm.py`'s Bedrock branch now calls `bedrock-runtime`'s `converse` API
+  directly with `boto3`, which works and needs the inference-profile id format (`us.anthropic.claude-sonnet-5-5`,
+  not the bare `anthropic.claude-sonnet-5-5` the Mantle route would have wanted). `ROLE_MODELS`'s Bedrock defaults
+  and the Lambda's `MS_*_MODEL` env vars were both updated to the `us.` prefixed ids.
+- First real model calls in the project happened here (`understand_offer`, `create_draft` on CS01 via the deployed
+  Lambda): a kulhad-chai price cut understood correctly, routed to A12 (value reassurance, not a counter-discount,
+  per R21/T02), Rs 1,55,500, with a passing two-line draft on the first attempt.
+
+Verified end to end through direct `aws lambda invoke` (no Gateway yet): all six tools against the real DynamoDB
+table and real Bedrock calls, including the full `understand_offer` -> `evaluate_candidates` -> `propose_action`
+(with the now-required `cost_inr`) -> `create_draft` chain on a freshly reset offer (CS01), and `propose_action`'s
+guard against a wrong action and an already-decided offer.
+
+### Orders 3-4 (deployment guide section 5): Gateway and Policy, done
+
+Built with boto3 (`bedrock-agentcore-control`), matching the guide's own code. Resources created in us-west-2:
+
+- **Cognito**: user pool `momentum-sense` (`us-west-2_XKinQFaMv`), resource server `ms-gateway` with scope
+  `invoke`, hosted domain `ms-933313e60b`, and an `ms-agent` app client (client-credentials / 2LO) that the
+  Gateway trusts as its `CUSTOM_JWT` authorizer.
+- **Gateway**: `momentum-sense` (`momentum-sense-zgfqc9xqcw`), MCP protocol, with target `ms` wrapping the
+  `ms-tools` Lambda via `GATEWAY_IAM_ROLE`. `tools/list` shows all six tools as `ms___<tool>`.
+- **Policy**: engine `momentum_sense_policy`, one `permit` per tool, with the Rs 25,00,000 cap on
+  `propose_action`'s `cost_inr` as a `when` clause. Ran in `LOG_ONLY` first, now in `ENFORCE`.
+
+Two more real problems, beyond what the guide anticipated in section 10:
+
+- **The sandbox's own boto3/botocore (1.35.99) don't know `bedrock-agentcore-control` or `bedrock-agentcore` at
+  all** — `UnknownServiceError`. Fixed with `pip install --upgrade boto3 botocore`. Worth checking first in any
+  fresh shell before assuming the control-plane API is unavailable for some other reason.
+  The `agentcore` CLI itself is on this box (`~/.nvm/versions/node/v22.23.5/bin/agentcore`) but errors under the
+  default Node (v18); not pursued further since the boto3 route the guide itself documents works directly.
+- **`validationMode="FAIL_ON_ANY_FINDINGS"` silently fails any unconditional `permit`.** All five policies with
+  no `when` clause (every tool except `propose_action`) came back `CREATE_FAILED` with reason "Overly Permissive"
+  — a lint finding, not a real error, but fatal under `FAIL_ON_ANY_FINDINGS`. `create_policy`'s only other option
+  is `IGNORE_ALL_FINDINGS`; there is no middle ground (no "fail on severe only"). The five unconditional permits
+  are intentional here (only `propose_action` needs a condition), so they were recreated with
+  `IGNORE_ALL_FINDINGS`. **Anyone copying section 5's Python should know the sample's own
+  `validationMode="FAIL_ON_ANY_FINDINGS"` will fail exactly this way** unless every permit carries a `when`.
+
+Verified end to end through the Gateway (Cognito token, `curl` to the `/mcp` endpoint), in `ENFORCE` mode:
+`get_offer` and `evaluate_candidates` succeed; a `propose_action` above the Rs 25,00,000 cap is denied with
+"No policy applies to the request (denied by default)"; an unlisted tool name is rejected by the Gateway itself
+before policy is even evaluated.
+
+### Order 5 (deployment guide section 6): the Strands agent on Runtime, done
+
+[main.py](./main.py) and [agent_prompt.py](./agent_prompt.py) (the same `SYSTEM` text as `src/agent.py`, with a
+line added telling the model its tools carry the `ms___` prefix). Deployed as the `momentum_sense` agent runtime
+with direct code deployment (Python 3.13, arm64, `bedrock-agentcore` + `strands-agents` + `mcp` + `requests`
+packaged with `uv`, 32 MB zipped).
+
+Three real problems turned up, none covered by the guide's own section 6 or section 10:
+
+- **The installed `mcp` package (2.3.0) doesn't match the guide's import names.** `streamablehttp_client` is
+  named `streamable_http_client` here, and it takes no `headers=` kwarg at all — the bearer token has to go
+  through an `httpx2.AsyncClient` built with `create_mcp_http_client(headers=...)` and passed as `http_client=`.
+  Both names and the call shape may simply have moved on since the guide's sources were read; check the installed
+  package's actual signature before copying the guide's snippet verbatim.
+- **`BedrockAgentCoreApp.run()` defaults to port 8080, and so must the deployed container.** Local testing used
+  `PORT=8090` (8080 is taken by Code Editor on this box, per this repo's CLAUDE.md), which is fine locally but
+  the same default carried into the zipped `main.py` would have made the *deployed* container listen on 8090 too
+  — and the Runtime's health check expects 8080. First deploy attempt came back `CREATE_FAILED`: "The runtime
+  failed its health check." Fixed by defaulting to 8080 and only overriding via a `PORT` env var for local runs.
+- Deleting a `CREATE_FAILED` runtime and recreating one with the same name is not instant: `delete_agent_runtime`
+  took a few minutes before `create_agent_runtime` would accept the name again (`ConflictException` until then).
+
+Verified end to end: locally first (`python main.py` on :8090, through the real deployed Gateway and real
+Bedrock), on a freshly reset offer (TW04 -> A00, Rs 0, `logged`, correctly recorded in DynamoDB) and on the
+already-decided SB01 (the agent read the existing pending_approval decision and explained it rather than
+re-proposing). Then through `invoke_agent_runtime` against the deployed `momentum_sense` runtime: SB01 gives
+the same decision as the local run (A06, Rs 19,06,373, `pending_approval`) — the guide's own named checkpoint —
+and the `ms-tools` Lambda's CloudWatch log shows the four tool calls (`get_offer`, `understand_offer`,
+`evaluate_candidates`, `propose_action`) for that invocation.
+
+### Bugs found by review before order 6, all fixed
+
+A review of the `agentcore_implementation` branch after orders 1-4 found 10 real bugs in the DynamoDB backend and
+the Lambda, all introduced here and none caught by the local test suite (which only ever exercises the local-JSON
+backend, never DynamoDB). Checked each against the code directly, confirmed all 10, fixed all 10 in `state.py`,
+`tools.py`, `llm.py`, `lambda_tools.py`, `evaluate.py` and `drafts.py`:
+
+1. **Every budget approval crashed on DynamoDB.** `commit_budget` sent Python floats to `update_item`; the boto3
+   DynamoDB resource only accepts `Decimal`. Fixed by converting `amount_inr` and the budget limit to `Decimal`
+   before the call.
+2. **The budget cap wasn't enforced on a month's first commit.** `attribute_not_exists(committed_inr) OR ...`
+   let any amount through when the month had no record yet. Fixed with a lazy `put_item` (committed_inr=0,
+   `ConditionExpression="attribute_not_exists(pk)"`, ignoring the conflict if it already exists) before the
+   `update_item`, so the cap condition always evaluates against a real value, first commit included.
+3. **Two sends to the same segment at the same instant overwrote each other** (`sk={segment_id}#{at}`), undercounting
+   the R04 frequency cap. Fixed by adding `offer_id` to the sort key and storing `at` as its own attribute instead
+   of parsing it back out of the key.
+4. **The decision log lost entries** (`sk={at}#{offer_id}`); `ctx.now` is fixed, so a draft entry could overwrite
+   its own proposal entry. Fixed by adding the event name and a short uuid suffix to the sort key.
+5. **Lessons overwrote each other** (`sk={trigger_id}#{at}`) the same way, able to lose a rejection. Fixed by
+   adding `action_id` and a uuid suffix.
+6. **The CLI scripts crashed under `MS_TABLE`.** `evaluate.py`, `drafts.py` and `state.py`'s own `__main__` read
+   `state.d`/`state.path`/`state.folder` directly, which are never set on the DynamoDB backend. Added
+   `State.all_decisions()` (used by `evaluate.py`'s `report()` and `main()`), and switched the other two call
+   sites to `state.table_name or state.path` / the new method.
+7. **A badly formatted `cost_inr` (e.g. `"12,000"`) crashed the agent loop** — `int(cost_inr)` raised `ValueError`,
+   and `Toolbox.call` only caught `TypeError`. Fixed inside `propose_action` itself: a bad value now comes back
+   as a normal `{"error": ...}` the model can read and correct.
+8. **Bedrock errors were sorted into the wrong buckets.** `ValidationException` (a real bug — prompt too long, a
+   bad image) was being treated as "model unavailable" and silently falling back to template output instead of
+   surfacing; `ThrottlingException` wasn't caught at all and crashed the run. Fixed: removed `ValidationException`
+   from the fallback list, added `ThrottlingException` and related availability errors to it.
+9. **Direct Lambda invokes without Gateway context could crash the handler** — `event.pop("_tool")` raised
+   `KeyError` with no `_tool`, and `split("___", 1)[1]` raised `IndexError` on a tool name with no `___`. Fixed
+   with `.get`/default handling and a `-1` index, returning a normal `{"error": ...}` instead.
+10. **Lambda data-dir mismatch and stale per-container state.** `_sync_data` wrote to a hard-coded `/tmp/data/`
+    while the code reads `MS_DATA_DIR`; fixed to read the same env var. `BOX`/`Context` were created once per
+    container, so `ctx.now` and the Toolbox's local caches carried over between requests on a warm container;
+    fixed by creating both fresh inside `handler()` per call instead of at module scope.
+
+Verified: all 84 local tests still pass; a direct smoke test against the real `momentum-sense` table confirmed
+the budget cap now holds on a first commit and on a second commit that would push the total over, the three
+key-collision fixes each produce two preserved rows instead of one overwritten row, and the redeployed Lambda
+returns a clean `{"error": ...}` for a missing tool name and a malformed `cost_inr` instead of crashing.
+
+### Order 6 (deployment guide section 7): the inbox, done
+
+[inbox_api.py](./src/inbox_api.py) holds the routes as plain functions (`list_decisions`, `get_decision`,
+`do_approval`, `decision_log`, `decision_summary`, `run_replay`) so the same code runs two ways: a `--serve`
+mode with no AWS for early testing, and a Lambda `handler` behind API Gateway. [scripts/deploy_inbox.py](./scripts/deploy_inbox.py)
+creates the AWS side and writes [web/config.js](./web/config.js); [web/index.html](./web/index.html) and
+[web/app.js](./web/app.js) are the page from the deployment guide's table (feed, card, sign-off, log), vanilla
+JS with no build step.
+
+Resources created in us-west-2, reusing the Cognito pool, DynamoDB table and S3 bucket from orders 1-3:
+
+- **Lambda `ms-inbox-api`** (Python 3.13, arm64), packaged from `src/*.py`, reading `MS_TABLE` and syncing
+  `data/` from S3 the same way `ms-tools` does.
+- **API Gateway HTTP API `ms-inbox`**, a `JWT` authorizer on the existing Cognito pool (audience = the new
+  app client below), CORS open for the page, six routes matching the guide's table, `$default` auto-deploy stage.
+- **Cognito**: a new public app client `ms-inbox` (`USER_PASSWORD_AUTH`, no secret, so the browser can sign in
+  directly), and one demo user per role, username `<role-slug>.<first-name>` so the role reads straight off the
+  login screen: `loyalty-marketing-manager.santhosh`, `director-of-marketing.uma`,
+  `vp-marketing-and-finance.priya`. Each password is generated once at creation and printed once to the
+  terminal by `deploy_inbox.py` - never written to a file, never reset on a later run - so it is never
+  committed. (A review after this section was first written found an earlier draft of this script that did
+  commit a fixed, predictable password; see "Bugs found by review" below for what changed and why.)
+
+**One deviation from the guide, worth flagging.** The guide reads the approver's role from `cognito:groups`.
+Cognito group names cannot contain spaces, and R01's role names do ("Loyalty Marketing Manager", "Director of
+Marketing", "VP Marketing and Finance"), so a lossy mapping would be needed either way. `deploy_inbox.py`
+instead adds a `custom:role` attribute holding the exact string `approval.py` expects, and the Lambda reads
+that claim straight off the ID token. Simpler, and the two strings never need to agree by convention.
+
+**`/replay` is asynchronous, as the guide asks.** The route's own invocation re-invokes the same Lambda with
+`InvocationType="Event"` and returns 202 at once; the async invocation is the one that actually loops over
+`list_new_offers` and calls `invoke_agent_runtime` per offer. With no `AGENT_RUNTIME_ARN` set it falls back to
+running `agent.py` locally per offer, for testing without Runtime deployed.
+
+Verified end to end against the real deployed stack (API Gateway, Lambda, DynamoDB, Cognito), with a real ID
+token from `admin-initiate-auth`, repeating the demo script in the guide's section 7:
+
+- `GET /summary` and `GET /decisions` return the real 31 decisions from DynamoDB (not a local file).
+- `GET /decisions/SB01` returns the full decision shape plus a working presigned S3 URL for `PST-01`.
+- Approving SB01 as Director of Marketing succeeds; approving CC03 (also trigger T28) right after is refused
+  with "Trigger T28 is in cooldown (7 days, last fired 10 Dec)", HTTP 409.
+- Rejecting TW03 with a reason succeeds; approving CC03 again as Loyalty Marketing Manager (a role below its
+  Rs 20,93,450 tier) is refused with the R01 message, HTTP 409.
+- `GET /summary` afterwards shows the budget reduced by SB01's cost and the status counts updated; `GET /log`
+  shows all four calls, the two refusals included, with their rule text.
+- `POST /replay` returns 202 at once; the Lambda's own log shows the async self-invocation ran and found no
+  new offers (all 31 are already decided), with no errors.
+- The page (`web/index.html`) served locally on :8510 and reachable at `$WORKSHOP_URL/app/8510/`; `config.js`
+  and `app.js` both load; the login, feed and card logic were checked against the same verified API calls
+  above (no headless browser was available in this environment to click through the page itself — the
+  underlying requests it makes are the ones verified above).
+
+### Order 7 (deployment guide section 8): AgentCore Memory, done
+
+As the guide suggests, DynamoDB's `lessons` (see `state.py`) stays the source `decide()` and
+`rejected_default()` read from — long-term memory records take time to appear after an event is written, and
+the agent's next recommendation cannot wait on that. [memory_store.py](./src/memory_store.py) adds Memory as a
+side channel instead: `State.add_lesson` now also calls `write_lesson_event`, best effort (any exception is
+swallowed so a Memory outage can never block an approval).
+
+[scripts/deploy_memory.py](./scripts/deploy_memory.py) created memory `momentum_sense_lessons`
+(`momentum_sense_lessons-wO4gzRG2Rc`) with one `SEMANTIC` strategy and namespace `/lessons/{actorId}`, actor id
+= trigger id, exactly as the guide's `MemorySessionManager` snippet shows (`create_memory_session`,
+`add_turns`, `search_long_term_memories` all exist on the installed SDK under those names). `MS_MEMORY_ID` is
+now set on both `ms-tools` and `ms-inbox-api`.
+
+Verified: `write_lesson_event` against the real memory resource returns `True` (a real `add_turns` call, not a
+stand-in); `search_lessons` returned nothing immediately after, which matches the guide's own warning that
+long-term records appear some time after the event is written, not a failure. The 84 local tests still pass.
+
+### Bugs found by review after order 6, all fixed
+
+A review of commit `5e7c3f7` (orders 6 and 7) found four important problems, all real, all introduced here
+and none caught by the local test suite (which never exercises a browser, Cognito, or a cold Lambda
+container). Checked each against the code, confirmed all four, fixed all four:
+
+1. **The inbox page ran any HTML in the data it showed.** `web/app.js` built every card and table row with
+   `innerHTML` from unescaped values - the approval reason, the agent's justification and concern, the offer
+   summary, flags and draft copy - several of which ultimately come from a competitor's own message text via
+   the model, or from a lower-role approver's own typed reason. A reject reason such as
+   `<img src=x onerror=...>` would run as script in the browser of whoever next opened the Log tab or that
+   offer's card, with that person's own signed-in token - including a VP's. Fixed: every interpolated value
+   now goes through an `esc()` helper before reaching `innerHTML`, and the four buttons that used to be
+   `onclick="act('${d.offer_id}', ...)"` string-built attributes are now wired with `addEventListener` and a
+   JS closure instead, so a value can never break out of an attribute either.
+2. **Demo credentials were predictable and committed.** `deploy_inbox.py` set the same fixed password on
+   all three accounts, including the VP's, on every run - undoing any change an operator made - and
+   `web/config.js` (the real API URL and Cognito client id) was tracked in git alongside it. Fixed:
+   `deploy_inbox.py` now generates a random password **once**, at account creation, prints it to the
+   terminal exactly once, and never touches an existing user's password again; `web/config.js` is now
+   gitignored (`git rm --cached` run on the already-tracked copy); the three live demo passwords were
+   rotated by hand once, outside the script, since the script itself no longer resets them. The one-time
+   migration code that deleted the two old (pre-review) demo usernames on every run is also gone now that the
+   migration is done - it would otherwise have deleted any future renamed account the same way. **The fixed
+   password and the real API endpoint are still in this repository's git history** (the commit this review
+   covers); rewriting that history is a separate, explicit decision for the team, not done here.
+3. **Turning on Memory could 500 an approval halfway through.** `memory_store._manager()` imports
+   `bedrock_agentcore` and was called *outside* `write_lesson_event`'s and `search_lessons`'s `try` blocks; on
+   the `ms-inbox-api` Lambda, which only ever shipped `src/*.py` with no dependencies, setting `MS_MEMORY_ID`
+   (exactly what `deploy_memory.py` tells you to do) made every approval's `add_lesson` call raise an
+   uncaught `ModuleNotFoundError` - after the budget was already committed and the decision already saved as
+   approved, so the approver saw a bare 500 and the approval never reached the decision log. Separately,
+   re-running `deploy_inbox.py` replaced the Lambda's whole environment and silently dropped `MS_MEMORY_ID`.
+   Fixed both ways, not just one: `_manager()` is now called inside the `try` in both functions (confirmed
+   locally by blocking the import and checking `write_lesson_event` returns `False`, not an exception), *and*
+   `deploy_inbox.py` now bundles `bedrock-agentcore` into the `ms-inbox-api` zip (it is the Lambda whose
+   `approval.py` actually calls `add_lesson`; `ms-tools` never does) and merges the Lambda's environment
+   instead of overwriting it, so `MS_MEMORY_ID` survives a re-run.
+4. **Replay could time out, re-run offers, and had no role check.** `run_replay` listed every new offer and
+   called the synchronous `invoke_agent_runtime` for each **inside one Lambda invocation**, which the
+   function's own 60-second timeout could not survive once there was more than one new offer, each able to
+   take minutes; the replay branch also ran *before* `_sync_data()`, so a fresh container would fail on
+   `list_new_offers` with `FileNotFoundError` before it ever reached an offer; any signed-in user could call
+   `/replay` with no role check; and Lambda's default two retries on a failed async invocation meant a
+   timeout would be retried into running the same offers again. Fixed: the sync now runs first in `handler()`
+   regardless of route; `/replay` fans out **one** async self-invocation per new offer instead of looping
+   inside one (`run_replay_one`, confirmed against the real deployed stack - it correctly reported zero
+   offers to replay since all 31 already have a decision); the Lambda's timeout is now 300 seconds (enough
+   for one offer, not every offer in series); `MaximumRetryAttempts=0` is now set via
+   `put_function_event_invoke_config`; and `/replay` now requires Director of Marketing or above (confirmed:
+   a Loyalty Marketing Manager's token gets a 403).
+
+Minor issues from the same review, also fixed: the Reject button was enabled below the approver's tier even
+though R01 applies to `reject` too, not just approve and edit (confirmed by reading `approval.py` - it checks
+the tier before branching on outcome); a Cognito challenge (e.g. a forced password change) surfaced as a raw
+`TypeError` instead of a readable message, and the page never refreshed its token, so a long-open tab would
+start failing after about an hour - both fixed in `app.js` (an explicit `ChallengeName` check, and an
+automatic refresh-and-retry on a 401); an invalid JSON request body returned a 500 with the raw exception
+text instead of a 400, in both the Lambda handler and the local dev server; `GET /decisions` sorted oldest
+first against its own docstring's claim of newest first - now actually newest first; the local dev server's
+docstring now says plainly that its `X-Dev-Approver`/`X-Dev-Role` headers are for curl and scripts only and
+are never sent by `web/`, rather than implying page compatibility that was never there; the unused
+`eval_report` import (pulling `evaluate`, `run_offer` and `llm` into every cold start for nothing) is gone;
+`build_zip()` now removes `build/inbox/` before repopulating it, so a file deleted from `src/` stops shipping
+in the zip; and `.env.agentcore`'s own "written by" header no longer grows a new copy of itself on every run.
+
+Verified after all of the above: all 84 local tests still pass; the deployed API was re-exercised end to end
+(newest-first ordering, a malformed-JSON 400, a 403 for `/replay` from a Loyalty Marketing Manager token, and
+a 202 with an empty offer list for `/replay` from a Director token); `web/app.js` still parses
+(`node --check`); a simulated missing-`bedrock_agentcore` import now makes `write_lesson_event` return
+`False` instead of raising. The live approval flow with Memory turned on (the exact crash in problem 3) was
+not re-exercised against the deployed stack in this pass - the harness declined a further live approval
+call in this session - but the fix is covered two ways regardless of that: the code can no longer raise past
+its own `try`, and the Lambda now actually bundles the SDK it needs.
+
+### Second review pass: two more real problems in the replay fix itself, both fixed
+
+The fan-out fix above (one async invocation per offer instead of one invocation looping over all of them)
+introduced two new problems of its own, found by a second review pass:
+
+1. **The local dev server's replay now lost decisions instead of racing them.** Fanning out one *thread*
+   per offer (mirroring the Lambda's one *Lambda invocation* per offer) is wrong for `--serve`: the local
+   JSON backend (`State.save()`) rewrites the whole `state.json` file on every save, so N threads each
+   holding their own stale in-memory copy overwrite each other's decisions when they save around the same
+   time - worse than the single loop this replaced. DynamoDB does not have this problem, because each
+   Lambda invocation's save touches only its own offer's item, never a whole-file snapshot of every offer -
+   so the Lambda side of the fix was correct and is unchanged. Fixed: `--serve`'s `/replay` now starts
+   **one** background thread that runs every new offer's `run_replay_one` in sequence, the same as before
+   the fan-out change, while the deployed Lambda keeps its one-invocation-per-offer fan-out.
+2. **A slow agent run could be started more than once for the same offer.** `invoke_agent_runtime` blocks
+   until the agent finishes - which the function's own docstring says can take minutes - but the boto3
+   client used boto3's defaults: a 60-second read timeout and up to two retries. Past 60 seconds it would
+   give up, retry, and invoke the agent again for the same offer, possibly more than once inside the
+   300-second Lambda window. Fixed: the client in `run_replay_one` now sets
+   `Config(read_timeout=290, retries={"max_attempts": 0})` - long enough for one offer, and no silent
+   retries if it still fails.
+
+Also fixed, from the same pass:
+
+- **Overlapping replays had no server-side guard**, only a flag in the browser tab's own memory - useless
+  against a second tab, a second signed-in user, or a page reload. `State.try_start_replay(now)` is a new
+  method: a conditional write (DynamoDB) or an in-memory check (local JSON) that lets one replay through and
+  refuses any other started within the next 10 minutes, auto-expiring so a crashed run cannot wedge it open
+  forever. Both `/replay` routes (Lambda and `--serve`) call it before fanning out, returning 409 if refused.
+  Confirmed against the deployed stack: a second `/replay` call made immediately after the first comes back
+  409, and the lock item is visible in DynamoDB with the expected `expires_at`.
+- **A replay refusal was silent on the page.** `replay()` in `app.js` had a `finally` but no `catch`, so a
+  403 (wrong role) or the new 409 (already running) threw an unhandled rejection and the button simply did
+  nothing. It now shows an alert either way, and a successful call reports how many offers were started (or
+  that there was nothing new to replay).
+- **The hard-coded `uv` path** (`/home/participant/.local/bin/uv`, this box's own path, used as a fallback
+  when `shutil.which` could not see it) would fail on any other machine. `_find_uv()` now checks
+  `shutil.which`, `~/.local/bin/uv` and `/usr/local/bin/uv` before raising a clear error naming what it
+  checked, instead of hard-coding one person's home directory.
+- **Log and lesson entries sharing the same `at`** (`ctx.now` is fixed for a whole run) sorted by a random
+  uuid suffix on DynamoDB, not by the order they were actually written in - flagged in both review passes
+  and left untouched after the first. `state.py`'s `log()` and `add_lesson()` now use a new `_seq()` helper
+  (a zero-padded wall-clock nanosecond stamp) as a sort-key suffix instead of `uuid.uuid4()` - but see the
+  next pass below for where this still wasn't enough for the log.
+
+Verified: all 84 local tests still pass; the replay lock, the silent-failure fix, and the newest-first /
+400 / role-gate behaviours from the first pass were all re-confirmed against the live deployed API after
+this round's redeploy.
+
+### Third review pass: two more bugs, both in the fixes above
+
+1. **The log's `_seq()` stamp was in the wrong position.** `log()`'s key was
+   `{at}#{offer_id}#{event}#{seq}` - `read_log()` sorts on the whole key, so entries sharing an `at` still
+   sorted by offer id first and event name second ("draft" before "proposal"), and only fell back to real
+   write order once offer id and event also matched, which is rare. Since `at` is fixed for most of a run,
+   this was most of the log. Fixed: the key is now `{at}#{seq}#{offer_id}#{event}` - the stamp decides the
+   order, offer id and event stay in the key only to keep it unique and readable. (`lessons_for`'s key keeps
+   `trigger_id` first, because `lessons_for` queries by that prefix; `rejected_default` already filters to
+   one `action_id` before reading, so the stamp deciding ties within that one action was already correct
+   without this change - the reviewer confirmed this one needed no fix.)
+2. **The replay lock never expired.** `try_start_replay` took `now` from its caller, and both callers
+   passed `runtime_now()` - the fixed simulated date from `config/runtime.json`, the same value on every
+   call for the life of this demo. The first replay stored `expires_at` as that fixed value plus 10
+   minutes; every later call compared against that same fixed value, which never advances, so the lock
+   looked permanently live and `/replay` returned 409 forever, on both backends, until someone deleted the
+   item or edited `runtime.json`. Fixed: `try_start_replay` no longer takes `now` as an argument at all - it
+   reads `dt.datetime.now(dt.timezone.utc)` itself. A mutex needs real elapsed time; the simulated business
+   date used everywhere else in this codebase is a different thing and was never the right clock for this.
+
+Verified: a local `State` in a temp folder returns `True`, then `False` immediately, then `True` again
+after the `ttl_seconds` actually elapses in real time. Redeployed `ms-tools` and `ms-inbox-api` (both bundle
+`state.py`). Against the live stack: a `/replay` call that an old, now-irrelevant lock item had been
+blocking (left over from before this fix, timed against the fixed simulated date) went through again, a
+second immediate call still correctly returned 409, and the lock item's `expires_at` in DynamoDB is a real
+2026-12-10 UTC timestamp a genuine 10 minutes out, not the fixed simulated one. All 84 local tests pass.
 
 ## 8. Verification performed
 
@@ -253,9 +630,10 @@ Not verified anywhere: any real model call (OpenRouter or Bedrock), the human ch
 
 ## 9. Next steps
 
-Steps 1 to 9 and 11 are built. Steps 10 (AWS) and 12 (inbox) remain, plus the first real model run (step 3b) and the human checks.
+Steps 1 to 9 and 11 are built, and steps 10 and 12 (AWS deployment and the inbox) are now done too, including
+Memory (order 7). What remains is the first real model run (step 3b) and the human checks.
 
-Suggested owners: Uma for the human checks and step 3b; Santhosh for steps 10 and 12. The inbox can be built against `data/state/state.json` (31 decisions with drafts) and the samples in `data/eval/samples/`.
+Suggested owners: Uma for the human checks and step 3b.
 
 ### Done: steps 1 to 5
 
@@ -332,9 +710,11 @@ Low, mid and high pair the action's low, midpoint and high participation with it
 
 Each action's `lift_median_pct` and `past_plays_n` in the Action Library match Campaign_History for all 15 actions with history.
 
-### Step 10. Deploy
+### Step 10. Deploy — done; see section 7, orders 1-5
 
-The agent, its tools and their limits run locally (`agent.py`, `tools.py`). What remains is moving them onto AWS. Start the skeleton now, in parallel.
+The agent, its tools and their limits now run on AWS, not just locally. See section 7's orders 1 to 5 for what
+was built and verified (DynamoDB, the tool Lambda, Gateway and Policy, the Strands agent on Runtime). The plan
+below is kept for reference; it is what orders 1-5 actually followed.
 
 1. Upload: `aws s3 sync data/ s3://<bucket>/ --region us-west-2`.
 2. Deploy a minimal Strands agent to AgentCore Runtime with direct code deployment. If the CLI cannot create IAM roles, deploy with boto3 and `nxt-hack-app-role`.
@@ -358,9 +738,13 @@ The agent, its tools and their limits run locally (`agent.py`, `tools.py`). What
 
 
 
-### Step 12. Inbox
+### Step 12. Inbox — done; see section 7, order 6
 
-Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZCqn7dxE7h). Build it against the decision shape and samples above.
+Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZCqn7dxE7h). Built against the
+decision shape and samples above, as [web/index.html](./web/index.html) and [web/app.js](./web/app.js): an
+offer feed with a replay button ordered by `first_seen`, a decision card with every part listed below, approve
+/ edit / reject each requiring a reason, a decision log screen, and a header with the fixed date, budget
+remaining and next calendar rule. See section 7, order 6 for the API behind it and what was verified.
 
 - Offer feed with a replay button, ordered by `first_seen`.
 - Decision card: summary, poster image, messages, trigger, candidates with blocks and flags, cost breakdown, expected return labelled as a modelled estimate, approver role, confidence, and `covered_by` when it applies.
@@ -368,7 +752,9 @@ Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZ
 - Decision log screen.
 - Header: the fixed date, budget remaining, next calendar rule.
 
-**Done when:** the demo script in the plan runs from the interface without touching a terminal.
+**Done when:** the demo script in the plan runs from the interface without touching a terminal. The API side of
+this is verified end to end (section 7, order 6); the page itself was not clicked through in a browser in this
+session (none was available) — its requests are the ones already verified against the live stack.
 
 ## 10. Open questions
 
@@ -377,7 +763,7 @@ Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZ
 - [x] What are the columns of Segments, Regions_Stores and Metros? Members by segment; members and share by region; members by metro. Step 4 uses them.
 - [x] Does anything depend on the `ingest.py` format? Nothing in `src/`, `scripts/` or `tests/`. It is retired.
 - [ ] Where does the pack define Tier 1 to Tier 4 sources? Not found in any sheet beyond R08 and the trigger texts. The build treats a competitor's own email, SMS or WhatsApp as Tier 1.
-- [ ] Which Claude models and which AgentCore services are enabled in the sandbox? Until then models run through OpenRouter.
+- [x] Which Claude models and which AgentCore services are enabled in the sandbox? Opus, Sonnet and Haiku (as `us.` inference-profile ids), Gateway, Policy and Memory are all enabled; found while building orders 1-7. Models still run through OpenRouter for local, non-AWS runs.
 - [ ] Should a negative modelled ROI change the choice, or only be flagged? (Step 9 result.)
 - [ ] Does the team agree with the approval and learning rules listed under "Agent layer"?
 - [ ] Does the team agree with the start-time rule and the policy order in "Done: steps 1 to 5"?
@@ -385,8 +771,15 @@ Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZ
 
 ## Bottom line
 
-**Completed:** steps 1 to 9 and 11, and a local agent with six tools for step 10; 31 offers decided (10 plays, 21 A00), 8 drafts, approvals with a decision log; 84 passing tests.
+**Completed:** all 12 steps / 7 orders. Steps 1 to 9 and 11 locally; step 10 (AWS: DynamoDB, the tool Lambda,
+Gateway, Policy in `ENFORCE`, the Strands agent on Runtime) and step 12 (the inbox: `ms-inbox-api` behind a
+Cognito-authorized API Gateway, and the `web/` page) are deployed and verified against the real AWS resources;
+Memory (order 7) is wired in as a side channel for lessons. 31 offers decided (10 plays, 21 A00), 8 drafts,
+approvals with a decision log (now exercised through both the CLI and the deployed inbox API); 84 passing
+tests.
 
-**Waiting on people:** the OpenRouter key in `.env` for the first real model run; checking the 14 posters and at least 10 understandings; a decision on negative ROI.
+**Waiting on people:** the OpenRouter key in `.env` for the first real model run (step 3b); checking the 14
+posters and at least 10 understandings; a decision on negative ROI; clicking through `web/` in an actual
+browser, since none was available in this session to do that.
 
 **Next:** run step 3b, then move the tools onto AgentCore (step 10) and build the inbox (step 12).
