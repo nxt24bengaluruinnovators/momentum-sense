@@ -8,5 +8,5 @@ raw_data/*
 ~$*
 .env
 data/state/
-/Cultural Insights pipeline one query, end to end.md
 /build/
+/.env.agentcore

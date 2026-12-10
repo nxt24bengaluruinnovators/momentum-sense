@@ -148,7 +148,7 @@ if __name__ == "__main__":
     for offer_id in sys.argv[1:]:
         d = state.decision(offer_id)
         if d is None:
-            sys.exit(f"no decision for {offer_id} in {state.path}; run src/agent.py first")
+            sys.exit(f"no decision for {offer_id} in {state.table_name or state.path}; run src/agent.py first")
         d["draft"] = create_draft(d)
         state.save_decision(d)
         print(json.dumps(d["draft"], ensure_ascii=False, indent=1))

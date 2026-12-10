@@ -128,7 +128,10 @@ def _bedrock_ask(prompt, system, role, images, max_tokens):
                             inferenceConfig={"maxTokens": max_tokens})
     except ClientError as e:
         code = e.response.get("Error", {}).get("Code", "")
-        if code in ("AccessDeniedException", "UnrecognizedClientException", "ValidationException"):
+        # Access/throttling/availability mean "try the fallback"; ValidationException is a real bug in the
+        # request (prompt too long, bad image) and should surface loudly, not be swallowed into template text.
+        if code in ("AccessDeniedException", "UnrecognizedClientException", "ThrottlingException",
+                    "ServiceUnavailableException", "ModelTimeoutException", "ModelNotReadyException"):
             raise ModelUnavailable(f"{code}: {e}") from e
         raise
     except BotoCoreError as e:

@@ -8,8 +8,9 @@ Budget is deducted on approval, never on recommendation.
   .venv/bin/python src/state.py            # show a summary
   .venv/bin/python src/state.py --reset    # start again (keeps nothing)
 """
+from decimal import Decimal
 from pathlib import Path
-import datetime as dt, json, os, sys
+import datetime as dt, json, os, sys, uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from decision_core import DATA, num  # noqa: E402
@@ -66,13 +67,20 @@ class State:
     def commit_budget(self, month, amount_inr, offer_id, at, base_rows=None):
         if self.table_name:
             from botocore.exceptions import ClientError
-            limit = self._budget_limit(month, base_rows or [])
+            amount = Decimal(str(amount_inr))
+            limit = Decimal(str(self._budget_limit(month, base_rows or [])))
+            try:                                      # lazy-init so the condition below always sees a real value
+                self._table.put_item(Item={"pk": "BUDGET", "sk": month, "committed_inr": Decimal(0)},
+                                     ConditionExpression="attribute_not_exists(pk)")
+            except ClientError as e:
+                if e.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                    raise
             try:
                 self._table.update_item(
                     Key={"pk": "BUDGET", "sk": month},
-                    UpdateExpression="SET committed_inr = if_not_exists(committed_inr, :zero) + :amt",
-                    ConditionExpression="attribute_not_exists(committed_inr) OR committed_inr <= :max_before",
-                    ExpressionAttributeValues={":zero": 0, ":amt": amount_inr, ":max_before": limit - amount_inr},
+                    UpdateExpression="SET committed_inr = committed_inr + :amt",
+                    ConditionExpression="committed_inr <= :max_before",       # enforced even on the first commit
+                    ExpressionAttributeValues={":amt": amount, ":max_before": limit - amount},
                 )
             except ClientError as e:
                 if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
@@ -89,13 +97,14 @@ class State:
             resp = self._table.query(KeyConditionExpression="pk = :pk AND begins_with(sk, :prefix)",
                                       ExpressionAttributeValues={":pk": "SEND", ":prefix": f"{segment_id}#"})
             return sum(1 for i in resp.get("Items", [])
-                       if abs(dt.datetime.fromisoformat(i["sk"].split("#", 1)[1]) - at) < dt.timedelta(days=7))
+                       if abs(dt.datetime.fromisoformat(i["at"]) - at) < dt.timedelta(days=7))
         return sum(1 for s in self.d["sends"] if s["segment_id"] == segment_id
                    and abs(dt.datetime.fromisoformat(s["at"]) - at) < dt.timedelta(days=7))
 
     def record_send(self, segment_id, at, offer_id):
-        if self.table_name:
-            self._table.put_item(Item={"pk": "SEND", "sk": f"{segment_id}#{at.isoformat()}", "offer_id": offer_id})
+        if self.table_name:          # offer_id in the sort key: two sends to one segment at the same instant must not collide
+            self._table.put_item(Item={"pk": "SEND", "sk": f"{segment_id}#{at.isoformat()}#{offer_id}",
+                                        "segment_id": segment_id, "at": at.isoformat(), "offer_id": offer_id})
             return
         self.d["sends"].append({"segment_id": segment_id, "at": at.isoformat(), "offer_id": offer_id})
         self.save()
@@ -125,6 +134,12 @@ class State:
     def offer_status(self, offer_id):
         """None until the offer has a decision; then logged, needs_review, pending_approval, approved or rejected."""
         return (self.decision(offer_id) or {}).get("status")
+
+    def all_decisions(self):
+        if self.table_name:
+            resp = self._table.query(KeyConditionExpression="pk = :pk", ExpressionAttributeValues={":pk": "DECISION"})
+            return [json.loads(i["doc"]) for i in resp.get("Items", [])]
+        return list(self.d["decisions"].values())
 
     def save_decision(self, decision):
         if self.table_name:
@@ -156,8 +171,9 @@ class State:
     def add_lesson(self, trigger_id, action_id, outcome, text, at, source="simulated"):
         lesson = {"trigger_id": trigger_id, "action_id": action_id, "outcome": outcome, "text": text,
                   "at": at.isoformat(), "source": source}
-        if self.table_name:
-            self._table.put_item(Item={"pk": "LESSON", "sk": f"{trigger_id}#{at.isoformat()}", **lesson})
+        if self.table_name:          # action_id + a unique suffix: two lessons for one trigger at the same instant must not collide
+            sk = f"{trigger_id}#{at.isoformat()}#{action_id}#{uuid.uuid4().hex[:8]}"
+            self._table.put_item(Item={"pk": "LESSON", "sk": sk, **lesson})
             return
         self.d["lessons"].append(lesson)
         self.save()
@@ -177,9 +193,9 @@ class State:
 
     # ---------- decision log (append only) ----------
     def log(self, entry):
-        if self.table_name:
-            self._table.put_item(Item={"pk": "LOG", "sk": f"{entry['at']}#{entry.get('offer_id', '')}",
-                                        "doc": json.dumps(entry, ensure_ascii=False)})
+        if self.table_name:          # event + a unique suffix: ctx.now is fixed, so two entries can share the same "at"
+            sk = f"{entry['at']}#{entry.get('offer_id', '')}#{entry.get('event', '')}#{uuid.uuid4().hex[:8]}"
+            self._table.put_item(Item={"pk": "LOG", "sk": sk, "doc": json.dumps(entry, ensure_ascii=False)})
             return
         self.folder.mkdir(parents=True, exist_ok=True)
         with self.log_path.open("a", encoding="utf-8") as f:
@@ -199,9 +215,12 @@ if __name__ == "__main__":
     if "--reset" in sys.argv:
         s.reset()
     by_status = {}
-    for d in s.d["decisions"].values():
+    for d in s.all_decisions():
         by_status[d["status"]] = by_status.get(d["status"], 0) + 1
-    months = sorted({c["month"] for c in s.d["budget_commits"]})
-    print(json.dumps({"decisions": by_status, "committed_inr": {m: s.committed(m) for m in months},
-                      "triggers_fired": s.d["triggers"], "sends": len(s.d["sends"]), "lessons": len(s.d["lessons"]),
-                      "log_entries": len(s.read_log())}, indent=1))
+    if s.table_name:
+        print(json.dumps({"decisions": by_status, "log_entries": len(s.read_log())}, indent=1))
+    else:
+        months = sorted({c["month"] for c in s.d["budget_commits"]})
+        print(json.dumps({"decisions": by_status, "committed_inr": {m: s.committed(m) for m in months},
+                          "triggers_fired": s.d["triggers"], "sends": len(s.d["sends"]), "lessons": len(s.d["lessons"]),
+                          "log_entries": len(s.read_log())}, indent=1))

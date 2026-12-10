@@ -118,7 +118,11 @@ class Toolbox:
                              "If you disagree, say why in 'concern' and a person will see it."}
         if cost_inr is None:
             return {"error": "cost_inr is required: the selected action's cost from evaluate_candidates"}
-        if int(cost_inr) != int(d["cost_inr"]):
+        try:
+            cost_matches = int(cost_inr) == int(d["cost_inr"])
+        except (TypeError, ValueError):
+            return {"error": f"cost_inr must be a whole number; got {cost_inr!r}"}
+        if not cost_matches:
             return {"error": f"cost_inr must be the selected action's cost, {d['cost_inr']}"}
         if not (justification or "").strip():
             return {"error": "a justification is required"}

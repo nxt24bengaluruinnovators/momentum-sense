@@ -13,13 +13,14 @@ import boto3
 def _sync_data():
     s3, bucket = boto3.client("s3"), os.environ["MS_BUCKET"]
     prefix = os.environ.get("MS_BUCKET_PREFIX", "data/")
+    dest_root = os.environ.get("MS_DATA_DIR", "/tmp/data")   # must track the same var the code reads DATA from
     for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
         for obj in page.get("Contents", []):
             key = obj["Key"]
             if key.endswith("/") or "/eval/" in key or "/state/" in key:
                 continue
             rel = key[len(prefix):] if key.startswith(prefix) else key
-            dest = "/tmp/data/" + rel
+            dest = os.path.join(dest_root, rel)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             s3.download_file(bucket, key, dest)
 
@@ -29,11 +30,14 @@ from run_offer import Context          # noqa: E402  imported after the data is 
 from state import State                # noqa: E402
 from tools import Toolbox               # noqa: E402
 
-BOX = Toolbox(Context(use_model=True), State())
-
 
 def handler(event, context):
     custom = getattr(getattr(context, "client_context", None), "custom", None) or {}
     full = custom.get("bedrockAgentCoreToolName")
-    name = full.split("___", 1)[1] if full else event.pop("_tool")
-    return BOX.call(name, event)
+    name = full.split("___", 1)[-1] if full else event.pop("_tool", None)
+    if not name:
+        return {"error": "no tool name: the Gateway did not set bedrockAgentCoreToolName, and the event has no _tool"}
+    # A fresh Context and Toolbox per call: ctx.now and the Toolbox's local caches must not carry over
+    # between requests on a warm container, even though the data sync above is still once per cold start.
+    box = Toolbox(Context(use_model=True), State())
+    return box.call(name, event)

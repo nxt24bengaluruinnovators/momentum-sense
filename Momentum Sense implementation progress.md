@@ -222,19 +222,20 @@ What the run shows:
 
 ## 7. AWS and interface status
 
-Following the [AgentCore deployment guide](./Momentum%20Sense%20AgentCore%20deployment%20guide.md). Orders 1 and 2
-of its section 9 are done and verified (code changes against a real DynamoDB table; the tool Lambda, deployed and
-tested directly). Order 3 (Gateway and Policy) is next. Models are still reached through OpenRouter for local runs;
-`llm.py` switches to Bedrock (via `bedrock-runtime` `converse`, not the `anthropic` package's client — see below)
-when no OpenRouter key is set, which is what the deployed Lambda uses.
+Following the [AgentCore deployment guide](./Momentum%20Sense%20AgentCore%20deployment%20guide.md). Orders 1
+through 4 of its section 9 are done and verified (code changes against a real DynamoDB table; the tool Lambda;
+the Gateway and Policy, in `ENFORCE`; the Strands agent on Runtime). Order 6 (the inbox) is next; order 5
+(AgentCore Memory) is optional per the guide. Models are still reached through OpenRouter for local runs;
+`llm.py` switches to Bedrock (via `bedrock-runtime` `converse`, not the `anthropic` package's client — see
+below) when no OpenRouter key is set, which is what the deployed Lambda and the Strands agent both use.
 
 | Planned component | Local stand-in today | Remaining |
 | --- | --- | --- |
 | Amazon S3 | `data/`, uploaded and corrected (see note below on the path and stale files) | None for reading; writes still local |
-| Bedrock | OpenRouter locally; the deployed Lambda calls Bedrock for real, via `converse` | Point `agent.py`'s own loop at Bedrock too, if wanted locally |
-| Strands on AgentCore Runtime | `agent.py` loop | Port the system prompt and loop to a Strands agent |
-| AgentCore Gateway and Lambda tools | `ms-tools` Lambda, deployed and tested directly | Add the Gateway in front of it |
-| AgentCore Policy | Checks inside `propose_action` | Cost cap on `propose_action`; deny the approval endpoint |
+| Bedrock | OpenRouter locally; deployed Lambda and Runtime agent call Bedrock for real, via `converse`/Strands | Point `agent.py`'s own loop at Bedrock too, if wanted locally |
+| Strands on AgentCore Runtime | `momentum_sense` runtime, deployed and invoked | None |
+| AgentCore Gateway and Lambda tools | Gateway `momentum-sense`, target `ms` -> `ms-tools` Lambda, deployed | None |
+| AgentCore Policy | Policy engine `momentum_sense_policy`, `ENFORCE` | None |
 | DynamoDB | `state.py`'s `State` class now supports both: local JSON (default, and what tests use) or the `momentum-sense` table when `MS_TABLE` is set | None; done |
 | AgentCore Memory | `lessons` in the state file | Store and retrieve lessons |
 | Evaluations and Observability | `evaluate.py`; the decision log | Traces |
@@ -280,6 +281,113 @@ Verified end to end through direct `aws lambda invoke` (no Gateway yet): all six
 table and real Bedrock calls, including the full `understand_offer` -> `evaluate_candidates` -> `propose_action`
 (with the now-required `cost_inr`) -> `create_draft` chain on a freshly reset offer (CS01), and `propose_action`'s
 guard against a wrong action and an already-decided offer.
+
+### Order 3 (deployment guide section 5): Gateway and Policy, done
+
+Built with boto3 (`bedrock-agentcore-control`), matching the guide's own code. Resources created in us-west-2:
+
+- **Cognito**: user pool `momentum-sense` (`us-west-2_XKinQFaMv`), resource server `ms-gateway` with scope
+  `invoke`, hosted domain `ms-933313e60b`, and an `ms-agent` app client (client-credentials / 2LO) that the
+  Gateway trusts as its `CUSTOM_JWT` authorizer.
+- **Gateway**: `momentum-sense` (`momentum-sense-zgfqc9xqcw`), MCP protocol, with target `ms` wrapping the
+  `ms-tools` Lambda via `GATEWAY_IAM_ROLE`. `tools/list` shows all six tools as `ms___<tool>`.
+- **Policy**: engine `momentum_sense_policy`, one `permit` per tool, with the Rs 25,00,000 cap on
+  `propose_action`'s `cost_inr` as a `when` clause. Ran in `LOG_ONLY` first, now in `ENFORCE`.
+
+Two more real problems, beyond what the guide anticipated in section 10:
+
+- **The sandbox's own boto3/botocore (1.35.99) don't know `bedrock-agentcore-control` or `bedrock-agentcore` at
+  all** — `UnknownServiceError`. Fixed with `pip install --upgrade boto3 botocore`. Worth checking first in any
+  fresh shell before assuming the control-plane API is unavailable for some other reason.
+  The `agentcore` CLI itself is on this box (`~/.nvm/versions/node/v22.23.5/bin/agentcore`) but errors under the
+  default Node (v18); not pursued further since the boto3 route the guide itself documents works directly.
+- **`validationMode="FAIL_ON_ANY_FINDINGS"` silently fails any unconditional `permit`.** All five policies with
+  no `when` clause (every tool except `propose_action`) came back `CREATE_FAILED` with reason "Overly Permissive"
+  — a lint finding, not a real error, but fatal under `FAIL_ON_ANY_FINDINGS`. `create_policy`'s only other option
+  is `IGNORE_ALL_FINDINGS`; there is no middle ground (no "fail on severe only"). The five unconditional permits
+  are intentional here (only `propose_action` needs a condition), so they were recreated with
+  `IGNORE_ALL_FINDINGS`. **Anyone copying section 5's Python should know the sample's own
+  `validationMode="FAIL_ON_ANY_FINDINGS"` will fail exactly this way** unless every permit carries a `when`.
+
+Verified end to end through the Gateway (Cognito token, `curl` to the `/mcp` endpoint), in `ENFORCE` mode:
+`get_offer` and `evaluate_candidates` succeed; a `propose_action` above the Rs 25,00,000 cap is denied with
+"No policy applies to the request (denied by default)"; an unlisted tool name is rejected by the Gateway itself
+before policy is even evaluated.
+
+### Order 4 (deployment guide section 6): the Strands agent on Runtime, done
+
+[main.py](./main.py) and [agent_prompt.py](./agent_prompt.py) (the same `SYSTEM` text as `src/agent.py`, with a
+line added telling the model its tools carry the `ms___` prefix). Deployed as the `momentum_sense` agent runtime
+with direct code deployment (Python 3.13, arm64, `bedrock-agentcore` + `strands-agents` + `mcp` + `requests`
+packaged with `uv`, 32 MB zipped).
+
+Three real problems turned up, none covered by the guide's own section 6 or section 10:
+
+- **The installed `mcp` package (2.3.0) doesn't match the guide's import names.** `streamablehttp_client` is
+  named `streamable_http_client` here, and it takes no `headers=` kwarg at all — the bearer token has to go
+  through an `httpx2.AsyncClient` built with `create_mcp_http_client(headers=...)` and passed as `http_client=`.
+  Both names and the call shape may simply have moved on since the guide's sources were read; check the installed
+  package's actual signature before copying the guide's snippet verbatim.
+- **`BedrockAgentCoreApp.run()` defaults to port 8080, and so must the deployed container.** Local testing used
+  `PORT=8090` (8080 is taken by Code Editor on this box, per this repo's CLAUDE.md), which is fine locally but
+  the same default carried into the zipped `main.py` would have made the *deployed* container listen on 8090 too
+  — and the Runtime's health check expects 8080. First deploy attempt came back `CREATE_FAILED`: "The runtime
+  failed its health check." Fixed by defaulting to 8080 and only overriding via a `PORT` env var for local runs.
+- Deleting a `CREATE_FAILED` runtime and recreating one with the same name is not instant: `delete_agent_runtime`
+  took a few minutes before `create_agent_runtime` would accept the name again (`ConflictException` until then).
+
+Verified end to end: locally first (`python main.py` on :8090, through the real deployed Gateway and real
+Bedrock), on a freshly reset offer (TW04 -> A00, Rs 0, `logged`, correctly recorded in DynamoDB) and on the
+already-decided SB01 (the agent read the existing pending_approval decision and explained it rather than
+re-proposing). Then through `invoke_agent_runtime` against the deployed `momentum_sense` runtime: SB01 gives
+the same decision as the local run (A06, Rs 19,06,373, `pending_approval`) — the guide's own named checkpoint —
+and the `ms-tools` Lambda's CloudWatch log shows the four tool calls (`get_offer`, `understand_offer`,
+`evaluate_candidates`, `propose_action`) for that invocation.
+
+### Bugs found by review before order 6, all fixed
+
+A review of the `agentcore_implementation` branch after orders 1-4 found 10 real bugs in the DynamoDB backend and
+the Lambda, all introduced here and none caught by the local test suite (which only ever exercises the local-JSON
+backend, never DynamoDB). Checked each against the code directly, confirmed all 10, fixed all 10 in `state.py`,
+`tools.py`, `llm.py`, `lambda_tools.py`, `evaluate.py` and `drafts.py`:
+
+1. **Every budget approval crashed on DynamoDB.** `commit_budget` sent Python floats to `update_item`; the boto3
+   DynamoDB resource only accepts `Decimal`. Fixed by converting `amount_inr` and the budget limit to `Decimal`
+   before the call.
+2. **The budget cap wasn't enforced on a month's first commit.** `attribute_not_exists(committed_inr) OR ...`
+   let any amount through when the month had no record yet. Fixed with a lazy `put_item` (committed_inr=0,
+   `ConditionExpression="attribute_not_exists(pk)"`, ignoring the conflict if it already exists) before the
+   `update_item`, so the cap condition always evaluates against a real value, first commit included.
+3. **Two sends to the same segment at the same instant overwrote each other** (`sk={segment_id}#{at}`), undercounting
+   the R04 frequency cap. Fixed by adding `offer_id` to the sort key and storing `at` as its own attribute instead
+   of parsing it back out of the key.
+4. **The decision log lost entries** (`sk={at}#{offer_id}`); `ctx.now` is fixed, so a draft entry could overwrite
+   its own proposal entry. Fixed by adding the event name and a short uuid suffix to the sort key.
+5. **Lessons overwrote each other** (`sk={trigger_id}#{at}`) the same way, able to lose a rejection. Fixed by
+   adding `action_id` and a uuid suffix.
+6. **The CLI scripts crashed under `MS_TABLE`.** `evaluate.py`, `drafts.py` and `state.py`'s own `__main__` read
+   `state.d`/`state.path`/`state.folder` directly, which are never set on the DynamoDB backend. Added
+   `State.all_decisions()` (used by `evaluate.py`'s `report()` and `main()`), and switched the other two call
+   sites to `state.table_name or state.path` / the new method.
+7. **A badly formatted `cost_inr` (e.g. `"12,000"`) crashed the agent loop** — `int(cost_inr)` raised `ValueError`,
+   and `Toolbox.call` only caught `TypeError`. Fixed inside `propose_action` itself: a bad value now comes back
+   as a normal `{"error": ...}` the model can read and correct.
+8. **Bedrock errors were sorted into the wrong buckets.** `ValidationException` (a real bug — prompt too long, a
+   bad image) was being treated as "model unavailable" and silently falling back to template output instead of
+   surfacing; `ThrottlingException` wasn't caught at all and crashed the run. Fixed: removed `ValidationException`
+   from the fallback list, added `ThrottlingException` and related availability errors to it.
+9. **Direct Lambda invokes without Gateway context could crash the handler** — `event.pop("_tool")` raised
+   `KeyError` with no `_tool`, and `split("___", 1)[1]` raised `IndexError` on a tool name with no `___`. Fixed
+   with `.get`/default handling and a `-1` index, returning a normal `{"error": ...}` instead.
+10. **Lambda data-dir mismatch and stale per-container state.** `_sync_data` wrote to a hard-coded `/tmp/data/`
+    while the code reads `MS_DATA_DIR`; fixed to read the same env var. `BOX`/`Context` were created once per
+    container, so `ctx.now` and the Toolbox's local caches carried over between requests on a warm container;
+    fixed by creating both fresh inside `handler()` per call instead of at module scope.
+
+Verified: all 84 local tests still pass; a direct smoke test against the real `momentum-sense` table confirmed
+the budget cap now holds on a first commit and on a second commit that would push the total over, the three
+key-collision fixes each produce two preserved rows instead of one overwritten row, and the redeployed Lambda
+returns a clean `{"error": ...}` for a missing tool name and a malformed `cost_inr` instead of crashing.
 
 ## 8. Verification performed
 
