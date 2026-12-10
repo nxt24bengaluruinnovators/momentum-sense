@@ -1,6 +1,6 @@
 # Momentum Sense: business and technical overview
 
-Status as of December 10, 2026, 18:00 IST. Based on the [implementation progress](./Momentum%20Sense%20implementation%20progress.md) and the [plan and architecture](./Momentum%20Sense%20plan%20and%20architecture.md).
+Status as of December 10, 2026, after the AWS deployment and the merge of `agentcore_implementation` into `main`. Based on the [implementation progress](./Momentum%20Sense%20implementation%20progress.md) the [plan and architecture](./Momentum%20Sense%20plan%20and%20architecture.md) and the [AgentCore deployment guide](./Momentum%20Sense%20AgentCore%20deployment%20guide.md).
 
 This document explains Momentum Sense in two parts. **Part A** is for business readers: what problem it solves, what it decides, what it has found so far and what people need to decide. **Part B** is for technical readers: the architecture, the decision flow, the components and the data contract. **Part C** walks through real examples from the data pack. Diagrams use Mermaid and render in GitHub and in VS Code's Markdown preview.
 
@@ -22,7 +22,7 @@ Momentum Sense is a **decision inbox**. For every competitor offer it:
 2. Works out what the competitor is doing and which of the 32 approved triggers it matches.
 3. Picks a response from the approved action library, or recommends **doing nothing** and says why.
 4. Prices the response, checks it against budget, calendar and brand rules, and names who must approve it.
-5. Drafts the customer message, checks it, and **holds it until a person approves**.
+5. Drafts the customer message, checks it, and **holds it until a person approves** in the web inbox.
 6. Records every approval, edit or rejection with a reason, and learns from it.
 
 ```mermaid
@@ -43,9 +43,9 @@ flowchart LR
 
 | Concern | How it is handled |
 | --- | --- |
-| "Will the AI overspend?" | Costs and budget checks run in ordinary code, not in the AI. The AI cannot change a price or skip a check. |
+| "Will the AI overspend?" | Costs and budget checks run in ordinary code, not in the AI. The AI cannot change a price or skip a check. On AWS a second, independent policy layer denies any proposal above Rs 25,00,000. |
 | "Will it invent a campaign?" | It can only choose from the approved action library (A00 to A17). |
-| "Will it send something by itself?" | No. There is no send or approve tool. Only a named person can approve. |
+| "Will it send something by itself?" | No. There is no send or approve tool. Only a named person, signed in to the inbox with their role, can approve. |
 | "Will it break brand rules?" | Every draft is checked in code (competitor names, the confidential January 11 price revision, metro claims) and then by a second, independent AI reviewer. |
 | "Will it react to everything?" | Doing nothing is a normal, justified outcome. In the first run, 21 of 31 offers were answered "do nothing". |
 | "Can we see why?" | Every recommendation shows evidence, trigger, cost breakdown, rule checks, approver and a modelled return, clearly labelled as an estimate. |
@@ -60,7 +60,9 @@ flowchart LR
 | Director of Marketing | Approves Rs 5,00,000 to Rs 25,00,000 |
 | VP Marketing and Finance | Approves above Rs 25,00,000 (these are flagged `needs_review`) |
 
-A higher role may approve a lower tier.
+A higher role may approve a lower tier. A role below a play's tier can neither approve, edit nor reject it. Each approver signs in to the inbox with an account that carries their role.
+
+Sign-offs that are not about cost (Legal, Brand and Inclusion, Finance for price communications, Operations, Compliance) are shown as flags on the card; the system does not yet record them. "VP Marketing and Finance" is two parties in the pack and one approver in the system.
 
 ### A5. Results of the first full run
 
@@ -75,7 +77,7 @@ All 31 competitor offers in the data pack were processed end to end.
 | Menu spotlight (A07) | 2 |
 | **Total** | **31** |
 
-The 10 recommended plays cost **Rs 62.2 lakh against Rs 70 lakh** left in December's reactive budget. Budget is only deducted when a play is approved.
+The 10 recommended plays cost **Rs 62.2 lakh against Rs 70 lakh** left in December's reactive budget. Budget is only deducted when a play is approved. 8 of the 10 plays have a held draft; the two menu spotlights (A07) have no creative template in the pack.
 
 **Three business findings:**
 
@@ -99,28 +101,35 @@ The 10 recommended plays cost **Rs 62.2 lakh against Rs 70 lakh** left in Decemb
 - [ ] **Approval rules.** Higher roles may approve lower tiers; an approval re-checks budget and limits; a cooldown starts at approval; after a rejection the alternative action goes first. Agree?
 - [ ] **Source tiers.** The pack does not define Tier 1 to Tier 4. We treat a competitor's own email, SMS or WhatsApp as Tier 1. Agree?
 - [ ] **Human checks.** Someone must check the 14 poster readings and at least 10 offer understandings.
+- [ ] **Non-cost sign-offs.** Should Legal, Brand, Finance, Operations and Compliance sign-offs be recorded in the system, or stay as flags for the approver?
+- [ ] **Git history.** An early demo password and the API address are still in the repository's history. The live passwords were changed; decide whether to rewrite the history.
 
 ### A7. Where we are
+
+All 12 build steps are done. The system runs on a laptop and is also deployed on AWS (region us-west-2), where the agent, its tools, the policy layer, the approval API and lesson memory were each checked against the real services.
 
 ```mermaid
 flowchart LR
     classDef done fill:#d4edda,stroke:#2e7d32,color:#1b5e20
     classDef partial fill:#fff3cd,stroke:#b7950b,color:#7d6608
-    classDef todo fill:#f8d7da,stroke:#c62828,color:#7f1d1d
     S1["1-5 Intake, posters,<br/>understanding, audience,<br/>end-to-end decisions"]:::done
     S6["6-9, 11 State, approval,<br/>drafts, evaluation,<br/>learning"]:::done
-    S3b["3b First real<br/>model run"]:::partial
-    S10["10 AWS deployment<br/>(local agent built)"]:::partial
-    S12["12 Web inbox<br/>(design exists)"]:::todo
-    S1 --> S6 --> S3b --> S10 --> S12
+    S10["10 AWS deployment"]:::done
+    S12["12 Web inbox<br/>(API verified; page not yet<br/>clicked through)"]:::done
+    S3b["3b Full real-model run<br/>(3 of 31 offers so far)"]:::partial
+    HC["Human checks<br/>and business decisions"]:::partial
+    S1 --> S6 --> S10 --> S12 --> S3b --> HC
 ```
 
 | Area | Status |
 | --- | --- |
-| Decision logic, rules, costing, approval, drafts, learning | Built and tested locally (84 tests pass) |
-| AI model calls | Code ready; waiting for an OpenRouter key. Current answers were produced by Claude in a Claude Code session and are labelled as such |
-| AWS deployment | Not started; local stand-ins exist for every service |
-| Web inbox | Design exists; not built. Approvals run from the command line |
+| Decision logic, rules, costing, approval, drafts, learning | Built and tested (84 tests pass) |
+| AWS deployment | Done and verified: agent on AgentCore Runtime, six tools behind AgentCore Gateway, Policy enforcing the cost cap, DynamoDB for state, Memory for lessons |
+| Web inbox | Built. The approval API is verified end to end on AWS with real sign-ins. The page has only been served locally and has not yet been clicked through in a browser |
+| AI model calls | Real calls work through Amazon Bedrock. Three offers (CS01, TW04, SB01) have run with real models; the other 28 decisions use answers produced by Claude in a Claude Code session, labelled as such |
+| Human checks | Not started: 14 poster readings and at least 10 offer understandings |
+
+**What is left** is listed in the Next steps table at the end: a full real-model run, the human checks, a browser test of the inbox, and hardening before anything beyond a demo.
 
 ---
 
@@ -134,60 +143,79 @@ flowchart LR
 4. **Decide once per offer, not per message.** 66 messages become 31 offers (guardrail R09).
 5. **Supplied data only.** No live scraping, no vector store, no training.
 
-### B2. Target architecture (AWS)
+### B2. Deployed architecture (AWS, us-west-2)
+
+This is what is deployed, not a target. Names in quotes are the real resource names.
 
 ```mermaid
 flowchart TB
     subgraph UI["Interface"]
-        INBOX["Web decision inbox"]
-        COG["Amazon Cognito"]
-        APIGW["API Gateway<br/>approval endpoint"]
+        INBOX["Web inbox<br/>web/ (served locally for now)"]
+        COG["Amazon Cognito<br/>pool 'momentum-sense'"]
+        APIGW["API Gateway HTTP API 'ms-inbox'<br/>JWT authorizer"]
+        LAPI["Lambda 'ms-inbox-api'<br/>decisions, approval, log,<br/>summary, replay"]
     end
 
     subgraph AGENT["Agent layer"]
-        RT["Strands agent on<br/>AgentCore Runtime"]
-        MEM["AgentCore Memory<br/>(lessons)"]
-        OBS["AgentCore Observability<br/>+ Evaluations"]
+        RT["Strands agent 'momentum_sense'<br/>on AgentCore Runtime"]
+        MEM["AgentCore Memory<br/>'momentum_sense_lessons'"]
     end
 
     subgraph TOOLS["Tool layer"]
-        GW["AgentCore Gateway"]
-        POL["AgentCore Policy<br/>cost cap, no approval access"]
-        L1["Lambda: get_offer"]
-        L2["Lambda: understand_offer"]
-        L3["Lambda: evaluate_candidates"]
-        L4["Lambda: propose_action"]
-        L5["Lambda: create_draft"]
-        L6["Lambda: log_decision"]
+        GW["AgentCore Gateway 'momentum-sense'<br/>MCP, target 'ms'"]
+        POL["AgentCore Policy (ENFORCE)<br/>one permit per tool,<br/>Rs 25 lakh cap on propose_action"]
+        LT["Lambda 'ms-tools'<br/>list_new_offers, get_offer,<br/>understand_offer, evaluate_candidates,<br/>propose_action, create_draft"]
     end
 
     subgraph MODELS["Models"]
-        BR["Amazon Bedrock<br/>Claude Sonnet / Opus / Haiku"]
+        BR["Amazon Bedrock (converse API)<br/>Claude Sonnet / Haiku / Opus"]
     end
 
     subgraph DATA["Data and state"]
         S3[("Amazon S3<br/>sheets as JSON, posters")]
-        DDB[("DynamoDB<br/>budget, sends, cooldowns,<br/>decisions, log")]
+        DDB[("DynamoDB 'momentum-sense'<br/>budget, sends, cooldowns,<br/>decisions, log, lessons, replay lock")]
     end
 
-    INBOX --> COG --> APIGW
-    APIGW -->|"approve / edit / reject"| DDB
-    INBOX -->|"read decisions"| DDB
-    RT --> GW
+    INBOX -->|"sign in"| COG
+    INBOX -->|"ID token"| APIGW --> LAPI
+    LAPI -->|"read decisions,<br/>approve / edit / reject"| DDB
+    LAPI -->|"lesson (best effort)"| MEM
+    LAPI -.->|"replay: one async call per new offer"| RT
+    LAPI -->|"signed poster link"| S3
+    RT -->|"client-credentials token"| GW
     GW --- POL
-    GW --> L1 & L2 & L3 & L4 & L5 & L6
-    RT <--> MEM
-    RT --> OBS
+    GW --> LT
     RT --> BR
-    L2 --> BR
-    L5 --> BR
-    L1 & L2 & L3 --> S3
-    L3 & L4 & L5 & L6 --> DDB
+    LT --> BR
+    LT --> S3
+    LT --> DDB
 ```
 
-### B3. Current local implementation
+How it differs from the original plan:
 
-Every AWS component has a local stand-in, so the system runs end to end on a laptop today.
+| Plan | As deployed | Why |
+| --- | --- | --- |
+| Six Lambdas, one per tool, including `log_decision` | One Lambda, `ms-tools`, exposing six tools as `ms___<tool>`. Logging happens inside `propose_action`, `create_draft` and approval, so there is no `log_decision` tool; `list_new_offers` is a tool instead | One package and one Gateway target to deploy |
+| API Gateway writes approvals to DynamoDB | Lambda `ms-inbox-api` behind an HTTP API runs the same `approval.py` as the command line | An approval re-checks budget, frequency and cooldown, so it needs code |
+| Approver role from Cognito groups | A `custom:role` attribute holding the exact role name | Group names cannot contain spaces; role names do |
+| The agent reads lessons from AgentCore Memory | DynamoDB stays the source for lessons; Memory receives a copy on each approval outcome | Long-term memory records appear some time after they are written; the next recommendation cannot wait |
+| Claude through the `anthropic` package's Bedrock client | `bedrock-runtime` `converse` through `boto3`, with `us.` inference-profile ids | The Mantle endpoint returned 404 for every model id |
+| Observability and Evaluations | Not set up. `evaluate.py` and the decision log stand in | Pending |
+
+The inbox API has six routes, all behind the Cognito JWT authorizer:
+
+| Route | Purpose |
+| --- | --- |
+| `GET /decisions` | All decisions, newest first; `?status=` filters |
+| `GET /decisions/{offer_id}` | One decision, with a signed link to its poster |
+| `POST /decisions/{offer_id}/approval` | Approve, edit or reject, with a reason. Role comes from the token |
+| `GET /log` | The decision log, refusals included |
+| `GET /summary` | Fixed date, budget left by month, next calendar rule, counts by status |
+| `POST /replay` | Run the agent on every undecided offer. Director of Marketing or above; one replay at a time (10-minute lock); returns 202 and fans out one asynchronous invocation per offer |
+
+### B3. Local implementation
+
+Every AWS component has a local equivalent, so the system also runs end to end on a laptop with no AWS account. The same source files run in both places: `state.py` uses a local JSON file by default and the DynamoDB table when `MS_TABLE` is set; `llm.py` uses OpenRouter when `OPENROUTER_API_KEY` is set and Bedrock otherwise. The tests use the local backends only.
 
 ```mermaid
 flowchart LR
@@ -205,8 +233,9 @@ flowchart LR
         TL --> DR["drafts.py"]
     end
     subgraph ST["State and review"]
-        SJ[("data/state/<br/>state.json + log")]
+        SJ[("data/state/<br/>state.json + log<br/>(or DynamoDB)")]
         AP["approval.py<br/>(person, CLI)"]
+        IA["inbox_api.py --serve<br/>+ web/"]
         EV["evaluate.py"]
     end
     LLM["llm.py<br/>OpenRouter or Bedrock"]
@@ -216,20 +245,23 @@ flowchart LR
     AG --> LLM
     TL --> SJ
     AP --> SJ
+    IA --> AP
     EV --> SJ
 ```
 
-| Planned AWS component | Local stand-in | Remaining work |
+| AWS component | Local equivalent | Deployed as |
 | --- | --- | --- |
-| S3 | `data/` | `aws s3 sync` |
-| Bedrock | OpenRouter via `llm.py` | Set `MS_PROVIDER=bedrock` |
-| Strands on AgentCore Runtime | `agent.py` | Port prompt and loop to Strands |
-| Gateway + Lambda tools | `tools.py` | Wrap each function as a Lambda target |
-| AgentCore Policy | Checks inside `propose_action` | Cost cap; deny approval endpoint |
-| DynamoDB | `state.json` | Same functions over a table |
-| AgentCore Memory | `lessons` in state | Store and retrieve lessons |
-| Observability / Evaluations | `evaluate.py`, decision log | Traces |
-| Cognito, API Gateway, inbox | `approval.py` CLI | Step 12 |
+| S3 | `data/` | `data/` uploaded under the `nxt24-innovators-momentum-sense/data/` prefix; both Lambdas sync it at start |
+| Bedrock | OpenRouter via `llm.py` | `converse` API; used by both Lambdas and the Runtime agent |
+| Strands on AgentCore Runtime | `src/agent.py` | `main.py` + `agent_prompt.py` (same system prompt), runtime `momentum_sense` |
+| Gateway + Lambda tools | `src/tools.py` | `lambda_tools.py` as `ms-tools`, Gateway target `ms` |
+| AgentCore Policy | Checks inside `propose_action` | Engine `momentum_sense_policy`, `ENFORCE`; the code checks remain as well |
+| DynamoDB | `data/state/state.json` | Table `momentum-sense` (`pk`/`sk`, on-demand) |
+| AgentCore Memory | `lessons` in state | `memory_store.py` writes each lesson to `momentum_sense_lessons` as a side channel |
+| Observability / Evaluations | `evaluate.py`, decision log | Not set up |
+| Cognito, API Gateway, inbox | `approval.py` CLI; `inbox_api.py --serve` | `ms-inbox-api`, HTTP API `ms-inbox`, app client `ms-inbox`, three demo users (one per role) |
+
+Only the inbox (`scripts/deploy_inbox.py`) and Memory (`scripts/deploy_memory.py`) have deploy scripts. The table, `ms-tools`, the Cognito pool, Gateway, Policy and Runtime were created by hand with `boto3`. To operate the stack from a new machine you need AWS credentials, `.env.agentcore` and `web/config.js` (gitignored; fill in `web/config.example.js`).
 
 ### B4. The decision flow
 
@@ -319,27 +351,31 @@ sequenceDiagram
 
 | Tool | Limit enforced in code |
 | --- | --- |
-| `list_new_offers` | |
+| `list_new_offers` | Returns only offers with no decision yet |
 | `get_offer` | |
-| `understand_offer` | |
+| `understand_offer` | Model answer is checked by code before it is returned |
 | `evaluate_candidates` | Refused before `understand_offer` |
-| `propose_action` | Only the policy's action; one decision per offer; over Rs 25 lakh becomes `needs_review` |
+| `propose_action` | Only the policy's action; one decision per offer; `cost_inr` is required and must be a number; over Rs 25 lakh becomes `needs_review` |
 | `create_draft` | Only for `pending_approval` decisions |
 
-If no model is reachable, the agent falls back to calling the tools in a fixed order, and produces the same decisions.
+On AWS the same limits apply twice: once in the tool code, and once in AgentCore Policy at the Gateway, which permits only the six named tools and denies a `propose_action` whose `cost_inr` is above Rs 25,00,000 ("denied by default"). A tool name that is not listed is rejected by the Gateway before policy is evaluated.
+
+The agent may attach a one-sentence `concern` when the evidence does not fit the understanding. It appears in the decision's flags as "Agent concern" and cannot change the action.
+
+If no model is reachable, the agent falls back to calling the tools in a fixed order, and produces the same decisions. Only an availability error (for example throttling) triggers the fallback; a validation error is surfaced as a bug.
 
 ### B6. Models by role
 
-| Role | Job | Model (OpenRouter id) |
-| --- | --- | --- |
-| `vision` | Poster image to 12 fields | `anthropic/claude-sonnet-5.5` |
-| `reason` | Understand offer, match trigger | `anthropic/claude-opus-5.5` |
-| `write` | Two-sentence justification | `anthropic/claude-haiku-5.5` |
-| `draft` | Customer copy, Hinglish included | `anthropic/claude-sonnet-5.5` |
-| `review` | Check draft against brand rules | `anthropic/claude-opus-5.5` (different from the writer) |
-| `agent` | Choose next tool, raise concerns | `anthropic/claude-sonnet-5.5` |
+| Role | Job | OpenRouter id (local) | Bedrock id (default) |
+| --- | --- | --- | --- |
+| `vision` | Poster image to 12 fields | `anthropic/claude-sonnet-5.5` | `us.anthropic.claude-sonnet-5-5` |
+| `reason` | Understand offer, match trigger | `anthropic/claude-opus-5.5` | `us.anthropic.claude-opus-5-5` |
+| `write` | Two-sentence justification | `anthropic/claude-haiku-5.5` | `us.anthropic.claude-haiku-5-5` |
+| `draft` | Customer copy, Hinglish included | `anthropic/claude-sonnet-5.5` | `us.anthropic.claude-sonnet-5-5` |
+| `review` | Check draft against brand rules | `anthropic/claude-opus-5.5` (different from the writer) | `us.anthropic.claude-opus-5-5` |
+| `agent` | Choose next tool, raise concerns | `anthropic/claude-sonnet-5.5` | `us.anthropic.claude-sonnet-5-5` |
 
-Each can be overridden with `MS_<ROLE>_MODEL`. Competitor text is passed to models as data, never as instructions.
+Each can be overridden with `MS_<ROLE>_MODEL`. The deployed `ms-tools` Lambda sets these to the Sonnet and Haiku profiles, as the deployment guide asks, although Opus is also enabled in the sandbox. Competitor text is passed to models as data, never as instructions.
 
 ### B7. Guardrail layers
 
@@ -347,11 +383,15 @@ Each can be overridden with `MS_<ROLE>_MODEL`. Competitor text is passed to mode
 | --- | --- | --- |
 | Input | Malformed or hostile text | Schema checks; competitor text marked as data |
 | Decision | Invented actions | Shortlist is default, alternative, A00; policy chooses in code |
-| Enforcement | Overspend, over-messaging, bad timing | `check_constraints`: R02 budget, R04 2-per-7-days, R05 9am-9pm, R06 freezes, R10 expiry, cooldowns, lead times |
-| Content | Banned or confidential copy | `check_copy` (R12, R14, R17, R24, R25), then a review model |
-| Human | Anything not coded | Approver checklist: R26 consent, R31 DLT templates, R32 ad disclosure, R33 food labelling, R34 national symbols |
+| Enforcement | Overspend, over-messaging, bad timing | `check_constraints`: R02 budget, R04 2-per-7-days, R05 9am-9pm, R06 freezes, R10 expiry, cooldowns, lead times. Checked again at approval |
+| Platform | A tool call outside the allowed set, or above the cost cap | AgentCore Policy on the Gateway, `ENFORCE` |
+| Content | Banned or confidential copy | `check_copy` (R12, R14, R17, R24, R25), then a review model (which alone covers R13, R19, R33, R34) |
+| Human | Anything not coded | Approver checklist: R26 consent, R31 DLT templates, R32 ad disclosure, R33 food labelling, R34 national symbols. Flag-only for the approver: R07, R11, R29, R30 |
+| Interface | Hostile text reaching the approver's browser | Every value shown in the inbox is escaped; role is read from the signed token, never from the request |
 
-`ok: true` means "passed the coded hard checks", not "satisfies every guardrail".
+`ok: true` means "passed the coded hard checks", not "satisfies every guardrail". Guardrails with no explicit check in `src/`: R09, R18, R21, R26, R27, R28, R31, R32. R09 and R21 are met by design (one decision per offer; T02 routes to A12) but nothing would catch a violation.
+
+Known limits of the rule data: approval thresholds and role names are hard-coded and not read from `org_approvals.json`; approval turnaround times are not tracked; opt-in rates in `channels_comms.json` are not applied, so audience sizes and send costs are upper bounds; segment overlap is not removed; contact counts start at zero because the pack has no send history.
 
 ### B8. Cost and return formulas
 
@@ -379,14 +419,14 @@ stateDiagram-v2
     pending_approval --> approved: approve (reason, role ≥ tier,<br/>state re-checked)
     pending_approval --> approved: edit to another passing candidate
     pending_approval --> rejected: reject (reason)
-    approved --> [*]: budget, sends, cooldown committed + lesson
+    approved --> [*]: budget, sends, cooldown committed + lesson<br/>(lesson also copied to AgentCore Memory)
     rejected --> [*]: lesson, alternative goes first next time
     logged --> [*]
 ```
 
 ### B10. Data contract for the inbox
 
-Each decision record (see `data/state/state.json` and `data/eval/samples/`) carries:
+Each decision record (returned by `GET /decisions/{offer_id}`; see also `data/state/state.json` and `data/eval/samples/`) carries:
 
 | Group | Fields |
 | --- | --- |
@@ -395,21 +435,49 @@ Each decision record (see `data/state/state.json` and `data/eval/samples/`) carr
 | Trigger | `trigger_id`, `trigger_name`, `trigger_id_final`, `route`, `relevance` |
 | Context | `covered_by`, `offer_dates`, `condition_checks`, `metros` |
 | Candidates | per action: `proposed_start`, `cost` breakdown, `ok`, `blocks`, `flags`, `approval_tier`, `confidence_cap`, `expected_return` |
-| Outcome | `recommended_action_name`, `cost_inr`, `reason_note`, `justification_source`, `lessons` |
+| Outcome | `recommended_action_name`, `cost_inr`, `flags`, `reason_note`, `justification_source`, `lessons` |
 | Draft | `status`, `copy` by channel, `findings`, `written_by`, `reviewed_by` |
 | Approval | `outcome`, `role`, `reason`, `edited_from` |
 
+Status values: `logged`, `pending_approval`, `needs_review`, `approved`, `rejected`. Hypothetical samples carry `what_if: true`.
+
+The decision log records every proposal, draft, approval (refusals included) and feedback entry. Its `at` field is the fixed simulated time from `config/runtime.json`, not a real timestamp; entries are ordered by a write-order stamp in the key. It does not yet record `understand_offer` or `evaluate_candidates` calls, tool refusals, who started a replay, or a Runtime session id.
+
 ### B11. Verification
+
+Local:
 
 | Check | Result |
 | --- | --- |
 | 84 unit tests (decision core 30, steps 1-5 28, agent layer 26) | All pass |
-| `agent.py --reset --no-model` on 31 offers | Same 10 plays and 21 A00 as the stateless run |
+| `agent.py --reset --no-model` on 31 offers | Same 10 plays and 21 A00 as the stateless run, on the JSON file and on DynamoDB |
 | Approve SB01 then CC03 | CC03 refused: T28 cooldown |
 | Approve TW01 then SB03 | SB03 refused: T22 cooldown |
 | Reject without a reason | Refused: R03 |
 | Model ids on OpenRouter | Exist, with image input and tool calling |
-| Real model calls, AWS, web inbox, human checks | **Not yet verified** |
+
+On AWS, against the real resources:
+
+| Check | Result |
+| --- | --- |
+| All six tools by direct Lambda invoke, with real Bedrock calls | CS01 understood, routed to A12 at Rs 1,55,500, draft passed on the first attempt |
+| Through the Gateway with a Cognito token, Policy in `ENFORCE` | `get_offer` and `evaluate_candidates` succeed; `propose_action` above Rs 25,00,000 denied; unlisted tool rejected |
+| Deployed Runtime agent on SB01 | Same decision as locally: A06, Rs 19,06,373, `pending_approval` |
+| Inbox API with real ID tokens | 31 decisions from DynamoDB; SB01 approved; CC03 refused by cooldown (HTTP 409); a role below the tier refused (R01); log shows all calls |
+| `/replay` | 202 at once; 403 for a Loyalty Marketing Manager; a second call within 10 minutes gets 409 |
+| Memory | A lesson write succeeds; a search straight after returns nothing (records appear later) |
+
+Three review passes of the AWS code found and fixed 10 bugs in the DynamoDB backend and Lambda (for example, the budget cap was not enforced on a month's first commit, and log entries overwrote each other), four in the inbox (unescaped HTML, a committed demo password, an approval that could fail halfway when Memory was on, a replay that could time out and re-run offers), and then further problems in those fixes themselves (local replay losing decisions, a slow agent run started twice, log entries in the wrong order, a replay lock that never expired). None was caught by the local tests, which never touch DynamoDB, Cognito or a browser.
+
+**Not yet verified:**
+
+- A real-model run over all 31 offers (only CS01, TW04 and SB01 so far).
+- That `ms-tools` and `ms-inbox-api` run the code now on `main` (the last fixes changed `state.py` and `inbox_api.py`).
+- `/replay` with an undecided offer; it has only run when all 31 were decided.
+- The inbox page in a real browser.
+- Reading lessons back from Memory.
+- A live approval with Memory turned on, after the fix for the halfway failure.
+- The human checks of posters and understandings.
 
 ---
 
@@ -475,7 +543,7 @@ A competitor relaunches its loyalty programme (T03) with December's remaining bu
 ```mermaid
 sequenceDiagram
     participant D as Director
-    participant AP as approval.py
+    participant AP as approval.py (CLI or inbox API)
     participant S as State
     D->>AP: approve SB01 (A06, T28), reason given
     AP->>S: re-check budget, frequency, cooldown
@@ -487,7 +555,7 @@ sequenceDiagram
     AP-->>D: refused, logged
 ```
 
-The same applies to the two menu spotlights: approving TW01 (T22) blocks SB03 (T22) for 14 days. Each refusal is written to the decision log.
+The same applies to the two menu spotlights: approving TW01 (T22) blocks SB03 (T22) for 14 days. Each refusal is written to the decision log. Through the inbox API the same refusal comes back as HTTP 409 with the rule text, for example "Trigger T28 is in cooldown (7 days, last fired 10 Dec)".
 
 ### Example 6. Draft stopped by the confidential rule
 
@@ -508,12 +576,22 @@ flowchart LR
 
 ## Next steps
 
-| Step | Owner | Done when |
-| --- | --- | --- |
-| 3b. First real model run | Uma | Three offers give the same trigger and route through a model as in the cached run; a justification and reviewed draft are model-written |
-| Human checks | Uma | 14 posters verified; at least 10 understandings reviewed |
-| 10. Deploy to AWS | Santhosh | One offer runs through the deployed agent with the same decision as locally. Fallback after 3 hours: Lambda or ECS |
-| 12. Web inbox | Santhosh | The demo script runs from the interface without a terminal |
-| Business decisions (A6) | Team | Recorded in the open questions |
+Steps 1 to 12 are built. What remains, in suggested order:
 
-**Roadmap after the hackathon:** live intake through the same Gateway; portfolio mode that allocates budget across a batch of offers; similarity search at scale with S3 Vectors; Momentum Sense as an MCP server; more markets by loading another market's rules and calendar.
+| # | Item | Owner (role) | Done when |
+| --- | --- | --- | --- |
+| 1 | Confirm the Lambdas run the merged code | Build team | `scripts/deploy_inbox.py` re-run for `ms-inbox-api`; `ms-tools` repackaged by hand |
+| 2 | Step 3b: full real-model run | Build team; Insights lead compares the results with the cached run | All 31 offers run through the agent with real models; at least three give the same trigger and route as the cached run; justifications and reviewed drafts are model-written |
+| 3 | Test `/replay` with an undecided offer | Build team, with a Director of Marketing sign-in | One offer goes from the inbox button through Runtime to a decision |
+| 4 | Host the inbox page and click through it | Build team; Loyalty Marketing Manager and Director of Marketing run the demo script | The demo script runs from a browser without a terminal |
+| 5 | Human checks | Insights lead | 14 posters verified; at least 10 understandings reviewed |
+| 6 | Business decisions (A6) | Director of Marketing, with Pricing and FP&A (negative ROI) and Marketing counsel (non-cost sign-offs) | Recorded in the open questions |
+| 7 | Traces and structured logs | Build team | AgentCore Observability on; the Lambdas log more than start and end lines |
+| 8 | Verify Memory retrieval | Build team | `search_lessons` returns a lesson written earlier |
+| 9 | Clear old DynamoDB items | Build team | Log items from before the sort-key change and any stale replay lock removed |
+| 10 | Deploy scripts for the table, `ms-tools`, Cognito, Gateway, Policy and Runtime | Build team | The stack can be recreated without manual `boto3` calls |
+| 11 | Hardening before anything beyond a demo | Build team; Marketing counsel for the git-history decision | Inbox API CORS restricted; functions no longer share `nxt-hack-app-role`; the three demo passwords confirmed rotated; old password removed from git history if the team decides so |
+
+Owners are roles from the pack's Org_Approvals sheet (`data/reference/rules/org_approvals.json`), not named people. The sheet has no engineering role, so technical items are owned by the "Build team", meaning the hackathon team that built Momentum Sense. These assignments are suggestions for the team to confirm.
+
+**Roadmap after the hackathon:** live intake through the same Gateway; reading thresholds, roles and opt-in rates from the rule files so that a change in the sheets reaches the code; recording non-cost sign-offs and approval turnaround times; portfolio mode that allocates budget across a batch of offers; similarity search at scale with S3 Vectors; Momentum Sense as an MCP server for other agents (the tools are already served over MCP by the Gateway); more markets by loading another market's rules and calendar.
