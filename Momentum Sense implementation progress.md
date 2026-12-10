@@ -89,7 +89,7 @@ All 14 poster files have `extracted` filled with the 12 fields the empty Posters
 
 ```bash
 .venv/bin/python scripts/extract_posters.py --status
-.venv/bin/python scripts/extract_posters.py --verify PST-01 PST-02 --by "Uma"
+.venv/bin/python scripts/extract_posters.py --verify PST-01 PST-02 --by "Insights lead"
 ```
 
 ## 4. The decision engine
@@ -626,12 +626,14 @@ second immediate call still correctly returned 409, and the lock item's `expires
 | Tests for the agent: no approval tool exists; tools refuse a wrong action, a second decision and an out-of-order call; the cost cap; the loop runs the tools a model asks for; fallback to the fixed order | All pass, with stand-in model replies |
 | Model ids exist on OpenRouter with image input and tool calling | Checked against OpenRouter's public model list on December 10 |
 
-Not verified anywhere: any real model call (OpenRouter or Bedrock), the human checks of posters and understanding, any AWS service and the interface.
+Not verified locally: the human checks of posters and understanding, and a full model run over all 31 offers. The AWS services and the inbox API were verified separately (section 7); what is still unverified there is listed in section 10.
 
 ## 9. Next steps
 
 Steps 1 to 9 and 11 are built, and steps 10 and 12 (AWS deployment and the inbox) are now done too, including
-Memory (order 7). What remains is listed below, in suggested order, with an owner for each.
+Memory (order 7). What remains is listed below, in suggested order, with an owner for each. Section 10
+(Pending work) gives the detail behind each item, and adds the pending work on approvals, rules data and
+the decision log.
 
 Owners are roles from the pack's Org_Approvals sheet (`data/reference/rules/org_approvals.json`), not named
 people. The sheet has no engineering role, so technical items are owned by the "Build team", meaning the
@@ -773,7 +775,74 @@ remaining and next calendar rule. See section 7, order 6 for the API behind it a
 this is verified end to end (section 7, order 6); the page itself was not clicked through in a browser in this
 session (none was available) — its requests are the ones already verified against the live stack.
 
-## 10. Open questions
+## 10. Pending work
+
+As of December 10, 2026, after the `agentcore_implementation` branch was merged into `main`. This section is
+the single list of what is left; where it disagrees with an older "Remaining" column above, this section is
+the current one. Items in the code and rules lists come from reading the code on `main`; the AWS items could
+not be checked against the account from the machine this was written on (no credentials there).
+
+### AWS
+
+| # | Item | Why it is pending |
+| --- | --- | --- |
+| 1 | Confirm `ms-tools` and `ms-inbox-api` run the merged code | The last two fix commits changed `state.py` (in both Lambdas) and `inbox_api.py`. Re-run `scripts/deploy_inbox.py` for the inbox; `ms-tools` has no deploy script and is repackaged by hand |
+| 2 | Run the agent on all 31 offers with real models (step 3b) | Only CS01, TW04 and SB01 have gone through Bedrock; the other decisions come from the no-model run |
+| 3 | Test `/replay` with an undecided offer | Replay has only run when all 31 offers were already decided, so the inbox-to-Runtime path has never done real work |
+| 4 | Traces and structured logs | No OpenTelemetry or AgentCore Observability setup; the Lambdas print nothing, so CloudWatch shows only start and end lines |
+| 5 | Host the inbox page and click through it in a browser | `web/` has only been served locally; no browser test has been done |
+| 6 | Verify Memory retrieval | `write_lesson_event` works; `search_lessons` returned nothing when tested, and nothing reads lessons from Memory |
+| 7 | Clear old DynamoDB items | `LOG` items written before the sort-key change interleave with new ones; an old `REPLAY`/`LOCK` item may remain |
+| 8 | Deploy scripts for orders 1 to 5 | The table, `ms-tools`, the Cognito pool, Gateway, Policy and Runtime were created by hand with boto3; only the inbox and Memory have scripts |
+| 9 | Hardening before anything beyond a demo | Inbox API CORS allows any origin; every function runs as `nxt-hack-app-role`; the old demo password is still in git history (confirm the three passwords were rotated) |
+
+To operate the stack from a new machine, three things are needed that `git pull` does not bring: AWS
+credentials, `.env.agentcore`, and `web/config.js` (copy from the sandbox, or fill in `web/config.example.js`).
+
+### Approvals (`org_approvals.json`)
+
+The three cost tiers and role names match the sheet's approval matrix, and are enforced by code: the tier is
+set in `decision_core.approval_tier`, the agent cannot change it, and `approval.py` refuses a role below the
+tier. Still pending:
+
+- **The file is not read.** Thresholds and role names are hard-coded in `decision_core.py` and `approval.py`;
+  a change to the sheet does not reach the code.
+- **Turnaround times** (4 business hours, 1 business day, 2 business days) are not tracked and nothing escalates.
+- **Non-cost sign-offs** (Legal for points match, Brand and Inclusion for cultural moments, Finance for price
+  communications, Operations for notices, Compliance and Campaign Ops for templates) have no role and no
+  recorded sign-off. They appear only as flags on the card.
+- **"VP Marketing plus Finance"** is two parties in the sheet and one role with one approver in the code.
+
+### Rules data (`data/reference/rules/`)
+
+| File | Read by code | Pending |
+| --- | --- | --- |
+| `budget.json`, `key_dates.json`, `campaign_calendar.json` | Yes | None |
+| `guardrails.json` | Yes, for rule text only | The logic is hard-coded per rule |
+| `org_approvals.json` | No | See above |
+| `channels_comms.json` | No | Opt-in rates are not applied, so audience sizes and send costs are upper bounds; allowed hours are hard-coded |
+
+Guardrails with no check anywhere in `src/`: R09, R18, R21, R26 (consent), R27, R28, R31 (DLT and WhatsApp
+templates), R32. Guardrails checked only by the reviewer model, not by code: R13, R19, R33, R34. Flag-only for
+the approver: R07, R11, R29, R30.
+
+### Decision log
+
+The log records every proposal, draft, approval (refusals included) and feedback entry. Still pending:
+
+- A real timestamp: `at` is the fixed simulated time from `config/runtime.json`.
+- Entries for `understand_offer`, `evaluate_candidates`, tool refusals, and who started a replay.
+- A session or trace id that ties an entry to an agent Runtime session.
+
+### People and decisions
+
+- Check the 14 posters and at least 10 offer understandings.
+- Decide the open questions in section 11: negative modelled ROI, the start-time rule and policy order, the
+  approval and learning rules.
+- Known limits carried forward: segment overlap is not removed, contact counts start at zero, the two A07
+  plays have no draft template, and the pack does not define source tiers 1 to 4.
+
+## 11. Open questions
 
 - [x] Does `budget.json` use the pool name "Reactive play budget" for all three months? Yes.
 - [x] Is there a gross margin figure in Economics? Yes: "Incremental margin assumption on promo visits", 30%. It is used for profit and ROI.
@@ -801,5 +870,6 @@ of the overview (Director of Marketing, Pricing and FP&A, Marketing counsel); cl
 actual browser (Build team, Loyalty Marketing Manager, Director of Marketing), since none was available in
 this session to do that.
 
-**Next:** see the numbered list in section 9 — confirm the deployed Lambdas run the merged code, run step 3b,
-test `/replay`, click through the inbox, then the remaining hardening and housekeeping items.
+**Next:** see the numbered list in section 9, with the detail in section 10 (Pending work) — confirm the
+deployed Lambdas run the merged code, run step 3b on all 31 offers, test `/replay` with an undecided offer,
+click through the inbox, then the remaining hardening and housekeeping items.
