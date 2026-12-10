@@ -1,7 +1,7 @@
 {
   "meta": {
     "source_sheet": "company:README (typed by hand)",
-    "rows": 10,
+    "rows": 11,
     "ingested_at": "2026-12-10",
     "allowed_rules": [
       "confidential",
@@ -24,6 +24,12 @@
       "end": "2026-12-25",
       "name": "Christmas send freeze",
       "rule": "no_sends"
+    },
+    {
+      "start": "2026-12-25",
+      "end": "2026-12-25",
+      "name": "Christmas",
+      "rule": "cultural_event"
     },
     {
       "start": "2027-01-01",

@@ -27,9 +27,9 @@ from collections import Counter
 import argparse, datetime as dt, json, re, sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import llm  # noqa: E402
-from audience import audience_size  # noqa: E402
-from decision_core import DATA, by_id, evaluate_candidates, load, num, sends_messages  # noqa: E402
+import business_time, llm, signoffs  # noqa: E402
+from audience import audience_size, costing_size  # noqa: E402
+from decision_core import DATA, approval_matrix, by_id, evaluate_candidates, load, num, sends_messages  # noqa: E402
 from understand_offer import TZ, now as runtime_now, understand  # noqa: E402
 
 A00 = "A00"
@@ -52,6 +52,10 @@ class Context:
         self.key_dates = load("reference/rules/key_dates.json")
         self.history = load("reference/promotions/campaign_history.json")
         self.gross_margin = gross_margin(load("reference/loyalty/economics.json"))
+        self.channels = load("reference/rules/channels_comms.json")          # allowed hours per channel (R05)
+        self.matrix = approval_matrix()                                       # cost tiers and sign-offs (1.7 Org_Approvals)
+        self.config = json.loads((DATA / "config/runtime.json").read_text(encoding="utf-8"))
+        self.audience_basis = (self.config.get("costing") or {}).get("audience_basis", "segment")
         self.use_model = use_model
         self.understandings = []                        # saved next to results.json
 
@@ -193,21 +197,35 @@ def decide(offer_id, ctx, u=None):
                      "promo_msgs_last_7d": max([ctx.state.promo_messages_last_7d(s, ref) for s in audience["segment_ids"]] or [0])}
             lesson = ctx.state.rejected_default(shown["trigger_id"], shown.get("default_action_id"))
             lessons = [l["text"] for l in ctx.state.lessons_for(shown["trigger_id"])][-5:]
+        when = lambda key: dt.datetime.fromisoformat(u[key]) if u.get(key) else None
         rows = evaluate_candidates(
-            shown, ctx.actions, audience["size"], start_of,
+            shown, ctx.actions, lambda a: costing_size(audience, a, ctx.audience_basis), start_of,
             ctx.now, budget, ctx.key_dates, ctx.guardrails, ctx.history, ctx.gross_margin,
-            segment_id=(audience["segment_ids"] or [None])[0], signal_expiry=expiry, **extra)
+            segment_id=(audience["segment_ids"] or [None])[0], signal_expiry=expiry,
+            channel_rules=ctx.channels, reach=audience.get("reach"), alert=u.get("alert"),
+            optin_deadline=when("optin_deadline"), confirmed_at=when("confirmed_at"), **extra)
     for r in rows:
+        action, start = ctx.actions[r["action_id"]], dt.datetime.fromisoformat(r["proposed_start"])
+        # sign-offs by other parties (approval matrix); one that cannot finish before the first send blocks the action
+        r["required_signoffs"] = signoffs.required(action, shown, start, ctx.key_dates, r["approval_tier"], matrix=ctx.matrix)
+        for s in r["required_signoffs"]:
+            ready = business_time.due(ctx.now, s["turnaround"], ctx.config.get("business_hours"))
+            if ready and ready > start:
+                r["blocks"].append(f"{s['rule']}: {s['party']} needs until {ready:%d %b %H:%M}, after the first send")
+                r["ok"] = False
         if r["action_id"] in (A00, "A17"):
             r["proposed_start"] = None                  # sends nothing
         roi, rpr = r["expected_return"].get("roi_pct"), r["expected_return"].get("revenue_per_cost_rupee")
         if roi is not None and roi < 0:
-            r["flags"].append(f"Modelled ROI {roi}%: past plays of {r['action_id']} returned about Rs {rpr} of revenue per rupee spent; "
-                              f"at a {ctx.gross_margin:.0%} margin it takes Rs {1 / ctx.gross_margin:.2f} to break even inside the play's own window")
+            text = (f"Modelled ROI {roi}%: past plays of {r['action_id']} returned about Rs {rpr} of revenue per rupee spent; "
+                    f"at a {ctx.gross_margin:.0%} margin it takes Rs {1 / ctx.gross_margin:.2f} to break even inside the play's own window")
+            r["flags"].append(text)
+            r["acknowledge"].append({"rule": "ROI", "text": text})
     action_id, reason, note = choose(u, shown or {}, rows, lesson)
     chosen = next((r for r in rows if r["action_id"] == action_id), None) or {
         "action_id": A00, "name": ctx.actions[A00]["name"], "proposed_start": None, "approval_tier": None,
-        "confidence_cap": None, "flags": [], "blocks": [], "cost": {"total_inr": 0}, "expected_return": {}}
+        "confidence_cap": None, "flags": [], "blocks": [], "cost": {"total_inr": 0}, "expected_return": {},
+        "required_signoffs": [], "acknowledge": []}
 
     justification, source = template_justification(u, shown, chosen, reason, note, audience), "template"
     if ctx.use_model and shown:
@@ -236,6 +254,10 @@ def decide(offer_id, ctx, u=None):
         "cost_inr": chosen["cost"]["total_inr"] if acting else 0,
         "approval_tier": chosen.get("approval_tier") if acting else None,
         "confidence": chosen.get("confidence_cap") if acting else None,
+        # what must be on record before approval: sign-offs by other parties, and soft rules to accept by name
+        "signoffs": [signoffs.record(s) for s in chosen.get("required_signoffs", [])] if acting else [],
+        "acknowledge": list(chosen.get("acknowledge", [])) if acting else [],
+        "handoff": "Brand Protection and Comms" if (shown or {}).get("trigger_id") == "T16" else None,     # R18
         "flags": u.get("flags", []),
         "understanding": {"produced_by": u.get("produced_by"), "reviewed_by_human": u.get("reviewed_by_human"),
                           "mechanic": u.get("mechanic"), "terms": u.get("terms"), "trigger_reason": u.get("trigger_reason"),

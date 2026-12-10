@@ -20,7 +20,23 @@
     "media_budget_actions": [
       "A05",
       "A08"
+    ],
+    "audience_basis": "segment"
+  },
+  "business_hours": {
+    "start": "09:30",
+    "end": "18:30",
+    "weekdays": [
+      0,
+      1,
+      2,
+      3,
+      4
     ]
+  },
+  "holdout_pct": 10,
+  "frequency": {
+    "seed_from_calendar": false
   },
   "budget_pool": "Reactive play budget",
   "fallback_action_id": "A00"

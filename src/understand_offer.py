@@ -57,7 +57,10 @@ Return JSON in exactly this shape:
   "trigger_reason": "one sentence",
   "condition_fields": {{}},
   "covered_by_campaign_id": null,
-  "relevance": {{"level": "high | medium | low", "reason": "one sentence"}}
+  "relevance": {{"level": "high | medium | low", "reason": "one sentence"}},
+  "alert": null,
+  "optin_deadline": null,
+  "confirmed_at": null
 }}
 
 Rules:
@@ -68,6 +71,10 @@ Rules:
   code checks the numbers. condition_fields: the values of the trigger's condition_json keys as this offer shows them.
 - covered_by_campaign_id: the id of a Roast Republic calendar campaign that already answers this offer in the same
   window and audience (for example a baseline 2X points weekend on the same dates), else null.
+- alert: only for an official weather alert, {{"official": true, "level": "...", "pin_codes": ["..."]}} taken from the
+  source; otherwise null. optin_deadline: an ISO date-time by which a partner promotion must be joined, if a source
+  states one. confirmed_at: an ISO date-time at which Operations confirmed an incident, if a source states one.
+  Null for all three unless a source states them. Never guess.
 - relevance: how much a response could matter to Roast Republic members. Low for routine, narrow or delivery-only
   offers, standing benefits that are not new, and teasers with no terms."""
 
@@ -213,8 +220,22 @@ def check_understanding(doc, offer, posters, triggers, calendar, at):
     # 2. evidence (R08): a competitor's own email, SMS or WhatsApp is Tier 1 -> else T27
     tier = 1 if set(offer["channels"]) <= OWN_CHANNELS else 3
     ok = evidence_ok(T[out["trigger_id"]], tier, n_sources=offer["n_channels"])
+    # R09: several reports of one event are one signal; one is kept as primary and the rest recorded as corroboration.
+    # Every source in the pack is Tier 1, so the earliest listed is primary.
     out["evidence"] = {"tier": tier, "ok": ok, "signal_ids": offer["signal_ids"], "poster_ids": offer["poster_ids"],
-                       "n_channels": offer["n_channels"], "channels": offer["channels"]}
+                       "n_channels": offer["n_channels"], "channels": offer["channels"],
+                       "primary_signal_id": (offer["signal_ids"] or [None])[0],
+                       "corroborating_signal_ids": offer["signal_ids"][1:]}
+    # facts R19, R27 and R28 need; absent means not confirmed, and code then blocks the action that depends on them
+    alert = answer.get("alert")
+    out["alert"] = alert if isinstance(alert, dict) and tier == 1 else None
+    for f in ("optin_deadline", "confirmed_at"):
+        try:
+            value = dt.datetime.fromisoformat(str(answer.get(f))) if answer.get(f) else None
+            out[f] = (value if value.tzinfo else value.replace(tzinfo=TZ)).isoformat() if value else None
+        except ValueError:
+            out[f] = None
+            out["flags"].append(f"{f} from the model is not a date-time; ignored")
     if not ok and out["route"] is None:
         out["trigger_id"], out["route"] = "T27", "evidence"
 

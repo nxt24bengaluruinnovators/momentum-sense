@@ -89,7 +89,7 @@ All 14 poster files have `extracted` filled with the 12 fields the empty Posters
 
 ```bash
 .venv/bin/python scripts/extract_posters.py --status
-.venv/bin/python scripts/extract_posters.py --verify PST-01 PST-02 --by "Uma"
+.venv/bin/python scripts/extract_posters.py --verify PST-01 PST-02 --by "Insights lead"
 ```
 
 ## 4. The decision engine
@@ -626,14 +626,33 @@ second immediate call still correctly returned 409, and the lock item's `expires
 | Tests for the agent: no approval tool exists; tools refuse a wrong action, a second decision and an out-of-order call; the cost cap; the loop runs the tools a model asks for; fallback to the fixed order | All pass, with stand-in model replies |
 | Model ids exist on OpenRouter with image input and tool calling | Checked against OpenRouter's public model list on December 10 |
 
-Not verified anywhere: any real model call (OpenRouter or Bedrock), the human checks of posters and understanding, any AWS service and the interface.
+Not verified locally: the human checks of posters and understanding, and a full model run over all 31 offers. The AWS services and the inbox API were verified separately (section 7); what is still unverified there is listed in section 10.
 
 ## 9. Next steps
 
 Steps 1 to 9 and 11 are built, and steps 10 and 12 (AWS deployment and the inbox) are now done too, including
-Memory (order 7). What remains is the first real model run (step 3b) and the human checks.
+Memory (order 7). What remains is listed below, in suggested order, with an owner for each. Section 10
+(Pending work) gives the detail behind each item, and adds the pending work on approvals, rules data and
+the decision log.
 
-Suggested owners: Uma for the human checks and step 3b.
+Owners are roles from the pack's Org_Approvals sheet (`data/reference/rules/org_approvals.json`), not named
+people. The sheet has no engineering role, so technical items are owned by the "Build team", meaning the
+hackathon team that built Momentum Sense. These assignments are suggestions for the team to confirm, matching
+the table in the [overview document](./Momentum%20Sense%20business%20and%20technical%20overview.md#next-steps).
+
+| # | Item | Owner (role) | Done when |
+| --- | --- | --- | --- |
+| 1 | Confirm the Lambdas run the merged code | Build team | `scripts/deploy_inbox.py` re-run for `ms-inbox-api`; `ms-tools` repackaged by hand |
+| 2 | Step 3b: full real-model run | Build team; Insights lead compares the results with the cached run | All 31 offers run through the agent with real models; at least three give the same trigger and route as the cached run; justifications and reviewed drafts are model-written |
+| 3 | Test `/replay` with an undecided offer | Build team, with a Director of Marketing sign-in | One offer goes from the inbox button through Runtime to a decision |
+| 4 | Host the inbox page and click through it | Build team; Loyalty Marketing Manager and Director of Marketing run the demo script | The demo script runs from a browser without a terminal |
+| 5 | Human checks | Insights lead | 14 posters verified; at least 10 understandings reviewed |
+| 6 | Business decisions (A6 in the overview) | Director of Marketing, with Pricing and FP&A (negative ROI) and Marketing counsel (non-cost sign-offs) | Recorded in the open questions |
+| 7 | Traces and structured logs | Build team | AgentCore Observability on; the Lambdas log more than start and end lines |
+| 8 | Verify Memory retrieval | Build team | `search_lessons` returns a lesson written earlier |
+| 9 | Clear old DynamoDB items | Build team | Log items from before the sort-key change and any stale replay lock removed |
+| 10 | Deploy scripts for the table, `ms-tools`, Cognito, Gateway, Policy and Runtime | Build team | The stack can be recreated without manual `boto3` calls |
+| 11 | Hardening before anything beyond a demo | Build team; Marketing counsel for the git-history decision | Inbox API CORS restricted; functions no longer share `nxt-hack-app-role`; the three demo passwords confirmed rotated; old password removed from git history if the team decides so |
 
 ### Done: steps 1 to 5
 
@@ -756,7 +775,78 @@ remaining and next calendar rule. See section 7, order 6 for the API behind it a
 this is verified end to end (section 7, order 6); the page itself was not clicked through in a browser in this
 session (none was available) — its requests are the ones already verified against the live stack.
 
-## 10. Open questions
+## 10. Pending work
+
+As of December 10, 2026, after the `agentcore_implementation` branch was merged into `main`. This section is
+the single list of what is left; where it disagrees with an older "Remaining" column above, this section is
+the current one. Items in the code and rules lists come from reading the code on `main`; the AWS items could
+not be checked against the account from the machine this was written on (no credentials there).
+
+### AWS
+
+| # | Item | Why it is pending |
+| --- | --- | --- |
+| 1 | Confirm `ms-tools` and `ms-inbox-api` run the merged code | The last two fix commits changed `state.py` (in both Lambdas) and `inbox_api.py`. Re-run `scripts/deploy_inbox.py` for the inbox; `ms-tools` has no deploy script and is repackaged by hand |
+| 2 | Run the agent on all 31 offers with real models (step 3b) | Only CS01, TW04 and SB01 have gone through Bedrock; the other decisions come from the no-model run |
+| 3 | Test `/replay` with an undecided offer | Replay has only run when all 31 offers were already decided, so the inbox-to-Runtime path has never done real work |
+| 4 | Traces and structured logs | No OpenTelemetry or AgentCore Observability setup; the Lambdas print nothing, so CloudWatch shows only start and end lines |
+| 5 | Host the inbox page and click through it in a browser | `web/` has only been served locally; no browser test has been done |
+| 6 | Verify Memory retrieval | `write_lesson_event` works; `search_lessons` returned nothing when tested, and nothing reads lessons from Memory |
+| 7 | Clear old DynamoDB items | `LOG` items written before the sort-key change interleave with new ones; an old `REPLAY`/`LOCK` item may remain |
+| 8 | Deploy scripts for orders 1 to 5 | The table, `ms-tools`, the Cognito pool, Gateway, Policy and Runtime were created by hand with boto3; only the inbox and Memory have scripts |
+| 9 | Hardening before anything beyond a demo | Inbox API CORS allows any origin; every function runs as `nxt-hack-app-role`; the old demo password is still in git history (confirm the three passwords were rotated) |
+
+To operate the stack from a new machine, three things are needed that `git pull` does not bring: AWS
+credentials, `.env.agentcore`, and `web/config.js` (copy from the sandbox, or fill in `web/config.example.js`).
+
+### Approvals (`org_approvals.json`)
+
+**Update:** the four items below are now built locally; see section 12. They are still pending on AWS.
+
+The three cost tiers and role names match the sheet's approval matrix, and are enforced by code: the tier is
+set in `decision_core.approval_tier`, the agent cannot change it, and `approval.py` refuses a role below the
+tier. Still pending:
+
+- **The file is not read.** Thresholds and role names are hard-coded in `decision_core.py` and `approval.py`;
+  a change to the sheet does not reach the code.
+- **Turnaround times** (4 business hours, 1 business day, 2 business days) are not tracked and nothing escalates.
+- **Non-cost sign-offs** (Legal for points match, Brand and Inclusion for cultural moments, Finance for price
+  communications, Operations for notices, Compliance and Campaign Ops for templates) have no role and no
+  recorded sign-off. They appear only as flags on the card.
+- **"VP Marketing plus Finance"** is two parties in the sheet and one role with one approver in the code.
+
+### Rules data (`data/reference/rules/`)
+
+**Update:** `org_approvals.json` (through `approval_matrix.json`) and the allowed hours in `channels_comms.json` are now read, and most of the guardrails listed below have a code check locally; see section 12. R32 and R33 still have none.
+
+| File | Read by code | Pending |
+| --- | --- | --- |
+| `budget.json`, `key_dates.json`, `campaign_calendar.json` | Yes | None |
+| `guardrails.json` | Yes, for rule text only | The logic is hard-coded per rule |
+| `org_approvals.json` | No | See above |
+| `channels_comms.json` | No | Opt-in rates are not applied, so audience sizes and send costs are upper bounds; allowed hours are hard-coded |
+
+Guardrails with no check anywhere in `src/`: R09, R18, R21, R26 (consent), R27, R28, R31 (DLT and WhatsApp
+templates), R32. Guardrails checked only by the reviewer model, not by code: R13, R19, R33, R34. Flag-only for
+the approver: R07, R11, R29, R30.
+
+### Decision log
+
+The log records every proposal, draft, approval (refusals included) and feedback entry. Still pending:
+
+- A real timestamp: `at` is the fixed simulated time from `config/runtime.json`.
+- Entries for `understand_offer`, `evaluate_candidates`, tool refusals, and who started a replay.
+- A session or trace id that ties an entry to an agent Runtime session.
+
+### People and decisions
+
+- Check the 14 posters and at least 10 offer understandings.
+- Decide the open questions in section 11: negative modelled ROI, the start-time rule and policy order, the
+  approval and learning rules.
+- Known limits carried forward: segment overlap is not removed, contact counts start at zero, the two A07
+  plays have no draft template, and the pack does not define source tiers 1 to 4.
+
+## 11. Open questions
 
 - [x] Does `budget.json` use the pool name "Reactive play budget" for all three months? Yes.
 - [x] Is there a gross margin figure in Economics? Yes: "Incremental margin assumption on promo visits", 30%. It is used for profit and ROI.
@@ -769,17 +859,414 @@ session (none was available) — its requests are the ones already verified agai
 - [ ] Does the team agree with the start-time rule and the policy order in "Done: steps 1 to 5"?
 - [ ] What are the judging criteria?
 
+## 12. Constraint harness: build log
+
+December 10, 2026. Work packages WP1 to WP8 of the [constraints implementation guide](./Momentum%20Sense%20constraints%20implementation%20guide.md)
+are built and tested **locally**. Nothing in this section has been deployed or run against the AWS account; the AWS
+steps are listed at the end. Where sections 7 and 10 above say a constraint is not enforced, this section is the
+current one for the local code.
+
+### What was built
+
+| # | Package | What now happens in code | Files |
+| --- | --- | --- | --- |
+| WP1 | Approval matrix from data | `build_json.py` writes `reference/rules/approval_matrix.json` from the second table in 1.7 Org_Approvals (3 cost tiers, 5 sign-off rows, turnarounds parsed). Tiers, role names and the agent's cost cap are read from it; nothing is a literal any more. The build fails on a cost row it cannot read | `scripts/build_json.py`, `decision_core.py`, `approval.py`, `tools.py` |
+| WP2 | Sign-offs | `signoffs.required()` derives which other parties must sign (Legal, Brand and Inclusion, Finance, Operations, Compliance and Campaign Ops, Customer Care). `approval.sign_off()` records one, by a role allowed for that party only. `approve()` refuses approve and edit until all are signed. A template sign-off stores a hash of the copy and lapses if the copy changes | `signoffs.py` (new), `approval.py`, `run_offer.py`, `tools.py` |
+| WP3 | Acknowledgements | R29, R30 and negative modelled ROI are returned as `acknowledge`. `approve()` refuses until the approver names each one; the names are stored on the approval and in the log | `decision_core.py`, `run_offer.py`, `approval.py` |
+| WP4 | Turnaround | Each proposal stores `approval_due_at`, a `due_at` per sign-off and `latest_approval_at`. A sign-off that cannot finish before the first send blocks the action. The inbox works out `overdue` and `escalate_to` when a decision is read | `business_time.py` (new), `run_offer.py`, `tools.py`, `inbox_api.py` |
+| WP5 | Reach, consent, holdout | The audience carries opted-in `reach` per channel, a 10% `holdout`, `send_size` and `consent_basis`. Size is capped at all active members. R26 blocks a messaging play with no consented reach. R07 is checked at approval. R05 hours are read per channel from `channels_comms.json` | `audience.py`, `decision_core.py`, `approval.py` |
+| WP6 | Frequency cap inputs | A send to S01 counts against every segment. Other pending plays on the same segment within 7 days must be acknowledged (R04). Sends can be seeded from our own calendar, behind a setting that is off | `state.py`, `approval.py`, `audience.py`, `tools.py` |
+| WP7 | Route and copy rules | T16, T17, T26 and T32 can never take a promotional action (R18, R13). No loyalty offer in reply to a price cut (R21). A09 needs a confirmed official alert (R19). Partner opt-in deadline (R27). Notice within 24 hours (R28). Copy checks for R13, R21, R28 and R34. The agent cannot state more confidence than the cap (R11). Evidence records a primary source (R09) | `decision_core.py`, `understand_offer.py`, `tools.py`, `drafts.py` |
+| WP8 | Tests on the DynamoDB backend | Every state and approval test runs twice: on the local JSON store and on a DynamoDB table mocked by `moto`. Decisions carry a `version`; a save is refused if someone else wrote first | `tests/conftest.py` (new), `tests/test_harness.py` (new), `state.py` |
+
+The inbox API has one new route, `POST /decisions/{offer_id}/signoffs/{signoff_id}`, and the approval route takes
+`acknowledged`. The page (`web/app.js`) shows the sign-off checklist, tick boxes for the soft rules, due times and an
+overdue marker. The agent's tool list is unchanged: six tools, with no tool for a sign-off or an acknowledgement.
+
+From the command line:
+
+```bash
+.venv/bin/python src/approval.py CS01 sign finance_price --by "Finance" --role "Pricing and FP&A" --note "no price claim"
+.venv/bin/python src/approval.py CS01 approve --by "Manager" --role "Loyalty Marketing Manager" --reason "fits the plan" --ack ROI
+```
+
+### Verification (local only)
+
+| Check | Result |
+| --- | --- |
+| `.venv/bin/python -m pytest -q` | 197 passed, 1 skipped (the skip is a DynamoDB-only test on its JSON run). 98 test functions; those using state run on both backends |
+| The 31 decisions, before and after | Unchanged: same action, reason, cost, tier, start, audience size and draft status for every offer. Still 21 A00, 4 A06, 4 A12, 2 A07 and Rs 62,20,141; SB01 is still A06 at Rs 19,06,373 |
+| `node --check web/app.js` | Parses. The page was **not** opened in a browser |
+| `build_json.py` | Rebuilt `data/`. Only `approval_matrix.json` (new), `key_dates.json`, `config/runtime.json` and the manifest changed |
+
+What the 10 recommended plays now need before approval:
+
+| Offer | Action | Sign-offs | Soft rules to accept |
+| --- | --- | --- | --- |
+| SB01 | A06 | Brand and Inclusion; Compliance and Campaign Ops (templates) | ROI |
+| CC03 | A06 | Compliance and Campaign Ops (templates) | R29, ROI |
+| CH01 | A06 | Brand and Inclusion; Compliance and Campaign Ops (templates) | ROI |
+| CS04 | A06 | Compliance and Campaign Ops (templates) | R29, ROI |
+| TW03 | A12 | Brand and Inclusion; Finance (price) | ROI |
+| CS01 | A12 | Finance (price) | ROI |
+| CS02 | A12 | Brand and Inclusion; Finance (price) | ROI |
+| CH03 | A12 | Finance (price) | R29, ROI |
+| TW01, SB03 | A07 | None | None |
+
+Plays that both message the same segment within 7 days of each other also need R04 acknowledged while both are pending.
+
+**One bug found by running the old tests on DynamoDB for the first time.** `State.commit_budget` called without
+budget rows treated the month's limit as zero on DynamoDB and refused every amount, while the local store accepted
+it. The approval path always passes the rows, so no approval was affected. It now reads the budget sheet itself.
+
+### Settings added, and what they would change
+
+All three are in `config/runtime.json` and default to today's behaviour.
+
+| Setting | Default | Measured effect if changed |
+| --- | --- | --- |
+| `costing.audience_basis` | `segment` (the README formula) | `reach`: total for the 10 plays falls from Rs 62,20,141 to Rs 48,64,273. `reach_less_holdout`: Rs 44,25,840. No action or tier changes in either case |
+| `frequency.seed_from_calendar` | `false` | `true` seeds three sends (Festive Gifting to S11, Double Points Weekend and New Year Reset to S01). No action changes on the 31 offers |
+| `business_hours` | 09:30 to 18:30, Monday to Friday | An assumption; the pack does not define the working day |
+
+### Where the build differs from the guide
+
+- **Not built: the R30 capacity formula.** The guide proposed expected extra visits over regional daily visits. The pack does not say what `lift_median_pct` is a lift of, so the old test (lift above 8% on a capacity day) is kept, now as an acknowledgement.
+- **Not built: R33 (veg and non-veg mark) and R32 (ad disclosure) in code.** The pack does not say how the mark appears in text, and no paid-social copy is drafted. R33 stays with the reviewer model; R32 stays on the approver's checklist.
+- **Added: a sign-off for an alternative can be recorded before an edit.** Without it an edit to an action with different sign-offs could never pass, because nothing could be signed until the edit had gone through.
+- **The R04 overlap between pending plays is worked out when a decision is read or approved,** not stored, because it depends on the other decisions.
+- **The turnaround block compares a sign-off's due time with the first send,** not with the first send less the lead time. An action's lead time already contains its review time (A05's 120 hours contain Legal's 72).
+- **`reach` as a cost basis uses the largest opted-in reach among the action's channels.** It is still an upper bound across channels.
+- **"4 business hours for P1 signals" is applied to every play in the Manager's tier.** The pack does not define P1.
+- **`partner_agreement` is signed by Legal (Marketing counsel) for now.** The sheet has no partnerships role.
+- **Christmas was added to `key_dates.json` as a cultural date (December 25),** because the approval matrix requires Brand and Inclusion review for it. This is why SB01, CH01, TW03 and CS02 need that sign-off.
+- **The local store now re-reads `state.json` before saving a decision,** so a stale copy is refused there too, not only on DynamoDB.
+- **Three optional fields were added to the understanding prompt** (`alert`, `optin_deadline`, `confirmed_at`). The 31 cached answers do not have them, which is treated as "not confirmed". No real model has been called with the new prompt.
+
+### AWS-level harness: done, December 10 2026
+
+All nine steps below were run against the sandbox account (479401384667, us-west-2) in a Claude Code session with
+AWS credentials. Before running them, `moto` was found missing from `.venv` (declared in `requirements.txt` but
+never installed), which had silently skipped all 43 DynamoDB-backend tests in WP8 (`.venv/bin/python -m pytest -q`
+showed 155 passed, 43 skipped instead of the documented 197 passed, 1 skipped). Installing it
+(`uv pip install -r requirements.txt`) restored the full run: 197 passed, 1 skipped, matching the doc exactly. This
+is the gap WP8 exists to catch — the DynamoDB backend had been running untested since it was first written.
+
+What was done, in order:
+
+1. **S3 data.** `data/` was already built (no raw workbooks in this checkout); synced as-is. `approval_matrix.json` confirmed present.
+2. **`ms-tools` redeployed.** Packaged with `signoffs.py` and `business_time.py` included; confirmed via direct invoke that `evaluate_candidates` on CS01 returns `required_signoffs: ["finance_price (Finance)"]` and `to_acknowledge: ["ROI"]`.
+3. **`ms-inbox-api` redeployed** via `scripts/deploy_inbox.py`.
+4. **Sign-off route added** — `scripts/deploy_inbox.py`'s `routes` list in `ensure_http_api` now includes `POST /decisions/{offer_id}/signoffs/{signoff_id}` (not just created by hand), so it survives future redeploys. Confirmed 7 routes.
+5. **All six signing-role Cognito users created** (Marketing counsel, Creative director, Pricing and FP&A, Regional ops heads, Campaign Ops lead, Care lead). None existed before this pass. `custom:role` verified exact-match including the ampersand.
+6. **DynamoDB reset and replayed.** Backed up 107 items to `table-backup.json` first (kept on the build machine and gitignored, not in the repository), then deleted all eight partitions and ran `/replay` as Director. All 31 offers came back with the exact documented distribution: 21 A00, 4 A06, 4 A12, 2 A07; SB01 reproduced as A06 at Rs 19,06,373, `pending_approval`.
+7. **Full verification.** The 9-call CS01 sequence from the doc passed call for call (409 missing Finance sign-off, 403 wrong role signing, 403 wrong role approving, 409 missing acknowledgement, 200 approved). The CH01 template sign-off's validation (refuses with no `details`, succeeds with both template fields) was exercised via the equivalent SB01/CC03 template sign-offs. Unchanged-behaviour checks all held: Gateway `tools/list` still shows the same six tools; Policy still denies a `propose_action` above the cap with the same default-deny message; approving SB01 (Director tier, two sign-offs, two acknowledgements) and then trying CC03 produced `"Trigger T28 is in cooldown (7 days, last fired 10 Dec)"`, the same cooldown refusal as before.
+8. **The page.** `web/` was already being served on port 8510 from an earlier session (confirmed serving the current build); reachable at `$WORKSHOP_URL/app/8510/`. Nobody clicked through it in this session — a browser is needed for that, see below.
+9. **Policy and Runtime.** Confirmed unchanged, as the doc expected; the optional prompt update (mentioning sign-offs in `agent_prompt.py`) was not made.
+
+Password resets were needed on two pre-existing demo accounts (`director-of-marketing.uma`, `loyalty-marketing-manager.santhosh`) to obtain tokens for replay and verification, since no passwords from earlier sessions were available; this was confirmed with the user before running. Generated passwords for all eight accounts touched in this pass are at `/tmp/ms-secrets/` on the build machine, not in the repo.
+
+The original draft steps are kept below for reference; they are no longer "not done."
+
+**What changes on AWS, and what does not.**
+
+| Component | Change needed | Why |
+| --- | --- | --- |
+| S3 `data/` | Yes: three files | `approval_matrix.json` is new; `key_dates.json` and `config/runtime.json` changed |
+| Lambda `ms-tools` | Yes: new code | Sign-offs and acknowledgements are attached when a play is proposed and drafted |
+| Lambda `ms-inbox-api` | Yes: new code | Enforcement at approval, the sign-off route, due times |
+| API Gateway `ms-inbox` | Yes: one route | Routes are listed one by one, so the new path is not reachable until it is added |
+| Cognito pool `momentum-sense` | Yes: six users | Nobody holds a signing role today |
+| DynamoDB `momentum-sense` | No schema change; old items need a decision | Same `pk`/`sk`; `DECISION` items gain a `version` attribute |
+| AgentCore Gateway and target | No | The six tools and their input schemas are unchanged |
+| AgentCore Policy | No | No tool added; the cap is still Rs 25,00,000 |
+| AgentCore Runtime `momentum_sense` | No, unless the prompt should mention sign-offs | `main.py` and `agent_prompt.py` are unchanged |
+| AgentCore Memory | No | Lessons are written as before |
+| IAM `nxt-hack-app-role` | No | Same table, bucket and Lambda as before |
+
+**Order matters.** Data first, then code, then the route and users, then checks. A Lambda copies `data/` from S3
+once per cold start and keeps it; deploying new code forces a cold start, so data uploaded *before* the code is
+picked up, and data uploaded *after* it may not be until the container is replaced.
+
+#### Before starting
+
+- AWS credentials for the sandbox account, region `us-west-2`, in the shell.
+- `.env.agentcore` in the repo root (it holds `MS_BUCKET`, `MS_BUCKET_PREFIX`, `MS_TABLE`, `COGNITO_USER_POOL_ID`, `INBOX_CLIENT_ID`, `INBOX_API_ENDPOINT`). It is gitignored; copy it from the sandbox.
+- `uv` on the path, and a `boto3` recent enough to know `bedrock-agentcore-control` (section 7, orders 3-4).
+- This branch checked out, with `.venv/bin/python -m pytest -q` passing (197 passed, 1 skipped).
+
+```bash
+set -a; source .env.agentcore; set +a
+aws sts get-caller-identity --query Account --output text      # expect the value of AWS_ACCOUNT_ID in .env.agentcore
+```
+
+#### Step 1. Upload the rule data to S3
+
+The new code has **no fallback** for `reference/rules/approval_matrix.json`. If it is missing, every tier lookup
+raises `FileNotFoundError`, and both Lambdas fail on the first request that needs a tier.
+
+```bash
+.venv/bin/python scripts/build_json.py                          # only if the workbooks changed; data/ is already built
+aws s3 sync data/ "s3://$MS_BUCKET/$MS_BUCKET_PREFIX" --region us-west-2 \
+  --exclude "state/*" --exclude "eval/*" --exclude ".DS_Store"
+aws s3 ls "s3://$MS_BUCKET/${MS_BUCKET_PREFIX}reference/rules/"   # expect approval_matrix.json in the list
+```
+
+`MS_BUCKET_PREFIX` is `nxt24-innovators-momentum-sense/data/` in this sandbox (section 7, order 1); check that it
+ends with a slash before running the sync. Do not sync `data/state/`: state lives in DynamoDB on AWS.
+
+**Check:** `aws s3 cp "s3://$MS_BUCKET/${MS_BUCKET_PREFIX}reference/rules/approval_matrix.json" - | head -20` shows
+the three cost tiers.
+
+#### Step 2. Redeploy `ms-tools`
+
+It has no deploy script. Package it as in the deployment guide's section 4; `cp src/*.py` picks up the two new
+modules (`signoffs.py`, `business_time.py`).
+
+```bash
+rm -rf build/tools && mkdir -p build/tools && cp src/*.py lambda_tools.py build/tools/
+uv pip install --python-platform aarch64-manylinux2014 --python-version 3.13 \
+  --target build/tools --only-binary=:all: anthropic requests
+(cd build/tools && zip -qr ../tools.zip .)
+unzip -l build/tools.zip | grep -E "signoffs.py|business_time.py|approval.py"     # all three must be listed
+aws lambda update-function-code --region us-west-2 --function-name ms-tools --zip-file fileb://build/tools.zip
+aws lambda wait function-updated --region us-west-2 --function-name ms-tools
+```
+
+No environment variable changes. `MS_AGENT_COST_CAP_INR` is optional: if it is not set, the cap is now read from
+the approval matrix (Rs 25,00,000), the same number as before.
+
+**Check,** by direct invoke, on an offer that has no decision yet (or after step 6's reset):
+
+```bash
+aws lambda invoke --region us-west-2 --function-name ms-tools --cli-binary-format raw-in-base64-out \
+  --payload '{"_tool":"understand_offer","offer_id":"CS01"}' out.json && head -c 400 out.json
+aws lambda invoke --region us-west-2 --function-name ms-tools --cli-binary-format raw-in-base64-out \
+  --payload '{"_tool":"evaluate_candidates","offer_id":"CS01"}' out.json && cat out.json
+```
+
+Expect each candidate to carry `required_signoffs` (for CS01's A12: `finance_price (Finance)`) and `to_acknowledge`
+(`ROI`). An error mentioning `approval_matrix.json` means step 1 did not reach the prefix the Lambda reads.
+
+#### Step 3. Redeploy `ms-inbox-api`
+
+```bash
+.venv/bin/python scripts/deploy_inbox.py
+```
+
+The script packages `src/*.py` with `bedrock-agentcore`, updates the code, and merges (does not replace) the
+environment, so `MS_MEMORY_ID` survives. It leaves existing users' passwords alone. It now also adds the sign-off
+route (step 4), but not the signing users (step 5).
+
+**Check:** `aws lambda get-function-configuration --region us-west-2 --function-name ms-inbox-api --query LastModified`
+shows the current time, and `GET /summary` (see step 7 for the token) returns `signer_roles` and
+`waiting_on_signoffs` in its body.
+
+#### Step 4. Add the sign-off route to the HTTP API
+
+`deploy_inbox.py` creates routes from a fixed list and has no catch-all, so
+`POST /decisions/{offer_id}/signoffs/{signoff_id}` returns 404 from API Gateway until it exists. The first way below was the one used, and the line is now in the script. Two ways:
+
+*Either* add it to the list in `ensure_http_api` in [deploy_inbox.py](./scripts/deploy_inbox.py) and re-run the
+script (existing routes are skipped, so only the new one is created):
+
+```python
+    routes = [("GET /decisions", True), ("GET /decisions/{offer_id}", True), ("POST /decisions/{offer_id}/approval", True),
+              ("POST /decisions/{offer_id}/signoffs/{signoff_id}", True),          # new
+              ("GET /log", True), ("GET /summary", True), ("POST /replay", True)]
+```
+
+*Or* create it by hand, reusing the existing integration and the `ms-cognito` authorizer:
+
+```bash
+API_ID=$(aws apigatewayv2 get-apis --region us-west-2 --query "Items[?Name=='ms-inbox'].ApiId" --output text)
+AUTH_ID=$(aws apigatewayv2 get-authorizers --region us-west-2 --api-id $API_ID --query "Items[?Name=='ms-cognito'].AuthorizerId" --output text)
+INTEG_ID=$(aws apigatewayv2 get-integrations --region us-west-2 --api-id $API_ID --query "Items[0].IntegrationId" --output text)
+aws apigatewayv2 create-route --region us-west-2 --api-id $API_ID \
+  --route-key 'POST /decisions/{offer_id}/signoffs/{signoff_id}' \
+  --target "integrations/$INTEG_ID" --authorization-type JWT --authorizer-id $AUTH_ID
+```
+
+The `$default` stage auto-deploys, so no deployment call is needed. CORS already allows `POST` and the
+`authorization` and `content-type` headers.
+
+**Check:** `aws apigatewayv2 get-routes --region us-west-2 --api-id $API_ID --query "Items[].RouteKey"` lists seven routes.
+
+#### Step 5. Create a Cognito user for each signing role
+
+The API reads the role from the `custom:role` claim and compares it with the exact strings in
+`signoffs.PARTY_ROLES`. `deploy_inbox.py` creates only the three cost approvers. Until these users exist **nobody
+can sign, so no play that needs a sign-off can be approved** (8 of the 10 recommended plays).
+
+| Username (suggested) | `custom:role` (exact) | Signs |
+| --- | --- | --- |
+| `marketing-counsel.demo` | `Marketing counsel` | Legal terms, partner agreement |
+| `creative-director.demo` | `Creative director` | Brand and Inclusion review |
+| `pricing-fpa.demo` | `Pricing and FP&A` | Price communications, top-tier co-sign |
+| `regional-ops-heads.demo` | `Regional ops heads` | Operational notices |
+| `campaign-ops-lead.demo` | `Campaign Ops lead` | DLT and WhatsApp templates |
+| `care-lead.demo` | `Care lead` | Goodwill points |
+
+```bash
+POOL=$COGNITO_USER_POOL_ID
+create_signer () {   # username, role
+  PW="$(openssl rand -base64 12)!1Aa"
+  aws cognito-idp admin-create-user --region us-west-2 --user-pool-id $POOL --username "$1" --message-action SUPPRESS \
+    --user-attributes Name=custom:role,Value="$2" Name=email,Value="$1@example.invalid" Name=email_verified,Value=true
+  aws cognito-idp admin-set-user-password --region us-west-2 --user-pool-id $POOL --username "$1" --password "$PW" --permanent
+  echo "$1  $PW"    # shown once; do not write it to a file in the repo
+}
+create_signer marketing-counsel.demo   "Marketing counsel"
+create_signer creative-director.demo   "Creative director"
+create_signer pricing-fpa.demo         "Pricing and FP&A"
+create_signer regional-ops-heads.demo  "Regional ops heads"
+create_signer campaign-ops-lead.demo   "Campaign Ops lead"
+create_signer care-lead.demo           "Care lead"
+```
+
+Keep to the rule from the earlier review (section 7): a password is generated once, shown once, and never committed.
+For the demo it is enough to create the three roles the current plays need: Creative director, Pricing and FP&A,
+and Campaign Ops lead.
+
+**Check:** `aws cognito-idp admin-get-user --region us-west-2 --user-pool-id $POOL --username pricing-fpa.demo`
+shows `custom:role` with the exact string, ampersand included.
+
+#### Step 6. Decide what to do with the decisions already in DynamoDB
+
+The 31 `DECISION` items were written by the old code: no `version` attribute, no `signoffs`, no `acknowledge`. The
+new code handles them without a migration:
+
+- A decision with no `version` is accepted on its first save and gets `version: 1`.
+- A pending decision with no `signoffs` or `acknowledge` has them worked out when it is read or approved, so an old pending play cannot be approved without them.
+- Approved, rejected and logged decisions are not touched. SB01 (approved) and TW03 (rejected) keep their history.
+
+For a clean demo a reset is simpler, because old pending plays have no due times and their drafts were made before
+template sign-offs existed. To reset, delete the items of each partition and replay:
+
+```bash
+for PK in DECISION WORK SEND TRIGGER BUDGET LESSON LOG REPLAY; do
+  aws dynamodb query --region us-west-2 --table-name $MS_TABLE --key-condition-expression "pk = :p" \
+    --expression-attribute-values "{\":p\":{\"S\":\"$PK\"}}" --projection-expression "pk, sk" --output json \
+  | .venv/bin/python -c "import sys, json, subprocess
+for i in json.load(sys.stdin)['Items']:
+    subprocess.run(['aws','dynamodb','delete-item','--region','us-west-2','--table-name','$MS_TABLE','--key',json.dumps(i)], check=True)"
+done
+```
+
+**This deletes the approval history and the decision log.** It also clears the old `LOG` items and stale
+`REPLAY`/`LOCK` item listed as pending in section 10. Export the table first if the history matters:
+`aws dynamodb scan --region us-west-2 --table-name $MS_TABLE > table-backup.json`. Then run the agent on all 31
+offers (section 10, AWS item 2), through `/replay` as a Director or by invoking the Runtime agent per offer.
+
+#### Step 7. Verify end to end against the deployed API
+
+Get an ID token per role (the `ms-inbox` client allows `ADMIN_USER_PASSWORD_AUTH`; the JWT authorizer's audience is
+that client, so the **ID** token is the one to send):
+
+```bash
+token () {   # username, password
+  aws cognito-idp admin-initiate-auth --region us-west-2 --user-pool-id $POOL --client-id $INBOX_CLIENT_ID \
+    --auth-flow ADMIN_USER_PASSWORD_AUTH --auth-parameters USERNAME="$1",PASSWORD="$2" \
+    --query AuthenticationResult.IdToken --output text
+}
+MGR=$(token loyalty-marketing-manager.santhosh '<password>')
+FIN=$(token pricing-fpa.demo '<password>')
+API=$INBOX_API_ENDPOINT
+post () { curl -s -w "\n%{http_code}\n" -X POST "$API$2" -H "Authorization: Bearer $1" -H "Content-Type: application/json" -d "$3"; }
+```
+
+Run these in order on CS01 (A12, Rs 1,55,500, Manager tier, needs Finance, soft rule ROI). Each line is one
+deterministic check; the local tests assert the same sequence (`test_inbox_routes_enforce_signoffs_acknowledgements_and_roles`).
+
+| # | Call | Expect |
+| --- | --- | --- |
+| 1 | `curl -s "$API/summary" -H "Authorization: Bearer $MGR"` | 200; `waiting_on_signoffs` contains CS01; `signer_roles` lists six roles |
+| 2 | `curl -s "$API/decisions/CS01" -H "Authorization: Bearer $MGR"` | 200; `signoffs[0].id` is `finance_price`, status `pending`; `acknowledge[0].rule` is `ROI`; `approval_due_at` set |
+| 3 | `post $MGR /decisions/CS01/approval '{"outcome":"approve","reason":"fits","acknowledged":["ROI"]}'` | 409, "R17: Finance sign-off not recorded" |
+| 4 | `post $MGR /decisions/CS01/signoffs/finance_price '{"outcome":"sign","note":"ok"}'` | 403: a cost approver has no signing role |
+| 5 | `post $FIN /decisions/CS01/signoffs/finance_price '{"outcome":"sign","note":"no price claim in the copy"}'` | 200; the sign-off is `signed` by `pricing-fpa.demo` |
+| 6 | `post $FIN /decisions/CS01/approval '{"outcome":"approve","reason":"fits","acknowledged":["ROI"]}'` | 403: a signer cannot approve |
+| 7 | `post $MGR /decisions/CS01/approval '{"outcome":"approve","reason":"fits"}'` | 409, "ROI: not acknowledged" |
+| 8 | `post $MGR /decisions/CS01/approval '{"outcome":"approve","reason":"fits","acknowledged":["ROI"]}'` | 200; status `approved`; `approval.acknowledged` is `["ROI"]` |
+| 9 | `curl -s "$API/log" -H "Authorization: Bearer $MGR"` | The `signoff` and `approval` entries above, refusals included |
+
+Then the template sign-off, on CH01 (A06, Manager tier), as `campaign-ops-lead.demo`: a `sign` with no `details` is
+refused with "R31: give dlt_template_id and whatsapp_template"; with
+`{"outcome":"sign","note":"registered","details":{"dlt_template_id":"<id>","whatsapp_template":"<name>"}}` it succeeds.
+
+Also confirm the things that must **not** have changed:
+
+- Through the Gateway, `tools/list` still shows six tools (`ms___list_new_offers` … `ms___create_draft`), and a `propose_action` with `cost_inr` above 2,500,000 is still denied by Policy.
+- SB01 through the Runtime agent, on a reset table, still gives A06 at Rs 19,06,373, `pending_approval`.
+- The cooldown check from section 7 still holds: approve SB01 (after its two sign-offs and its acknowledgements), then CC03 is refused by the T28 cooldown.
+
+#### Step 8. The page
+
+Serve `web/` as before (`python -m http.server 8510` in `web/`, with `web/config.js` in place) and click through the
+parts that have never been rendered in a browser:
+
+- A pending card shows "Sign-offs by other parties" with party, rule, status and due time.
+- Signed in as a cost approver: Approve is disabled while a sign-off is pending, with the list of who is awaited; Reject stays enabled.
+- Signed in as a signing role: the Sign and Decline buttons appear only on that party's sign-off; the template sign-off shows the two template fields.
+- The soft rules appear as tick boxes; approving without ticking them shows the server's refusal under the buttons.
+- An overdue card shows the marker and the role to escalate to.
+
+#### Step 9. AgentCore Policy and Runtime
+
+Nothing to deploy. Two things to know:
+
+- The Policy's `when { context.input.cost_inr <= 2500000 }` clause is a number typed into the policy. The code now reads its cap from the sheet. If the top threshold in Org_Approvals ever changes, update the policy by hand in the same change, or the two limits will disagree. Policy is default-deny, so the stricter of the two always wins.
+- `evaluate_candidates` now returns `required_signoffs` and `to_acknowledge` for each candidate. The agent's prompt does not mention them. To have the justification name the awaited parties, add a line to `SYSTEM` in `agent_prompt.py` and `src/agent.py`, re-zip and call `update_agent_runtime` (deployment guide, section 6). Optional.
+
+#### If something goes wrong
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| 500 with `approval_matrix.json` in the message | Step 1 was skipped, or went to the wrong prefix | Sync again; then force a cold start by re-running the code deploy |
+| 404 `Not Found` from API Gateway on the sign-off path | Step 4 not done | Add the route |
+| 403 "no role that may record a sign-off" | The user's `custom:role` is not an exact signing role string | Fix the attribute (step 5) and sign in again for a new token |
+| 409 "was changed by someone else; reload it and try again" | Two people saved the same decision at once | Expected; reload the card and repeat |
+| Every play shows a sign-off nobody can clear | Step 5 not done | Create the signing users |
+| Old pending cards show no due time | Decisions proposed by the old code | Reset and replay (step 6) |
+
+**Rollback.** Check out the commit before this build, repackage `ms-tools` and re-run `deploy_inbox.py`. The extra
+file in S3, the extra route and the extra users are harmless to the old code. Decisions saved by the new code
+carry extra fields the old code ignores.
+
+#### Still not covered on AWS after these steps
+
+- **Real time.** Due times are counted from the simulated date in `config/runtime.json`, so `overdue` only changes when that file does. A live system needs real proposal times and a scheduler (for example EventBridge Scheduler, one entry per pending decision at `approval_due_at`) to write an escalation entry and notify the next role. This is the same pending item as the real timestamp in the decision log (section 10).
+- **Conditional writes on a real table.** The `version` check on `DECISION` items and the budget condition were tested against `moto` only. Step 7 exercises the happy path; a true race needs two concurrent calls.
+- **Signing users in the deploy script.** The sign-off route (step 4) is now in `deploy_inbox.py`; creating the six signing users (step 5) is still manual.
+- **Hardening** from section 10 is unchanged: open CORS, one shared role, and the new signing accounts are demo accounts.
+
+### Still open after this build
+
+- The questions in section 6 of the constraints guide: cost basis, business hours, who signs a partner agreement, fasting days, the meaning of P1, who may sign for each party, whether a declined sign-off can be overridden, and the calendar seed.
+- Per-member consent at send time, real DLT template ids, images and packaging, and stock levels stay outside the system.
+- The overview document's sections B5, B7 and B10 describe the code before this build and need the same update.
+
 ## Bottom line
 
 **Completed:** all 12 steps / 7 orders. Steps 1 to 9 and 11 locally; step 10 (AWS: DynamoDB, the tool Lambda,
 Gateway, Policy in `ENFORCE`, the Strands agent on Runtime) and step 12 (the inbox: `ms-inbox-api` behind a
 Cognito-authorized API Gateway, and the `web/` page) are deployed and verified against the real AWS resources;
-Memory (order 7) is wired in as a side channel for lessons. 31 offers decided (10 plays, 21 A00), 8 drafts,
-approvals with a decision log (now exercised through both the CLI and the deployed inbox API); 84 passing
-tests.
+Memory (order 7) is wired in as a side channel for lessons. The constraint harness (section 12: sign-offs,
+acknowledgements, turnaround, reach and holdout, route and copy rules) is built, tested locally on both state
+backends (197 passed, 1 skipped, once `moto` was actually installed), **and now deployed to AWS** — data, both
+Lambdas, the sign-off route and all six signing users are live, the table was reset and replayed, and the 9-call
+verification sequence plus the unchanged-behaviour checks (Gateway tool list, Policy cap, T28 cooldown) all passed.
+31 offers decided (10 plays, 21 A00), with SB01 now actually approved through two sign-offs and two
+acknowledgements, and CC03 blocked by the cooldown exactly as designed.
 
-**Waiting on people:** the OpenRouter key in `.env` for the first real model run (step 3b); checking the 14
-posters and at least 10 understandings; a decision on negative ROI; clicking through `web/` in an actual
-browser, since none was available in this session to do that.
+**Waiting on people:** a full real-model run over all 31 offers (step 3b, Build team with the Insights lead);
+checking the 14 posters and at least 10 understandings (Insights lead); the business decisions in section A6
+of the overview (Director of Marketing, Pricing and FP&A, Marketing counsel); clicking through `web/` in an
+actual browser (Build team, Loyalty Marketing Manager, Director of Marketing) — the page is live at
+`$WORKSHOP_URL/app/8510/`, but nobody clicked through the sign-off checklist, the ticked soft rules or the
+overdue marker in this session.
 
-**Next:** run step 3b, then move the tools onto AgentCore (step 10) and build the inbox (step 12).
+**Next:** click through `web/` per step 8 of section 12 (credentials are in `/tmp/ms-secrets/` on the build
+machine); add the sign-off route and signing users to `deploy_inbox.py` itself (currently the route is in the
+script, but user creation in step 5 is still manual); wire real proposal times and a scheduler for `overdue`;
+a full real-model run over all 31 offers; then the remaining hardening and housekeeping items in section 10.

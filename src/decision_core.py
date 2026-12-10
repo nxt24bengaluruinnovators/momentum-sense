@@ -3,6 +3,7 @@
 Pure Python, no AWS. Reads the JSON files written by scripts/build_json.py.
 Sheet values arrive as strings, so num() converts them. Rule ids (R01...) refer to 2.14 Guardrails.
 """
+from functools import lru_cache
 from pathlib import Path
 from statistics import median
 import json, os, re, datetime as dt
@@ -13,6 +14,10 @@ PROMO_CATEGORIES = {"Loyalty", "Content", "Engagement", "Partner", "Media"}   # 
 MESSAGE_CHANNELS = ("whatsapp", "sms", "push", "email")
 CAPACITY_DAYS = {f"2026-12-{d}" for d in (19, 20, 21, 22, 23, 24, 31)}        # R30
 CULTURAL_TRIGGERS = {"T08", "T31"}                                            # R16 applies
+# Triggers that never take a promotional action, and the guardrail that says so. Keyed by trigger, not read from
+# blocked_if: T04, T05 and T31 also name R13 there, but for them it is a caution about copy, not a ban on acting.
+NON_PROMOTIONAL_TRIGGERS = {"T16": "R18", "T17": "R13", "T26": "R13", "T32": "R13"}
+RESTRICTED_HOURS_DEFAULT = (9, 21)                                            # R05, when channels_comms.json is not passed
 
 
 def load(rel):
@@ -95,10 +100,33 @@ def evidence_ok(trigger, tier, n_sources=1, attributed=False, corroborated=False
 
 
 # ---------- 4. approval and confidence (R01, R11) ----------
-def approval_tier(total_inr):
-    if total_inr < 500_000:
-        return "Loyalty Marketing Manager"
-    return "Director of Marketing" if total_inr <= 2_500_000 else "VP Marketing and Finance"
+@lru_cache(maxsize=None)
+def approval_matrix():
+    """reference/rules/approval_matrix.json: cost tiers and sign-offs, built from 1.7 Org_Approvals by build_json.py.
+    No fallback: if the file is missing the thresholds are unknown, and guessing them would defeat the point."""
+    return load("reference/rules/approval_matrix.json")
+
+
+def cost_tiers(matrix=None):
+    return [r for r in (matrix if matrix is not None else approval_matrix()) if r["kind"] == "cost_tier"]
+
+
+def cost_roles(matrix=None):
+    """Cost approvers, lowest tier first (R01)."""
+    return [r["approver"] for r in cost_tiers(matrix)]
+
+
+def top_tier_min_inr(matrix=None):
+    """Above this a play needs the top tier; it is also the agent's cost cap."""
+    return int(cost_tiers(matrix)[-1]["min_inr"])
+
+
+def approval_tier(total_inr, matrix=None):
+    tier = None
+    for r in cost_tiers(matrix):                                               # ascending; the last tier that holds wins
+        if total_inr > r["min_inr"] or (r["min_inclusive"] and total_inr >= r["min_inr"]):
+            tier = r["approver"]
+    return tier
 
 
 def confidence_cap(action):
@@ -107,14 +135,40 @@ def confidence_cap(action):
 
 
 # ---------- 5. constraint checks ----------
+def restricted_hours(action, channel_rules=None):
+    """(first hour, last hour) of the promotional window that applies to this action, or None if none of its
+    channels is restricted (R05). channel_rules: rows of channels_comms.json; without them every message channel
+    is treated as restricted to 9am-9pm, which is the behaviour before the sheet was read."""
+    used = (action.get("channels") or "").lower()
+    if channel_rules is None:
+        return RESTRICTED_HOURS_DEFAULT if sends_messages(action) else None
+    windows = []
+    for row in channel_rules:
+        name = (row.get("channel") or "").lower()
+        m = re.search(r"(\d{1,2})\s*am to (\d{1,2})\s*pm", (row.get("allowed_hours_ist") or "").lower())
+        if name in MESSAGE_CHANNELS and name in used and m:
+            windows.append((int(m.group(1)), int(m.group(2)) + 12))
+    return (max(w[0] for w in windows), min(w[1] for w in windows)) if windows else None
+
+
+def message_channels(action):
+    used = (action.get("channels") or "").lower()
+    return [c for c in MESSAGE_CHANNELS if c in used]
+
+
 def check_constraints(action, cost, start, now, budget_rows, key_dates, trigger=None, guardrails=None,
                       segment_id=None, last_fired=None, signal_expiry=None, promo_msgs_last_7d=0,
-                      pool="Reactive play budget"):
+                      pool="Reactive play budget", channel_rules=None, reach=None, alert=None,
+                      optin_deadline=None, confirmed_at=None):
     """start = first send, now, last_fired, signal_expiry: timezone-aware datetimes.
-    Returns blocks (hard rules, the action cannot be recommended) and flags (soft rules and checks for the approver)."""
-    aid, blocks, flags = action["action_id"], [], []
+    Returns blocks (hard rules, the action cannot be recommended), acknowledge (soft rules the approver must accept
+    by name before approving) and flags (information for the approver).
+    reach: opted-in members per message channel (audience.py); alert, optin_deadline, confirmed_at: facts from the
+    offer understanding that R19, R27 and R28 need. A missing fact is treated as not confirmed."""
+    aid, blocks, flags, acknowledge = action["action_id"], [], [], []
     if aid in ("A00", "A17"):                                                  # no customer-facing action
-        return {"ok": True, "blocks": [], "flags": [], "approval_tier": None, "confidence_cap": confidence_cap(action)}
+        return {"ok": True, "blocks": [], "flags": [], "acknowledge": [], "approval_tier": None,
+                "confidence_cap": confidence_cap(action)}
     promo, messages = is_promotional(action), sends_messages(action)
     lead = dt.timedelta(hours=num(action["min_lead_time_hours"]))
     days = [start.date() + dt.timedelta(days=i) for i in range(max(1, int(num(action["typical_duration_days"], 1))))]
@@ -134,8 +188,29 @@ def check_constraints(action, cost, start, now, budget_rows, key_dates, trigger=
     if signal_expiry and now + lead > signal_expiry:
         blocks.append(f"R10: lead time ends after the signal expires ({signal_expiry:%d %b %H:%M})")
 
-    # R05 promotional window, R04 frequency cap
-    if promo and messages and not (9 <= start.hour < 21):
+    # R18 and R13: some triggers never take a promotional action, whatever the sheet's default says
+    tid = (trigger or {}).get("trigger_id")
+    if promo and tid in NON_PROMOTIONAL_TRIGGERS:
+        blocks.append(f"{NON_PROMOTIONAL_TRIGGERS[tid]}: trigger {tid} takes no promotional action")
+    # R21: a trigger that names R21 is a competitor discount; a loyalty offer in reply would be matching it
+    if trigger and "R21" in (trigger.get("blocked_if") or "") and action.get("category") == "Loyalty":
+        blocks.append("R21: Roast Republic does not match competitor discounts; no loyalty offer in reply to a price cut")
+    # R19: weather plays only under an active official alert
+    if aid == "A09" and not ((alert or {}).get("official") and (alert or {}).get("pin_codes")):
+        blocks.append("R19: weather plays need an active official alert with its pin codes; none is confirmed")
+    # R27: a partner play whose opt-in deadline has passed
+    if action.get("category") == "Partner" and optin_deadline and now > optin_deadline:
+        blocks.append(f"R27: the partner opt-in closed on {optin_deadline:%d %b %H:%M}")
+    # R28: an operational notice goes out within 24 hours of confirmation
+    if action.get("category") == "Service" and confirmed_at and start > confirmed_at + dt.timedelta(hours=24):
+        blocks.append(f"R28: the notice must go within 24 hours of confirmation ({confirmed_at:%d %b %H:%M})")
+    # R26: nobody may be messaged without consent for the channel
+    if messages and reach is not None and not any(reach.get(c, 0) > 0 for c in message_channels(action)):
+        blocks.append("R26: no consented audience on " + ", ".join(message_channels(action)))
+
+    # R05 promotional window (only for channels the sheet restricts), R04 frequency cap
+    window = restricted_hours(action, channel_rules)
+    if promo and messages and window and not (window[0] <= start.hour < window[1]):
         blocks.append("R05: promotional messages only between 9am and 9pm IST")
     if promo and messages and promo_msgs_last_7d >= 2:
         blocks.append("R04: audience already has 2 promotional messages in the last 7 days; sequence or merge")
@@ -153,7 +228,9 @@ def check_constraints(action, cost, start, now, budget_rows, key_dates, trigger=
         elif k["rule"] == "no_promotions":
             blocks.append(f"R15: {k['name']} on {hit[0]:%d %b} carries no promotions")
         elif k["rule"] == "planned_event":
-            flags.append(f"R29 (soft): overlaps {k['name']}; allowed only if incremental and approved")
+            text = f"R29 (soft): overlaps {k['name']}; allowed only if incremental and approved"
+            flags.append(text)
+            acknowledge.append({"rule": "R29", "text": text})
         elif k["rule"] == "confidential":
             flags.append("R17: runs across the confidential Jan 11 price revision; copy must not reference it")
         elif k["rule"] == "cultural_event":
@@ -165,7 +242,9 @@ def check_constraints(action, cost, start, now, budget_rows, key_dates, trigger=
 
     # R30 capacity (soft)
     if iso & CAPACITY_DAYS and num(action.get("lift_median_pct")) > 8:
-        flags.append(f"R30 (soft): median lift {action['lift_median_pct']}% may exceed the 8% capacity limit on peak days")
+        text = f"R30 (soft): median lift {action['lift_median_pct']}% may exceed the 8% capacity limit on peak days"
+        flags.append(text)
+        acknowledge.append({"rule": "R30", "text": text})
 
     # segment eligibility
     allowed = audience_segments(action.get("eligible_segments"))
@@ -191,7 +270,12 @@ def check_constraints(action, cost, start, now, budget_rows, key_dates, trigger=
         flags.append("Legal review required")
     if action.get("restrictions"):
         flags.append(f"Restrictions: {action['restrictions']}")
-    return {"ok": not blocks, "blocks": blocks, "flags": flags,
+    seen, unique = set(), []
+    for a in acknowledge:                                                      # one tick box per rule, not per key date
+        if a["rule"] not in seen:
+            seen.add(a["rule"])
+            unique.append(a)
+    return {"ok": not blocks, "blocks": blocks, "flags": flags, "acknowledge": unique,
             "approval_tier": approval_tier(cost["total_inr"]), "confidence_cap": confidence_cap(action)}
 
 
@@ -202,15 +286,44 @@ COPY_RULES = [
     ("R24", r"lucky draw|scratch card|contest|raffle|sweepstake"),
 ]
 PILOT_METROS = {"Mumbai", "Bengaluru", "Hyderabad", "Pune"}
+# A floor under the reviewer model, not a replacement for it: words that have an exact answer.
+R13_WORDS = (r"\b(death toll|fatalit|tragedy|massacre|riot|communal|terror attack|bomb blast|election result|"
+             r"court verdict|labou?r strike|lockout|lay-?offs?)\b")
+R34_WORDS = r"national flag|tiranga|tricolou?r flag|ashoka chakra|national emblem|\bflag\b"
+SERVICE_PROMO_WORDS = r"% off|\boffer\b|\bdiscount\b|\bfree\b|bonus points|\b\dx\b|double points"
 
 
-def check_copy(text, competitor_names, metros=None):
-    """Keyword checks only. A model review against Brand_Voice should follow; this catches the hard breaches."""
+def _r21(low):
+    """Discount depth is capped at 25% of ticket and a free add-on at Rs 60."""
+    out = [f"R21: {m.group(1)}% off is above the 25% cap" for m in re.finditer(r"(\d{1,3})\s*% off", low) if int(m.group(1)) > 25]
+    out += [f"R21: a free add-on worth Rs {m.group(1)} is above the Rs 60 cap"
+            for m in re.finditer(r"free[^.]{0,40}?worth (?:rs\.?|₹)\s*(\d+)", low) if int(m.group(1)) > 60]
+    return out
+
+
+def _r28(low):
+    """An operational notice carries no promotion, and goodwill is capped at 300 points per member."""
+    out = [f"R28: an operational notice carries no promotion ('{m.group(0)}')"] if (m := re.search(SERVICE_PROMO_WORDS, low)) else []
+    out += [f"R28: goodwill of {m.group(1)} points is above the 300-point cap"
+            for m in re.finditer(r"(\d[\d,]*)\s*(?:republic )?points", low) if int(m.group(1).replace(",", "")) > 300]
+    return out
+
+
+def check_copy(text, competitor_names, metros=None, action=None):
+    """Checks with an exact answer. A model review against Brand_Voice follows; this catches the hard breaches.
+    action: the action the copy is for; some rules (R28) apply to one category only."""
     low, out = text.lower(), []
     out += [f"R12: names a competitor ({n})" for n in competitor_names if n.lower() in low]
     out += [f"{rid}: matches '{m.group(0)}'" for rid, pat in COPY_RULES if (m := re.search(pat, low))]
     if "protein cold foam" in low and metros is not None and not set(metros) <= PILOT_METROS:
         out.append("R25: Protein Cold Foam is limited to Mumbai, Bengaluru, Hyderabad and Pune")
+    if m := re.search(R13_WORDS, low):
+        out.append(f"R13: matches '{m.group(0)}'")
+    if m := re.search(R34_WORDS, low):
+        out.append(f"R34: matches '{m.group(0)}'; the tricolour is a colour palette only")
+    out += _r21(low)
+    if (action or {}).get("category") == "Service":
+        out += _r28(low)
     return out
 
 
@@ -247,11 +360,12 @@ def evaluate_candidates(trigger, actions, audience_size, start, now, budget_rows
                         guardrails=None, history=None, gross_margin=None, **context):
     """One row per shortlisted action: cost, checks, confidence cap and expected return.
     The model then chooses among the rows with ok == True; A00 is always among them.
-    start: one datetime for every action, or a function action -> datetime (lead times differ by action)."""
+    start: one datetime for every action, or a function action -> datetime (lead times differ by action).
+    audience_size: one number, or a function action -> number (the costing basis can depend on the action's channels)."""
     rows = []
     for a in shortlist_actions(trigger, actions):
         s = start(a) if callable(start) else start
-        cost = cost_action(a, audience_size)
+        cost = cost_action(a, audience_size(a) if callable(audience_size) else audience_size)
         checks = check_constraints(a, cost, s, now, budget_rows, key_dates, trigger, guardrails, **context)
         ret = expected_return(cost, return_per_rupee(history or [], a["action_id"]), gross_margin)
         rows.append({"action_id": a["action_id"], "name": a["name"], "proposed_start": s.isoformat(), "cost": cost, **checks,

@@ -73,10 +73,10 @@ def format_checks(copy):
     return out
 
 
-def code_checks(copy, metros):
+def code_checks(copy, metros, action=None):
     names, out = competitor_names(), []
     for channel, text in copy.items():
-        out += [f"{f} [{channel}]" for f in check_copy(text, names, metros)]
+        out += [f"{f} [{channel}]" for f in check_copy(text, names, metros, action)]
     return out + format_checks(copy)
 
 
@@ -126,7 +126,7 @@ def create_draft(decision, use_model=True, max_retries=2):
         try:
             for attempts in range(1, max_retries + 2):
                 copy, written_by = write_copy(decision, action, template, channels, voice, findings), llm.label("draft")
-                findings = code_checks(copy, metros)
+                findings = code_checks(copy, metros, action)
                 if not findings:                                    # the reviewer only sees drafts that pass the code checks
                     findings, reviewed_by = review_copy(copy, decision, action, voice, guardrails), llm.label("review")
                 if not findings:
@@ -134,9 +134,9 @@ def create_draft(decision, use_model=True, max_retries=2):
         except (llm.ModelUnavailable, llm.ModelRefused, ValueError, KeyError) as e:
             print(f"draft model step failed, using the template text: {e}", file=sys.stderr)
             copy, written_by, reviewed_by, attempts = {c: template[CHANNEL_FIELDS[c]] for c in channels}, "template", None, 0
-            findings = code_checks(copy, metros)
+            findings = code_checks(copy, metros, action)
     else:
-        findings = code_checks(copy, metros)
+        findings = code_checks(copy, metros, action)
     return {"status": "blocked" if findings else "draft", "template_id": template["mechanic_or_action"], "copy": copy,
             "findings": findings, "attempts": attempts, "written_by": written_by, "reviewed_by": reviewed_by,
             "note": None if reviewed_by else "not reviewed by a model; a person must check the copy against Brand_Voice"}

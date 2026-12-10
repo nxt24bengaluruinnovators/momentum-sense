@@ -1,7 +1,7 @@
 {
   "meta": {
-    "built_at": "2026-12-10T13:47:28",
-    "rows": 45
+    "built_at": "2026-12-10T19:23:36",
+    "rows": 46
   },
   "rows": [
     {
@@ -356,11 +356,19 @@
       ]
     },
     {
+      "file": "reference/rules/approval_matrix.json",
+      "sources": [
+        "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: 1.7 Org_Approvals"
+      ],
+      "rows": 8,
+      "note": "derived by build_approval_matrix; read by decision_core.approval_tier and src/signoffs.py"
+    },
+    {
       "file": "reference/rules/key_dates.json",
       "sources": [
         "NXT24_N5_India_Part1_Company_Loyalty_Campaigns_Actions.xlsx :: README"
       ],
-      "rows": 10,
+      "rows": 11,
       "note": ""
     },
     {

@@ -6,7 +6,10 @@ DynamoDB, set by MS_TABLE).
 Routes (API Gateway HTTP API, Lambda proxy v2):
   GET  /decisions                     all decisions, newest first; ?status=pending_approval to filter
   GET  /decisions/{offer_id}          one decision, with a signed poster link if MS_BUCKET is set
-  POST /decisions/{offer_id}/approval {"outcome": "approve|edit|reject", "reason": "...", "action_id": "..."}
+  POST /decisions/{offer_id}/approval {"outcome": "approve|edit|reject", "reason": "...", "action_id": "...",
+                                       "acknowledged": ["R29", "ROI"]}
+  POST /decisions/{offer_id}/signoffs/{signoff_id}   {"outcome": "sign|decline", "note": "...", "details": {...}}
+                                      a party other than the cost approver; the role must be allowed to sign for it
   GET  /log                           the decision log
   GET  /summary                       as_of, budget left by month, the next calendar rule, counts by status
   POST /replay                        Director of Marketing or above only, one at a time (State.try_start_replay
@@ -24,12 +27,17 @@ from pathlib import Path
 import datetime as dt, json, os, sys, threading, uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from approval import ROLES, ApprovalError, approve  # noqa: E402
+import signoffs  # noqa: E402
+from approval import ROLES, ApprovalError, acknowledgements, approve, sign_off, upgrade  # noqa: E402
 from decision_core import DATA, load  # noqa: E402
 from state import State  # noqa: E402
 from understand_offer import now as runtime_now  # noqa: E402
 
-REPLAY_MIN_ROLE = ROLES[1]  # Director of Marketing or above: replay spends real Bedrock calls, not a read-only action
+
+def replay_min_role():
+    """Director of Marketing or above: replay spends real Bedrock calls. Read when used, not at import: on Lambda the
+    approval matrix is only on disk after the first request has synced data/ from S3."""
+    return ROLES[1]
 
 CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
@@ -71,9 +79,29 @@ def get_decision(state, offer_id):
     d = state.decision(offer_id)
     if d is None:
         return None
-    d = dict(d)
+    d = upgrade(json.loads(json.dumps(d)))               # a copy; an older record gains its sign-offs and soft rules
     d["poster_urls"] = {pid: poster_url(pid) for pid in d.get("evidence", {}).get("poster_ids", [])}
+    copy = (d.get("draft") or {}).get("copy")
+    for s in d.get("signoffs") or []:                    # a template sign-off lapses when the copy changes
+        s["status"] = signoffs.status(s, copy)
+        s["signed_by_roles"] = signoffs.PARTY_ROLES.get(s["party"], [])
+    d["acknowledge"] = acknowledgements(state, d)        # recorded soft rules plus R04 overlaps with other pending plays
+    d.update(waiting(d, runtime_now()))
     return d
+
+
+def waiting(d, now):
+    """What a pending decision is waiting on and whether it is late. Worked out on read, so nothing needs scheduling.
+    `now` is the simulated business date; see the note on clocks in the implementation progress document."""
+    if d.get("status") not in ("pending_approval", "needs_review"):
+        return {"overdue": False, "escalate_to": None, "overdue_signoffs": []}
+    late = lambda iso: bool(iso) and dt.datetime.fromisoformat(iso) < now
+    copy = (d.get("draft") or {}).get("copy")
+    roles, tier = list(ROLES), d.get("approval_tier")
+    higher = roles[roles.index(tier) + 1:] if tier in roles else []
+    overdue = late(d.get("approval_due_at"))
+    return {"overdue": overdue, "escalate_to": higher[0] if overdue and higher else None,
+            "overdue_signoffs": [s["id"] for s in d.get("signoffs") or [] if signoffs.status(s, copy) != "signed" and late(s.get("due_at"))]}
 
 
 def decision_summary(state):
@@ -85,7 +113,11 @@ def decision_summary(state):
     for d in rows:
         by_status[d["status"]] = by_status.get(d["status"], 0) + 1
     upcoming = sorted((k for k in key_dates if dt.date.fromisoformat(k["start"]) >= now.date()), key=lambda k: k["start"])
+    open_rows = [d for d in rows if d["status"] in ("pending_approval", "needs_review")]
     return {
+        "waiting_on_signoffs": sorted(d["offer_id"] for d in open_rows if signoffs.outstanding(d)),
+        "overdue": sorted(d["offer_id"] for d in open_rows if waiting(d, now)["overdue"] or waiting(d, now)["overdue_signoffs"]),
+        "signer_roles": signoffs.signer_roles(),
         "as_of": now.isoformat(),
         "budget_remaining_inr": {b["month"]: state.budget_remaining(b["month"], budget, b["pool"]) for b in budget},
         "next_calendar_rule": upcoming[0] if upcoming else None,
@@ -94,12 +126,26 @@ def decision_summary(state):
     }
 
 
-def do_approval(state, offer_id, outcome, approver, role, reason, action_id=None):
+def do_approval(state, offer_id, outcome, approver, role, reason, action_id=None, acknowledged=None):
     try:
-        d = approve(state, offer_id, outcome, approver, role, reason, {"action_id": action_id} if action_id else None)
+        d = approve(state, offer_id, outcome, approver, role, reason, {"action_id": action_id} if action_id else None,
+                    acknowledged=acknowledged if isinstance(acknowledged, list) else None)
         return 200, d
     except ApprovalError as e:
         return 409, {"error": str(e)}
+
+
+def do_signoff(state, offer_id, signoff_id, outcome, signer, role, note, details=None):
+    try:
+        return 200, sign_off(state, offer_id, signoff_id, outcome, signer, role, note, details if isinstance(details, dict) else None)
+    except ApprovalError as e:
+        return 409, {"error": str(e)}
+
+
+def signoff_path(route):
+    """'/decisions/SB01/signoffs/finance_price' -> ('SB01', 'finance_price'), else None."""
+    parts = route.strip("/").split("/")
+    return (parts[1], parts[3]) if len(parts) == 4 and parts[0] == "decisions" and parts[2] == "signoffs" else None
 
 
 def decision_log(state):
@@ -190,18 +236,27 @@ def handler(event, context):
             offer_id = route.rsplit("/", 1)[-1]
             d = get_decision(state, offer_id)
             return _response(404, {"error": "not found"}) if d is None else _response(200, d)
-        if route.endswith("/approval") and method == "POST":
-            offer_id = route.split("/")[2]
+        if method == "POST" and (route.endswith("/approval") or signoff_path(route)):
             try:
                 body = json.loads(event.get("body") or "{}")
             except json.JSONDecodeError:
                 return _response(400, {"error": "request body is not valid JSON"})
+            if not isinstance(body, dict):
+                return _response(400, {"error": "request body must be a JSON object"})
             claims = _claims(event)
-            approver = claims.get("cognito:username") or claims.get("email") or claims.get("username")
+            who = claims.get("cognito:username") or claims.get("email") or claims.get("username")
             role = claims.get("custom:role")
-            if not approver or role not in ROLES:
+            if signoff_path(route):                      # a party's sign-off: never a cost approver's role
+                offer_id, signoff_id = signoff_path(route)
+                if not who or role not in signoffs.signer_roles():
+                    return _response(403, {"error": "sign-in token has no role that may record a sign-off"})
+                status, d = do_signoff(state, offer_id, signoff_id, body.get("outcome"), who, role, body.get("note"), body.get("details"))
+                return _response(status, d)
+            offer_id = route.split("/")[2]
+            if not who or role not in ROLES:
                 return _response(403, {"error": "sign-in token has no usable approver name or role"})
-            status, d = do_approval(state, offer_id, body.get("outcome"), approver, role, body.get("reason"), body.get("action_id"))
+            status, d = do_approval(state, offer_id, body.get("outcome"), who, role, body.get("reason"), body.get("action_id"),
+                                    body.get("acknowledged"))
             return _response(status, d)
         if route == "/log" and method == "GET":
             return _response(200, decision_log(state))
@@ -209,8 +264,8 @@ def handler(event, context):
             return _response(200, decision_summary(state))
         if route == "/replay" and method == "POST":
             role = _claims(event).get("custom:role")
-            if role not in ROLES or ROLES.index(role) < ROLES.index(REPLAY_MIN_ROLE):
-                return _response(403, {"error": f"replay needs {REPLAY_MIN_ROLE} or above"})
+            if role not in ROLES or ROLES.index(role) < ROLES.index(replay_min_role()):
+                return _response(403, {"error": f"replay needs {replay_min_role()} or above"})
             if not state.try_start_replay():
                 return _response(409, {"error": "a replay is already running; try again shortly"})
             import boto3
@@ -281,12 +336,18 @@ def _serve(port):
                 return self._send(400, {"error": "request body is not valid JSON"})
             with state_lock:
                 state = State()
+                approver, role = self.headers.get(DevAuth.HEADER_APPROVER), self.headers.get(DevAuth.HEADER_ROLE)
+                if signoff_path(u.path):
+                    if not approver or role not in signoffs.signer_roles():
+                        return self._send(403, {"error": f"set {DevAuth.HEADER_APPROVER} and a signing role in {DevAuth.HEADER_ROLE}"})
+                    status, d = do_signoff(state, *signoff_path(u.path), body.get("outcome"), approver, role, body.get("note"), body.get("details"))
+                    return self._send(status, d)
                 if u.path.endswith("/approval") and u.path.startswith("/decisions/"):
                     offer_id = u.path.split("/")[2]
-                    approver, role = self.headers.get(DevAuth.HEADER_APPROVER), self.headers.get(DevAuth.HEADER_ROLE)
                     if not approver or role not in ROLES:
                         return self._send(403, {"error": f"set {DevAuth.HEADER_APPROVER} and {DevAuth.HEADER_ROLE} headers"})
-                    status, d = do_approval(state, offer_id, body.get("outcome"), approver, role, body.get("reason"), body.get("action_id"))
+                    status, d = do_approval(state, offer_id, body.get("outcome"), approver, role, body.get("reason"), body.get("action_id"),
+                                            body.get("acknowledged"))
                     return self._send(status, d)
                 if u.path == "/replay":
                     if not state.try_start_replay():

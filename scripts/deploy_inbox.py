@@ -212,6 +212,7 @@ def ensure_http_api(apigw, lam, fn_arn, pool_id, region, client_id, account_id):
                                             PayloadFormatVersion="2.0")["IntegrationId"]
 
     routes = [("GET /decisions", True), ("GET /decisions/{offer_id}", True), ("POST /decisions/{offer_id}/approval", True),
+              ("POST /decisions/{offer_id}/signoffs/{signoff_id}", True),
               ("GET /log", True), ("GET /summary", True), ("POST /replay", True)]
     existing_routes = {r["RouteKey"]: r for r in apigw.get_routes(ApiId=api_id)["Items"]}
     for key, needs_auth in routes:

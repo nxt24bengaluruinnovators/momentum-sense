@@ -83,6 +83,8 @@ POSTER_LINK_COLS = {"poster_id", "file_name", "photo_file", "brand", "offer_id",
 KEY_DATES = [
     {"start": "2026-12-19", "end": "2026-12-20", "name": "Double Points Weekend", "rule": "planned_event"},
     {"start": "2026-12-25", "end": "2026-12-25", "name": "Christmas send freeze", "rule": "no_sends"},
+    # The approval matrix (1.7 Org_Approvals) lists Christmas among the moments that need Brand and Inclusion review (R16).
+    {"start": "2026-12-25", "end": "2026-12-25", "name": "Christmas", "rule": "cultural_event"},
     {"start": "2027-01-01", "end": "2027-01-01", "name": "New Year's Day", "rule": "no_promo_sends_before", "time": "10:00"},
     {"start": "2027-01-04", "end": "2027-01-10", "name": "New Year Reset", "rule": "planned_event"},
     {"start": "2027-01-11", "end": "2027-01-11", "name": "Price revision", "rule": "confidential"},
@@ -129,6 +131,56 @@ def write(rel_path, rows, sheet=None, sources=None, **meta):
     manifest.append({"file": rel_path, "sources": sources or ([sheet] if sheet else []), "rows": len(rows),
                      "note": meta.get("note", "")})
     print(f"{len(rows):>4} rows  {rel_path}")
+
+
+def _inr(text):
+    """'Rs 5,00,000' -> 500000. None when the text holds no rupee amount."""
+    return [int(m.replace(",", "")) for m in re.findall(r"Rs\s*([\d,]+)", text or "")]
+
+
+def _turnaround(text):
+    """'Within 4 business hours for P1 signals' -> {"value": 4, "unit": "business_hours"}; None when none is stated."""
+    m = re.search(r"(\d+)\s*(business|working)?\s*(hours?|days?)", text or "", re.I)
+    if not m:
+        return None
+    unit = ("business_" if m.group(2) else "") + ("hours" if m.group(3).lower().startswith("hour") else "days")
+    return {"value": int(m.group(1)), "unit": unit}
+
+
+def build_approval_matrix(rows):
+    """The second table inside 1.7 Org_Approvals: the rows after the 'decision | approver | turnaround' header.
+    A row whose decision holds a rupee amount is a cost tier (R01); every other row is a sign-off by another party.
+    The build fails on a cost row it cannot read: thresholds are never guessed."""
+    start = next((i for i, r in enumerate(rows) if (r.get("team") or "").strip().lower() == "decision"), None)
+    if start is None:
+        raise SystemExit("1.7 Org_Approvals: no 'decision | approver | turnaround' header row; cannot build the approval matrix")
+    out = []
+    for r in rows[start + 1:]:
+        decision, approver, third = (r.get("team") or "").strip(), (r.get("role_or_approver") or "").strip(), (r.get("responsibility") or "").strip()
+        if not decision:
+            continue
+        amounts, low = _inr(decision), decision.lower()
+        if amounts:
+            if low.startswith("under") and len(amounts) == 1:
+                lo, lo_incl = 0, True
+            elif low.startswith("over") and len(amounts) == 1:
+                lo, lo_incl = amounts[0], False
+            elif len(amounts) == 2:
+                lo, lo_incl = amounts[0], True
+            else:
+                raise SystemExit(f"1.7 Org_Approvals: cannot read the cost tier {decision!r}")
+            out.append({"kind": "cost_tier", "decision": decision, "approver": approver, "min_inr": lo, "min_inclusive": lo_incl,
+                        "turnaround_text": third, "turnaround": _turnaround(third)})
+        else:
+            party = re.sub(r"\s*\(.*?\)", "", approver).strip()
+            out.append({"kind": "signoff", "decision": decision, "approver": approver, "party": party,
+                        "condition": third, "turnaround": _turnaround(approver)})
+    tiers = [r for r in out if r["kind"] == "cost_tier"]
+    if not tiers or sorted(tiers, key=lambda r: (r["min_inr"], not r["min_inclusive"])) != tiers or tiers[0]["min_inr"] != 0:
+        raise SystemExit("1.7 Org_Approvals: cost tiers are missing, out of order, or do not start at zero")
+    write("reference/rules/approval_matrix.json", out, sheet="company:1.7 Org_Approvals (approval matrix rows)",
+          sources=[source((C, "1.7 Org_Approvals"))],
+          note="derived by build_approval_matrix; read by decision_core.approval_tier and src/signoffs.py")
 
 
 def split_list(value):
@@ -269,6 +321,9 @@ def main():
     manifest.append({"file": "reference/company/brand_summary.md", "rows": None, "note": "hand-written prompt text",
                      "sources": [source((C, "1.1 Company_Profile")), source((C, "1.5 Brand_Voice")), source((C, "2.1 Loyalty_Overview"))]})
 
+    # 6b. the approval matrix, as typed rows (cost tiers and sign-offs)
+    build_approval_matrix(records(sheets[(C, "1.7 Org_Approvals")]))
+
     # 7. key dates and runtime config, typed from the README sheet (check against the sheet if it changes)
     assert all(k["rule"] in KEY_DATE_RULES for k in KEY_DATES)
     write("reference/rules/key_dates.json", KEY_DATES, sheet="company:README (typed by hand)", sources=[source((C, "README"))],
@@ -277,7 +332,15 @@ def main():
         "now": NOW.isoformat(), "timezone": "Asia/Kolkata", "currency": "INR",
         "send_cost_per_1000": {"whatsapp": 800, "sms": 200, "email": 60, "push": 15, "in_app": 15, "blended": 350},
         "points": {"earn_per_100_inr": 8, "value_to_member_inr": 0.50, "cost_to_company_inr": 0.20},
-        "costing": {"participation": "midpoint_of_range", "media_budget_actions": ["A05", "A08"]},
+        # audience_basis: "segment" is the README formula (every member in the segment is charged a send).
+        # "reach" charges only the opted-in reach; "reach_less_holdout" also takes off the R07 holdout.
+        # Both change every published cost, so they stay off until the business decides.
+        "costing": {"participation": "midpoint_of_range", "media_budget_actions": ["A05", "A08"], "audience_basis": "segment"},
+        # The pack gives turnarounds in business hours and days but does not define the working day. An assumption.
+        "business_hours": {"start": "09:30", "end": "18:30", "weekdays": [0, 1, 2, 3, 4]},
+        "holdout_pct": 10,                                                  # R07
+        # R04 counts start at zero in the pack. true seeds one send per live calendar campaign; it changes results.
+        "frequency": {"seed_from_calendar": False},
         "budget_pool": "Reactive play budget",
         "fallback_action_id": "A00",
     }

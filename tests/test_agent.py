@@ -8,15 +8,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-import llm, agent, approval, drafts, run_offer as ro, tools  # noqa: E402
+import llm, agent, approval, drafts, run_offer as ro, signoffs, tools  # noqa: E402
 from state import State  # noqa: E402
 
 DIRECTOR, MANAGER = "Director of Marketing", "Loyalty Marketing Manager"
 
 
-@pytest.fixture
-def box(tmp_path):
-    return tools.Toolbox(ro.Context(use_model=False), State(tmp_path))
+# `box` comes from conftest.py and runs each test on the local JSON store and on a mocked DynamoDB table.
 
 
 def propose(box, *offer_ids):
@@ -25,16 +23,32 @@ def propose(box, *offer_ids):
     return [box.state.decision(i) for i in offer_ids]
 
 
-def ok(box, offer_id, outcome="approve", role=DIRECTOR, reason="fits the plan", **kw):
+def sign_all(box, offer_id, action_id=None):
+    """Every party signs what the play (or the alternative an edit switches to) needs."""
+    d = box.state.decision(offer_id)
+    row = next((c for c in d["candidates"] if c["action_id"] == action_id), None)
+    ids = [s["id"] for s in (row["required_signoffs"] if row else signoffs.outstanding(d))]
+    for sid in ids:
+        party = next(s["party"] for c in d["candidates"] for s in c["required_signoffs"] + d["signoffs"] if s["id"] == sid)
+        approval.sign_off(box.state, offer_id, sid, "sign", "Signer", signoffs.PARTY_ROLES[party][0], "checked",
+                          {"dlt_template_id": "DLT-1", "whatsapp_template": "wa_1"})
+
+
+def ok(box, offer_id, outcome="approve", role=DIRECTOR, reason="fits the plan", ready=True, **kw):
+    """ready: sign-offs recorded and every soft rule acknowledged first, so the test reaches the rule it is about."""
+    if ready and outcome != "reject" and box.state.offer_status(offer_id) == "pending_approval":
+        sign_all(box, offer_id, (kw.get("edits") or {}).get("action_id"))
+        d = box.state.decision(offer_id)
+        kw.setdefault("acknowledged", ["R04"] + [a["rule"] for c in d["candidates"] for a in c["acknowledge"]])
     return approval.approve(box.state, offer_id, outcome, "Uma", role, reason, **kw)
 
 
 # ---------- step 6: state ----------
-def test_state_survives_a_reload_and_budget_is_only_committed_on_approval(box, tmp_path):
+def test_state_survives_a_reload_and_budget_is_only_committed_on_approval(box):
     sb01, = propose(box, "SB01")
     assert sb01["status"] == "pending_approval" and box.state.committed("2026-12") == 0
     ok(box, "SB01")
-    again = State(tmp_path)
+    again = box.new_state()
     assert again.committed("2026-12") == sb01["cost_inr"] and again.offer_status("SB01") == "approved"
     assert again.budget_remaining("2026-12", box.ctx.budget) == 7_000_000 - sb01["cost_inr"]
 
