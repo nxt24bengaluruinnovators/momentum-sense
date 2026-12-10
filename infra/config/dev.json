@@ -1,0 +1,30 @@
+{
+  "stack_name": "MomentumSense-dev",
+  "prefix": "ms-dev",
+  "region": "us-west-2",
+  "account": null,
+
+  "execution_role_name": "nxt-hack-app-role",
+  "use_cdk_bootstrap": false,
+  "cognito_domain_prefix": null,
+  "retain_data": true,
+
+  "agent_model": "us.anthropic.claude-sonnet-5-5",
+  "tool_models": {
+    "reason": "us.anthropic.claude-sonnet-5-5",
+    "review": "us.anthropic.claude-sonnet-5-5"
+  },
+  "agent_cost_cap_inr": null,
+
+  "policy_mode": "ENFORCE",
+  "policy_cost_cap_inr": 2500000,
+  "memory_enabled": true,
+
+  "live_ingest": {
+    "enabled": true,
+    "schedule_minutes": 30,
+    "limit": 5
+  },
+  "instagram_secret_name": null,
+  "alert_email": null
+}
