@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>test</title>
+<item><title>Chaayos launches Buy 1 Get 1 on kulhad chai till 20 Dec - Example Times</title>
+<link>https://news.example.in/chaayos-bogo</link><guid>g-1</guid>
+<pubDate>Wed, 09 Dec 2026 10:00:00 GMT</pubDate>
+<description>&lt;a href="x"&gt;Chaayos&lt;/a&gt; offers buy one get one in Delhi NCR</description>
+<source url="https://news.example.in">Example Times</source></item>
+<item><title>Old story</title><link>https://news.example.in/old</link><guid>g-0</guid>
+<pubDate>Mon, 01 Jan 2024 10:00:00 GMT</pubDate><description>old</description></item>
+</channel></rss>

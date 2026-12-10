@@ -1,0 +1,306 @@
+{
+ "offers": [
+  {
+   "offer_id": "CC01",
+   "trigger_id": "T28",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "CC02",
+   "trigger_id": "T11",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "CC03",
+   "trigger_id": "T28",
+   "action_id": "A06",
+   "cost_inr": 2093450,
+   "net_value_inr": -988108,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "CC04",
+   "trigger_id": "T02",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "CC05",
+   "trigger_id": "T28",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "CH01",
+   "trigger_id": "T21",
+   "action_id": "A06",
+   "cost_inr": 309612,
+   "net_value_inr": -146137,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "CH02",
+   "trigger_id": "T22",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "CH03",
+   "trigger_id": "T02",
+   "action_id": "A12",
+   "cost_inr": 144874,
+   "net_value_inr": -11445,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "CH04",
+   "trigger_id": "T31",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "CH05",
+   "trigger_id": "T02",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "CS01",
+   "trigger_id": "T02",
+   "action_id": "A12",
+   "cost_inr": 155500,
+   "net_value_inr": -12284,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "CS02",
+   "trigger_id": "T02",
+   "action_id": "A12",
+   "cost_inr": 155500,
+   "net_value_inr": -12284,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "CS03",
+   "trigger_id": "T31",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "CS04",
+   "trigger_id": "T21",
+   "action_id": "A06",
+   "cost_inr": 339782,
+   "net_value_inr": -160377,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "CS05",
+   "trigger_id": "T02",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "SB01",
+   "trigger_id": "T28",
+   "action_id": "A06",
+   "cost_inr": 1906373,
+   "net_value_inr": -899808,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "SB02",
+   "trigger_id": "T11",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "SB03",
+   "trigger_id": "T22",
+   "action_id": "A07",
+   "cost_inr": 460000,
+   "net_value_inr": 258980,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "SB04",
+   "trigger_id": "T28",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "SB05",
+   "trigger_id": "T28",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "SB06",
+   "trigger_id": "T28",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "SB07",
+   "trigger_id": "T21",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "TW01",
+   "trigger_id": "T22",
+   "action_id": "A07",
+   "cost_inr": 460000,
+   "net_value_inr": 258980,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "TW02",
+   "trigger_id": "T22",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "TW03",
+   "trigger_id": "T02",
+   "action_id": "A12",
+   "cost_inr": 195050,
+   "net_value_inr": -15409,
+   "status": "pending_approval"
+  },
+  {
+   "offer_id": "TW04",
+   "trigger_id": "T21",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "TW05",
+   "trigger_id": "T22",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "ZC01",
+   "trigger_id": "T02",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "ZC03",
+   "trigger_id": "T29",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "ZC04",
+   "trigger_id": "T02",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  },
+  {
+   "offer_id": "ZC05",
+   "trigger_id": "T22",
+   "action_id": "A00",
+   "cost_inr": 0,
+   "net_value_inr": null,
+   "status": "logged"
+  }
+ ],
+ "counts": {
+  "logged": 21,
+  "pending_approval": 10
+ },
+ "drafts": {
+  "CC03": {
+   "whatsapp": "Subah 7 se 10 baje 2X Republic Points. Is hafte roz.",
+   "push": "2X points, 7 to 10am",
+   "in_app": "2X points, 7 to 10am"
+  },
+  "CH01": {
+   "whatsapp": "Subah 7 se 10 baje 2X Republic Points. Is hafte roz.",
+   "push": "2X points, 7 to 10am",
+   "in_app": "2X points, 7 to 10am"
+  },
+  "CH03": {
+   "in_app": "Your points, every visit"
+  },
+  "CS01": {
+   "in_app": "Your points, every visit"
+  },
+  "CS02": {
+   "in_app": "Your points, every visit"
+  },
+  "CS04": {
+   "whatsapp": "Subah 7 se 10 baje 2X Republic Points. Is hafte roz.",
+   "push": "2X points, 7 to 10am",
+   "in_app": "2X points, 7 to 10am"
+  },
+  "SB01": {
+   "whatsapp": "Subah 7 se 10 baje 2X Republic Points. Is hafte roz.",
+   "push": "2X points, 7 to 10am",
+   "in_app": "2X points, 7 to 10am"
+  },
+  "SB03": {},
+  "TW01": {},
+  "TW03": {
+   "in_app": "Your points, every visit"
+  }
+ },
+ "approvals": {
+  "TW01": {
+   "status": "approved",
+   "cost_inr": 460000
+  },
+  "CS02": {
+   "status": "approved",
+   "cost_inr": 155500
+  },
+  "SB01": {
+   "status": "approved",
+   "cost_inr": 1906373
+  }
+ }
+}

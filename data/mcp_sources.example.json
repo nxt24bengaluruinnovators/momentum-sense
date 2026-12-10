@@ -1,0 +1,16 @@
+{
+ "meta": {"source_sheet": "live-sources MCP config example", "note": "Copy to data/mcp_sources.json (gitignored) and edit. ${VAR} is read from the environment; {competitor} expands once per competitor when per_competitor is true. Set enabled true to use a row.", "rows": 2},
+ "rows": [
+  {"name": "example_stdio_social", "enabled": false, "transport": "stdio",
+   "command": "npx", "args": ["-y", "@example/social-search-mcp"], "env": {"EXAMPLE_API_TOKEN": "${EXAMPLE_API_TOKEN}"},
+   "tool": "search_posts", "arguments": {"query": "{competitor} offer", "limit": 10}, "per_competitor": true,
+   "items_path": "results", "channel": "social", "official": false, "timeout": 60,
+   "fields": {"id": "id", "text": "text", "url": "url", "author": "author.handle", "published_at": "created_at",
+              "title": "title", "image_urls": "media", "location": "place"}},
+  {"name": "example_http_news", "enabled": false, "transport": "http",
+   "url": "https://mcp.example.com/mcp", "headers": {"Authorization": "Bearer ${EXAMPLE_NEWS_TOKEN}"},
+   "tool": "news_search", "arguments": {"q": "coffee chain offer India"}, "per_competitor": false,
+   "items_path": "articles", "channel": "news", "tier": 2, "timeout": 30,
+   "fields": {"id": "url", "text": "summary", "url": "url", "author": "publisher", "published_at": "published", "title": "headline"}}
+ ]
+}

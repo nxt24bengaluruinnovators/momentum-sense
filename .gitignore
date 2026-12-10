@@ -11,3 +11,7 @@ data/state/
 /build/
 /.env.agentcore
 /web/config.js
+
+# live sources (local only)
+data/live_media/
+data/mcp_sources.json

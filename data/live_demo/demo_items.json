@@ -1,0 +1,31 @@
+{
+ "meta": {"source_sheet": "live-sources offline demo", "note": "Synthetic RawItems for LIVE_FIXTURE_FILE. published_at like -2h is relative to the poll time. Not real posts.", "rows": 8},
+ "rows": [
+  {"id": "ig-chaayos-001", "source": "fixture", "channel": "social", "url": "https://www.instagram.com/p/DEMO001/", "author": "chaayos",
+   "published_at": "-3h", "title": null,
+   "text": "Winter Kulhad Week is here! Buy 1 Get 1 on every Kulhad Chai, valid till 20 Dec at all Chaayos cafes in Delhi NCR and Bengaluru. Order on the Chaayos app.",
+   "image_urls": [], "raw": {"official": true, "brand_hint": "Chaayos", "location_hint": "Delhi"}},
+  {"id": "rd-chaayos-777", "source": "fixture", "channel": "social", "url": "https://www.reddit.com/r/gurgaon/comments/demo777/", "author": "chai_lover_99",
+   "published_at": "-2h", "title": "Chaayos BOGO on kulhad chai",
+   "text": "Chaayos has buy 1 get 1 on kulhad chai till 20 Dec, tried it at a Gurgaon outlet today.", "image_urls": [], "raw": {}},
+  {"id": "news-sbux-31", "source": "fixture", "channel": "news", "url": "https://news.example.in/starbucks-3x-stars", "author": "Example Business News",
+   "published_at": "-5h", "title": "Starbucks India offers 3X Stars to Rewards members until Dec 31",
+   "text": "Tata Starbucks said members of Starbucks Rewards will earn 3X Stars on handcrafted beverages until Dec 31 across Mumbai, Pune and Hyderabad.",
+   "image_urls": [], "raw": {}},
+  {"id": "x-twc-55", "source": "fixture", "channel": "social", "url": "https://x.com/i/status/5500000000000000055", "author": "random_sipper",
+   "published_at": "-1h", "title": null, "text": "Third Wave pe aaj 20% off mil raha hai yaar, bahut sahi deal hai",
+   "image_urls": [], "raw": {}},
+  {"id": "x-sbux-hi-9", "source": "fixture", "channel": "social", "url": "https://x.com/i/status/9900000000000000009", "author": "mumbai_coffee",
+   "published_at": "-90m", "title": null, "text": "स्टारबक्स पर रिवॉर्ड्स सदस्यों के लिए 3X स्टार्स ऑफर, मुंबई में",
+   "image_urls": [], "raw": {}},
+  {"id": "rd-ccd-12", "source": "fixture", "channel": "social", "url": "https://www.reddit.com/r/bangalore/comments/demo12/", "author": "blr_dev",
+   "published_at": "-4h", "title": "CCD flat Rs 100 off?", "text": "Saw CCD flat Rs 100 off on orders above Rs 399 in Bangalore. Contact me at someone@gmail.com or 9876543210.",
+   "image_urls": [], "raw": {}},
+  {"id": "rd-ccd-13", "source": "fixture", "channel": "social", "url": "https://www.reddit.com/r/bangalore/comments/demo13/", "author": "koramangala_k",
+   "published_at": "-3h", "title": "Cafe Coffee Day flat Rs 100 off above Rs 399", "text": "Confirming CCD flat Rs 100 off on orders above Rs 399 in Bangalore this week.",
+   "image_urls": [], "raw": {}},
+  {"id": "rd-biryani-1", "source": "fixture", "channel": "social", "url": "https://www.reddit.com/r/hyderabad/comments/demo1/", "author": "foodie",
+   "published_at": "-6h", "title": "Best biryani in Hyderabad?", "text": "Looking for biryani recommendations near Gachibowli.",
+   "image_urls": [], "raw": {}}
+ ]
+}
