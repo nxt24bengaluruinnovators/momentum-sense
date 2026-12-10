@@ -499,7 +499,13 @@ export default function DecisionModal({
                         <span>{(ev.received_at || '').slice(0, 16).replace('T', ' ')}</span>
                       </div>
                       {ev.subject && <div className="font-bold text-white">{ev.subject}</div>}
+                      {ev.account && <div className="text-[#9C887B]">{ev.account}</div>}
                       <p className="text-[#D6C6B9] leading-relaxed whitespace-pre-line">{ev.text}</p>
+                      {/^https:\/\//.test(ev.source_url || '') && (
+                        <a href={ev.source_url} target="_blank" rel="noopener noreferrer" className="text-[#FF9E44] underline">
+                          Open the source
+                        </a>
+                      )}
                     </div>
                   ))}
 

@@ -14,6 +14,11 @@ Routes (API Gateway HTTP API, Lambda proxy v2):
   GET  /log                           the decision log
   GET  /summary                       as_of, budget left by month, the next calendar rule, counts by status
   GET  /reference                     our own campaign calendar and the action library
+  GET  /feed                          live competitor Instagram posts and news headlines (src/live_feed.py); read-only,
+                                      cached for a minute, ?fresh=1 to fetch again now; each row says whether the
+                                      agent has read it and what it decided
+  POST /feed/run                      {"id": "<feed row id>"}: an approver asks the agent to read one feed item. It
+                                      becomes an offer (LIVE-<brand>-<n>) and goes through the same tools and rules
   POST /replay                        Director of Marketing or above only, one at a time (State.try_start_replay
                                        refuses a second call for 10 minutes); fans out one async invocation per
                                        new offer (never one invocation looping over all of them - each offer's
@@ -29,7 +34,7 @@ from pathlib import Path
 import datetime as dt, json, os, sys, threading, uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import signoffs  # noqa: E402
+import live_feed, signoffs  # noqa: E402
 from approval import ROLES, ApprovalError, acknowledgements, approve, sign_off, upgrade  # noqa: E402
 from decision_core import DATA, by_id, confidence_weights, gross_margin, load, num, score_decision  # noqa: E402
 from state import State  # noqa: E402
@@ -49,8 +54,13 @@ CORS_HEADERS = {
 
 
 # ---------- pure functions: no AWS, no HTTP, easy to test ----------
+def all_offers(state):
+    """The pack's offers plus those a person raised from the live feed."""
+    return {**{o["offer_id"]: o for o in load("signals/offers.json")}, **{i: doc["offer"] for i, doc in state.live().items()}}
+
+
 def list_decisions(state, status=None):
-    offers = {o["offer_id"]: o for o in load("signals/offers.json")}
+    offers = all_offers(state)
     rows = state.all_decisions()
     if status:
         rows = [d for d in rows if d["status"] == status]
@@ -103,7 +113,7 @@ def get_decision(state, offer_id):
     d = upgrade(json.loads(json.dumps(d)))               # a copy; an older record gains its sign-offs and soft rules
     score_decision(d)
     d["poster_urls"] = {pid: poster_url(pid) for pid in d.get("evidence", {}).get("poster_ids", [])}
-    d.update(evidence_detail(d))
+    d.update(evidence_detail(d, state))
     copy = (d.get("draft") or {}).get("copy")
     for s in d.get("signoffs") or []:                    # a template sign-off lapses when the copy changes
         s["status"] = signoffs.status(s, copy)
@@ -113,12 +123,14 @@ def get_decision(state, offer_id):
     return d
 
 
-def evidence_detail(d):
+def evidence_detail(d, state=None):
     """What the card shows beside the decision: the messages and posters it rests on, and our stores and members
     in the offer's metros. Read from the reference files on each request, never stored with the decision."""
     ev = d.get("evidence") or {}
     signals = by_id(load("signals/signals.json"), "signal_id")
-    keep = ("signal_id", "channel", "received_at", "subject", "text")
+    if state is not None:
+        signals.update({s["signal_id"]: s for doc in state.live().values() for s in doc["signals"]})
+    keep = ("signal_id", "channel", "received_at", "subject", "text", "account", "source_url")
     items = [{k: signals[i].get(k) for k in keep} for i in ev.get("signal_ids") or [] if i in signals]
     posters = []
     for pid in ev.get("poster_ids") or []:
@@ -235,6 +247,72 @@ def run_replay_one(state, offer_id):
 REPLAY_MARKER = "_async_replay"
 
 
+# ---------- live feed: a person picks one item and the agent reads it ----------
+LIVE_STALLED_SECONDS = 600
+
+
+def feed_view(state, fresh=False):
+    """The feed, each row with what became of it: nothing yet, the agent is reading it, or the decision."""
+    f = json.loads(json.dumps(live_feed.feed(fresh=fresh)))
+    by_feed = {doc["feed_id"]: (offer_id, doc) for offer_id, doc in state.live().items()}
+    now = dt.datetime.now(dt.timezone.utc)
+    for r in f["rows"]:
+        offer_id, doc = by_feed.get(r["id"], (None, None))
+        r["offer_id"], r["run"], r["decision"], r["steps"] = offer_id, None, None, []
+        if not offer_id:
+            continue
+        r["steps"] = state.load_work(offer_id).get("steps", [])   # the agent's tool calls so far
+        d = state.decision(offer_id)
+        if d is None:
+            age = (now - dt.datetime.fromisoformat(doc["started_at"])).total_seconds()
+            failed = bool(r["steps"]) and r["steps"][-1]["status"] == "failed"
+            r["run"] = "stalled" if failed or age >= LIVE_STALLED_SECONDS else "running"
+            continue
+        chosen = next((c for c in d.get("candidates") or [] if c["action_id"] == d.get("recommended_action_id")), {})
+        r["run"] = "done"
+        r["decision"] = {**{k: d.get(k) for k in ("status", "summary", "trigger_id", "trigger_name", "recommended_action_id",
+                                                 "recommended_action_name", "reason_code", "reason_note", "cost_inr",
+                                                 "approval_tier", "justification", "justification_source", "suggestion")},
+                         "audience_size": (d.get("audience") or {}).get("size"),
+                         "evidence_tier": (d.get("evidence") or {}).get("tier"),
+                         "relevance": (d.get("relevance") or {}).get("level"),
+                         "cost": chosen.get("cost"), "expected_return": chosen.get("expected_return"),
+                         # the plays it weighed and did not choose, so a do-nothing still shows its arithmetic
+                         "considered": [{"action_id": c["action_id"], "name": c.get("name"), "ok": c.get("ok"),
+                                         "blocks": c.get("blocks") or [], "cost_inr": (c.get("cost") or {}).get("total_inr"),
+                                         "roi_pct": (c.get("expected_return") or {}).get("roi_pct"),
+                                         "net_profit_inr": (c.get("expected_return") or {}).get("net_profit_inr")}
+                                        for c in d.get("candidates") or []
+                                        if c["action_id"] not in (d.get("recommended_action_id"), "A00")]}
+    return f
+
+
+def start_live(state, feed_id):
+    """(status, body, offer_id to run or None). Makes the offer for one feed item, once. An item whose run stopped
+    without a decision may be started again; one that has a decision, or is being read now, is not run twice."""
+    live = state.live()
+    offer_id = next((i for i, doc in live.items() if doc["feed_id"] == feed_id), None)
+    started_at = dt.datetime.now(dt.timezone.utc).isoformat()
+    if offer_id:
+        if state.offer_status(offer_id) is not None:
+            return 409, {"error": f"this item already has a decision ({offer_id})", "offer_id": offer_id}, None
+        doc = live[offer_id]
+        steps = state.load_work(offer_id).get("steps", [])
+        failed = bool(steps) and steps[-1]["status"] == "failed"
+        age = (dt.datetime.fromisoformat(started_at) - dt.datetime.fromisoformat(doc["started_at"])).total_seconds()
+        if not failed and age < LIVE_STALLED_SECONDS:
+            return 409, {"error": f"the agent is already reading this item ({offer_id})", "offer_id": offer_id}, None
+        state.save_work(offer_id, steps=[])                 # a fresh trail for the new run
+        state.save_live(doc["offer"], doc["signals"], feed_id, started_at)
+        return 202, {"status": "agent started again", "offer_id": offer_id}, offer_id
+    row = next((r for r in live_feed.feed()["rows"] if r["id"] == feed_id), None)
+    if row is None:
+        return 404, {"error": "that item is no longer in the feed; fetch the feed again"}, None
+    offer, signals = live_feed.make_offer(row, list(live))
+    state.save_live(offer, signals, feed_id, started_at)
+    return 202, {"status": "agent started", "offer_id": offer["offer_id"]}, offer["offer_id"]
+
+
 # ---------- Lambda handler (API Gateway HTTP API, payload format 2.0) ----------
 def _sync_data():
     import boto3
@@ -316,6 +394,21 @@ def handler(event, context):
             return _response(200, decision_summary(state))
         if route == "/reference" and method == "GET":
             return _response(200, reference())
+        if route == "/feed" and method == "GET":             # live Instagram posts and news headlines; read-only
+            return _response(200, feed_view(state, fresh=(event.get("queryStringParameters") or {}).get("fresh") == "1"))
+        if route == "/feed/run" and method == "POST":       # a cost approver asks the agent to read one feed item
+            if _claims(event).get("custom:role") not in ROLES:
+                return _response(403, {"error": "running the agent needs an approver role"})
+            try:
+                feed_id = json.loads(event.get("body") or "{}").get("id")
+            except json.JSONDecodeError:
+                return _response(400, {"error": "request body is not valid JSON"})
+            status, body, offer_id = start_live(state, feed_id)
+            if offer_id:                                    # its own async invocation, as for replay: it can take minutes
+                import boto3
+                boto3.client("lambda").invoke(FunctionName=context.function_name, InvocationType="Event",
+                                              Payload=json.dumps({REPLAY_MARKER: offer_id}).encode())
+            return _response(status, body)
         if route == "/replay" and method == "POST":
             role = _claims(event).get("custom:role")
             if role not in ROLES or ROLES.index(role) < ROLES.index(replay_min_role()):
@@ -350,6 +443,7 @@ def _serve(port):
     from urllib.parse import urlparse, parse_qs
 
     state_lock = threading.Lock()
+    live_run = threading.Lock()
 
     class H(BaseHTTPRequestHandler):
         def _send(self, status, body):
@@ -381,6 +475,10 @@ def _serve(port):
                     return self._send(200, decision_summary(state))
                 if u.path == "/reference":
                     return self._send(200, reference())
+            if u.path == "/feed":                               # the network calls happen outside the state lock
+                live_feed.feed(fresh=parse_qs(u.query).get("fresh") == ["1"])
+                with state_lock:                                # agent_busy: this server reads one item at a time
+                    return self._send(200, {**feed_view(State()), "agent_busy": live_run.locked()})
             self._send(404, {"error": "no route"})
 
         def do_POST(self):
@@ -404,6 +502,26 @@ def _serve(port):
                         return self._send(403, {"error": f"set {DevAuth.HEADER_APPROVER} and {DevAuth.HEADER_ROLE} headers"})
                     status, d = do_approval(state, offer_id, body.get("outcome"), approver, role, body.get("reason"), body.get("action_id"),
                                             body.get("acknowledged"))
+                    return self._send(status, d)
+                if u.path == "/feed/run":
+                    if role not in ROLES:
+                        return self._send(403, {"error": f"set an approver role in {DevAuth.HEADER_ROLE}"})
+                    # One at a time here: the agent runs as a second process that rewrites the whole state.json when
+                    # it saves, so an offer added while it runs would be lost. DynamoDB on AWS has no such limit.
+                    if not live_run.acquire(blocking=False):
+                        return self._send(409, {"error": "the agent is reading another item; wait for it to finish"})
+                    status, d, offer_id = start_live(state, body.get("id"))
+                    if not offer_id:
+                        live_run.release()
+                        return self._send(status, d)
+
+                    def run_one():
+                        try:
+                            run_replay_one(State(), offer_id)
+                        finally:
+                            live_run.release()
+
+                    threading.Thread(target=run_one, daemon=True).start()
                     return self._send(status, d)
                 if u.path == "/replay":
                     if not state.try_start_replay():
