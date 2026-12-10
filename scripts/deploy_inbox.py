@@ -153,6 +153,8 @@ def ensure_lambda(lam, env):
     # is correct here since this stack only ever runs in that region (see .env.agentcore).
     if env.get("MS_MEMORY_ID"):               # set by scripts/deploy_memory.py; carried forward below if already set
         managed_vars["MS_MEMORY_ID"] = env["MS_MEMORY_ID"]
+    if env.get("IG_ACCESS_TOKEN"):            # the live feed's Instagram token; without it the feed shows news only
+        managed_vars["IG_ACCESS_TOKEN"] = env["IG_ACCESS_TOKEN"]
     zip_bytes = build_zip()
     try:
         existing = lam.get_function(FunctionName=name)
@@ -213,7 +215,8 @@ def ensure_http_api(apigw, lam, fn_arn, pool_id, region, client_id, account_id):
 
     routes = [("GET /decisions", True), ("GET /decisions/{offer_id}", True), ("POST /decisions/{offer_id}/approval", True),
               ("POST /decisions/{offer_id}/signoffs/{signoff_id}", True),
-              ("GET /log", True), ("GET /summary", True), ("GET /reference", True), ("POST /replay", True)]
+              ("GET /log", True), ("GET /summary", True), ("GET /reference", True), ("POST /replay", True),
+              ("GET /feed", True), ("POST /feed/run", True)]
     existing_routes = {r["RouteKey"]: r for r in apigw.get_routes(ApiId=api_id)["Items"]}
     for key, needs_auth in routes:
         if key in existing_routes:

@@ -248,6 +248,7 @@ def decide(offer_id, ctx, u=None):
         "recommended_action_id": action_id, "recommended_action_name": chosen["name"],
         "reason_code": reason, "reason_note": note,
         "justification": justification, "justification_source": source,
+        "suggestion": u.get("suggestion"),              # the model's advice on what to watch next; not a play
         "audience": audience, "metros": u.get("metros") or [], "lessons": lessons,
         "proposed_start": chosen.get("proposed_start") if acting else None,
         "cost_inr": chosen["cost"]["total_inr"] if acting else 0,

@@ -1,6 +1,6 @@
 # Momentum Sense: implementation progress
 
-Status snapshot: December 10, 2026, 18:00 IST.
+Status snapshot: December 10, 2026, 18:00 IST. Section 13 (the live feed) was added later the same day and is local only.
 
 This document records what is implemented, what was verified, what earlier assumptions turned out to be wrong, and the next steps in enough detail for anyone on the team to pick one up. It measures progress against the [plan and architecture](./Momentum%20Sense%20plan%20and%20architecture.md). It describes local source and data, not a deployed AWS environment.
 
@@ -1246,6 +1246,105 @@ carry extra fields the old code ignores.
 - Per-member consent at send time, real DLT template ids, images and packaging, and stock levels stay outside the system.
 - The overview document's sections B5, B7 and B10 describe the code before this build and need the same update.
 
+## 13. Live feed: build log
+
+Added December 10, 2026. **Built and tested locally with a real model. Not deployed to AWS.** Until this section the system read only the supplied data pack. It can now also read real competitor posts and headlines, one at a time, when a person asks.
+
+### What it does
+
+1. The inbox has a **Live Feed** tab. It lists the five latest Instagram posts of each competitor and the five latest Google News headlines per brand, newest first.
+2. An approver presses **Run agent** on one item. Nothing runs without that press.
+3. The item becomes an offer (`LIVE-<brand code>-<n>`, for example `LIVE-SB-01`) and goes through the same six tools, rules, policy and approval as a pack offer.
+4. While the agent works, the row shows each tool call as it starts and finishes, with its time and a one-line result.
+5. The row then shows the decision: play or no action, the justification, audience, cost breakdown, modelled revenue, profit and ROI, and the candidates that were costed and not chosen. A link opens the full decision card to approve.
+
+### What was built
+
+| File | Change |
+| --- | --- |
+| [live_feed.py](./src/live_feed.py) (new) | `instagram()` reads the Instagram Business Discovery API; `news()` reads the Google News RSS search feed; `feed()` merges both and caches for 60 seconds; `make_offer()` turns one feed row into an offer and a signal in the pack's shapes |
+| [state.py](./src/state.py) | `save_live()` and `live()` store live offers in state (`pk=LIVE` on DynamoDB, a `live` key in `state.json`). `save_work()` also keeps the agent's step trail |
+| [understand_offer.py](./src/understand_offer.py) | `gather()` and `understand()` accept live offers. Evidence tiers: a brand's own Instagram account is Tier 1, a news report is Tier 2. A live offer is never cached under `data/signals/understanding/`. One line added to the prompt: material that is not about an offer, product, store or loyalty change is low relevance |
+| [tools.py](./src/tools.py) | The toolbox includes live offers. `call()` records every tool call as a step (`running`, then `done` or `refused`) with a result line worked out in code |
+| [inbox_api.py](./src/inbox_api.py) | `GET /feed` and `POST /feed/run` on both the Lambda handler and the local server. Decision lists and evidence include live offers |
+| [deploy_inbox.py](./scripts/deploy_inbox.py) | Adds the two routes and passes `IG_ACCESS_TOKEN` to the Lambda when it is in `.env.agentcore`. Not run |
+| [App.jsx](./frontend/src/App.jsx), [radarApi.js](./frontend/src/services/radarApi.js), [DecisionModal.jsx](./frontend/src/components/DecisionModal.jsx) | The Live Feed tab, the Run agent button, the step trail, the decision panel, and a source link on each evidence item |
+| [test_live_feed.py](./tests/test_live_feed.py) (new) | Six tests, no network and no model |
+
+### Added after the first browser check (December 11)
+
+- **A failed read can be run again.** When the model does not answer, a live item gets no decision. The row shows the failure in red and a "Run agent again" button. Before this, the fixed-order fallback recorded a final "needs review" decision that could not be retried.
+- **Suggested next step.** The understanding model returns one sentence of advice on what to watch or check next (`next_step`, stored as `suggestion` on the decision). The row shows it under the justification, labelled as the model's advice and not a costed play. It never names an action or a cost.
+- **Off-brand news is marked.** Google's search also returns articles that do not name the brand. Those rows stay in the feed with the tag "Brand not named in the headline" (`brand_named: false`).
+- **Tests.** 212 passed, 1 skipped.
+- **Live check.** The Pizza Hut Singapore headline returned under "Third Wave Coffee" was run: T27, A00, reason `evidence`, with the suggestion to treat it as a mis-tagged item.
+
+### Decisions taken
+
+| Question | Decision | Reason |
+| --- | --- | --- |
+| Is a brand's own Instagram account Tier 1? | Yes | T28 names "competitor message or page" as Tier 1. Agreed by the product owner on December 10 |
+| What tier is a news headline? | Tier 2 | R08. One Tier 2 report with no attribution cannot trigger an action, so a single headline is logged as T27 and never becomes a play |
+| Who decides which items the agent reads? | A person, with a button | Predictable in a demo and keeps a person in control. Only 6 of the 25 sample Starbucks posts were offers |
+| Is there a mode switch between pack data and live data? | No | Live offers sit beside the pack offers in the same state and the same inbox |
+| What is the audience of a live offer? | National | A national account or a news report is not tied to a seed account's city, so `metros` is empty |
+| Is the step trail the model's reasoning? | No | Each line is written by code from the tool's result. The page labels it "Agent steps" |
+
+### Verification
+
+- **Tests.** 210 passed, 1 skipped (204 before, plus the six new ones).
+- **Frontend.** `npm run lint` and `npm run build` pass. Nobody has opened the tab in a browser yet.
+- **Live run, December 10.** The local server, a real Instagram token and the OpenRouter model. Each item took 15 to 21 seconds.
+
+| Item | Source | Trigger | Outcome |
+| --- | --- | --- | --- |
+| Starbucks "Signature Irish range" | Instagram | T22 | A07 Menu spotlight, Rs 4,60,000, modelled ROI +56.3%, profit Rs 2,58,980, pending approval |
+| Third Wave "Classics at Rs 99" | Instagram | T21 | A00, low relevance (delivery-only weekday morning deal) |
+| Cafe Coffee Day "Cold Brew with Protein Foam" | Instagram | T22 | A00, low relevance; A07 was costed at +56.3% |
+| Chai Sutta Bar opening in Keonjhar | Instagram | T04 | A00, low relevance |
+| Cafe Coffee Day Supreme Court case | News | T17 | A00; brand-risk topic |
+| "Third Wave targets students with weekday offer" | News | T27 | A00; one news report does not meet R08 |
+
+These outcomes depend on a live model. Run an item several times in rehearsal before relying on it on stage.
+
+### Settings
+
+| Setting | Where | Meaning |
+| --- | --- | --- |
+| `IG_ACCESS_TOKEN` | `.env` (git-ignored) | The Instagram token. It stays on the server and is never sent to the browser |
+| `IG_USER_ID` | `.env`, optional | The Instagram professional account that makes the lookups; found from the token when not set |
+| `SOURCES` | `live_feed.py` | Brand, Instagram username and news query. Zepto Cafe has no Instagram account of its own, so it appears in news only |
+
+### Known limits
+
+- **One item at a time locally.** The agent runs as a second process that rewrites the whole `state.json`. The buttons are disabled while one item is being read. DynamoDB has no such limit.
+- **Text only.** The post's image or video is not read.
+- **One item is one offer.** Posts about the same offer are not grouped, so R09 is not applied to live items.
+- **News is noisy.** A "Third Wave Coffee" query returned a Pizza Hut Singapore headline. Such rows are marked, not removed; the agent logged that one as no action.
+- **The clock.** `now` in `config/runtime.json` is still December 10, 2026. On any later day it must be moved to the real date before live items are read.
+- **The token is over-scoped.** It carries ad management, page messaging and lead permissions. Replace it with a read-only token after the demo.
+- **The Instagram usernames were guessed** and five of six resolved. Confirm they are the official accounts.
+
+### AWS steps still to do
+
+1. Add `IG_ACCESS_TOKEN` to `.env.agentcore` and run `scripts/deploy_inbox.py` (new routes, token, new code).
+2. Redeploy the `ms-tools` Lambda. Without the new code the agent's tools cannot see a live offer.
+3. Check that both Lambdas can reach `graph.facebook.com` and `news.google.com`.
+4. Run one item through the deployed inbox. The DynamoDB path for live offers (`pk=LIVE`) has no test yet; add it to the `box` fixture runs.
+
+### Pull request 6 compared
+
+[Pull request 6](https://github.com/nxt24bengaluruinnovators/momentum-sense/pull/6) ("live api connection") solves the same problem a different way: seven source adapters, automatic grouping of signals into offers, and replay, hybrid and live modes served from copies of `data/`. It branches from the first merge and does not touch the current inbox or frontend. It is not merged. The mode switching and its separate console are not wanted. Parts worth porting into `live_feed.py` later:
+
+| Part | File in the pull request | What it would add here |
+| --- | --- | --- |
+| Signal grouping | `src/sources/grouping.py` | Several posts about one offer become one offer (R09), with number conflicts recorded for T30 |
+| R08 quarantine | `src/sources/grouping.py` | A group of only unverified user posts is held back |
+| Brand and metro matching | `src/sources/normalize.py`, `domain.py` | A brand filter for news, and metros from the text so the audience is not always national |
+| Image reading | `src/sources/media.py` | The image of a post read by the vision model as a poster |
+| Email source | `src/sources/adapters/gmail_imap.py` | A real seed mailbox; mail from a competitor's domain is Tier 1 |
+| Careful HTTP | `src/sources/base.py` | Retries with backoff, a size cap, no secrets in errors |
+
 ## Bottom line
 
 **Completed:** all 12 steps / 7 orders. Steps 1 to 9 and 11 locally; step 10 (AWS: DynamoDB, the tool Lambda,
@@ -1258,6 +1357,9 @@ Lambdas, the sign-off route and all six signing users are live, the table was re
 verification sequence plus the unchanged-behaviour checks (Gateway tool list, Policy cap, T28 cooldown) all passed.
 31 offers decided (10 plays, 21 A00), with SB01 now actually approved through two sign-offs and two
 acknowledgements, and CC03 blocked by the cooldown exactly as designed.
+
+**Added after that (section 13):** a live feed of real Instagram posts and news headlines, read by the agent one item
+at a time when an approver presses Run agent. Built and run locally with a real model (210 tests pass); not deployed.
 
 **Waiting on people:** a full real-model run over all 31 offers (step 3b, Build team with the Insights lead);
 checking the 14 posters and at least 10 understandings (Insights lead); the business decisions in section A6

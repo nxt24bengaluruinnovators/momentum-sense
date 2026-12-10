@@ -78,14 +78,20 @@ def run_scripted(offer_id, box):
 
 def handle(offer_id, box):
     """One offer through the agent, falling back to the fixed order. Returns (decision, steps, mode)."""
-    ctx, mode, steps = box.ctx, "scripted", []
+    ctx, mode, steps, failure = box.ctx, "scripted", [], None
     if ctx.use_model:
         try:
             ctx.justification_source = llm.label("agent")
             steps, mode = run_agent(offer_id, box), "agent"
         except (llm.ModelUnavailable, llm.ModelRefused) as e:
             ctx.use_model = False                                   # stop trying for the rest of the run
+            failure = f"the model did not answer ({e})"
             print(f"agent model unavailable, running the fixed order: {e}", file=sys.stderr)
+    if box.state.offer_status(offer_id) is None and offer_id in box.live:
+        # A live offer has no cached understanding, so the fixed order could only record "not understood", and that
+        # decision would be final. Record the failure instead and leave the item free to be run again.
+        box.fail(offer_id, failure or "the agent stopped before recording a decision")
+        return None, steps, "failed"
     if box.state.offer_status(offer_id) is None:                    # no model, or the agent stopped before proposing
         ctx.justification_source = "template"
         steps = steps + run_scripted(offer_id, box)
@@ -110,6 +116,9 @@ def main():
             print(f"{i:<5} already decided: {state.offer_status(i)}")
             continue
         d, steps, mode = handle(i, box)
+        if d is None:
+            print(f"{i:<5} no decision: {mode}; it can be run again")
+            continue
         decisions.append(d)
         draft = (d.get("draft") or {}).get("status", "")
         print(f"{i:<5} {d['trigger_id'] or '-':<4} {d['recommended_action_id']:<4} {d['reason_code']:<20} Rs {d['cost_inr']:>10,}  "

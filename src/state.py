@@ -15,7 +15,7 @@ import datetime as dt, json, os, sys, time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from decision_core import DATA, load, num  # noqa: E402
 
-EMPTY = {"budget_commits": [], "sends": [], "triggers": {}, "decisions": {}, "lessons": [], "work": {}, "replay_lock": None}
+EMPTY = {"budget_commits": [], "sends": [], "triggers": {}, "decisions": {}, "lessons": [], "work": {}, "replay_lock": None, "live": {}}
 
 
 def _seq():
@@ -49,6 +49,7 @@ class State:
         self.d = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else json.loads(json.dumps(EMPTY))
         self.d.setdefault("work", {})
         self.d.setdefault("replay_lock", None)
+        self.d.setdefault("live", {})
 
     def save(self):
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -210,8 +211,11 @@ class State:
         self.save()
 
     # ---------- work-in-progress, cached across tool calls (step 10 on Lambda) ----------
-    def save_work(self, offer_id, understood=None, evaluated=None):
+    def save_work(self, offer_id, understood=None, evaluated=None, steps=None):
+        """steps: the agent's tool calls on this offer so far, for the page to show while it works (tools.py)."""
         work = self.load_work(offer_id)
+        if steps is not None:
+            work["steps"] = steps
         if understood is not None:
             work["understood"] = understood
         if evaluated is not None:
@@ -227,6 +231,23 @@ class State:
             item = self._table.get_item(Key={"pk": "WORK", "sk": offer_id}).get("Item")
             return json.loads(item["doc"]) if item else {}
         return self.d["work"].get(offer_id, {})
+
+    # ---------- live offers: made from a feed item when a person asks the agent to read it ----------
+    def save_live(self, offer, signals, feed_id, started_at):
+        """One offer and its messages, in the pack's own shapes, so every tool reads it like a pack offer."""
+        doc = {"offer": offer, "signals": signals, "feed_id": feed_id, "started_at": started_at}   # real time: see try_start_replay
+        if self.table_name:
+            self._table.put_item(Item={"pk": "LIVE", "sk": offer["offer_id"], "doc": json.dumps(doc, ensure_ascii=False)})
+            return
+        self.d["live"][offer["offer_id"]] = doc
+        self.save()
+
+    def live(self):
+        """{offer_id: {"offer", "signals", "feed_id", "started_at"}}"""
+        if self.table_name:
+            resp = self._table.query(KeyConditionExpression="pk = :pk", ExpressionAttributeValues={":pk": "LIVE"})
+            return {i["sk"]: json.loads(i["doc"]) for i in resp.get("Items", [])}
+        return self.d["live"]
 
     # ---------- replay lock: one run at a time, auto-expiring (no explicit unlock needed) ----------
     def try_start_replay(self, ttl_seconds=600):

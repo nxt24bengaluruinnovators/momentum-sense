@@ -15,7 +15,7 @@ What the agent cannot do, enforced here and not in the prompt:
   - decide an offer twice
 """
 from pathlib import Path
-import datetime as dt, json, os, re, sys
+import datetime as dt, json, os, re, sys, time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import business_time, drafts, signoffs  # noqa: E402
@@ -49,6 +49,11 @@ SPECS = [
 ]
 
 
+STEP_LABELS = {"get_offer": "Reading the evidence", "understand_offer": "Understanding the offer and matching a trigger",
+               "evaluate_candidates": "Costing the candidate actions and applying the rules",
+               "propose_action": "Recording the decision", "create_draft": "Drafting customer copy"}
+
+
 def tool_specs():
     """The chat-completions 'tools' list."""
     out = []
@@ -66,6 +71,8 @@ class Toolbox:
         ctx.state = state
         self.understood, self.evaluated = {}, {}
         self.offers = {o["offer_id"]: o for o in load("signals/offers.json")}
+        self.live = state.live()                                  # offers a person raised from the live feed
+        self.offers.update({i: doc["offer"] for i, doc in self.live.items()})
         if (ctx.config.get("frequency") or {}).get("seed_from_calendar"):     # R04: what our own campaigns already sent
             state.seed_sends(calendar_sends(load("reference/rules/campaign_calendar.json"), TZ))
 
@@ -76,10 +83,68 @@ class Toolbox:
         offer_id = (args or {}).get("offer_id")
         if name != "list_new_offers" and offer_id not in self.offers:
             return {"error": f"unknown offer_id {offer_id!r}"}
+        if name == "list_new_offers":
+            return self.list_new_offers()
+        # The trail the page shows while the agent works: the call is written before it runs and completed after.
+        # Each line is worked out here from the tool's result; it is not the model's own account of its reasoning.
+        steps = self.state.load_work(offer_id).get("steps", [])
+        step = {"tool": name, "label": STEP_LABELS[name], "status": "running", "result": None, "seconds": None,
+                "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+        self.state.save_work(offer_id, steps=steps + [step])
+        began = time.monotonic()
         try:
-            return getattr(self, name)(**(args or {}))
+            result = getattr(self, name)(**(args or {}))
         except TypeError as e:
-            return {"error": f"bad arguments for {name}: {e}"}
+            result = {"error": f"bad arguments for {name}: {e}"}
+        step.update(status="refused" if "error" in result else "done", seconds=round(time.monotonic() - began, 1),
+                    result=result["error"] if "error" in result else self._step_result(name, offer_id, result))
+        self.state.save_work(offer_id, steps=steps + [step])     # read again inside: the tool itself may have saved work
+        return result
+
+    def fail(self, offer_id, text):
+        """The agent could not finish a live offer. The page shows this and offers to run the item again."""
+        steps = self.state.load_work(offer_id).get("steps", [])
+        self.state.save_work(offer_id, steps=steps + [{
+            "tool": "agent", "label": "The agent could not finish", "status": "failed", "result": text, "seconds": None,
+            "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}])
+
+    def _step_result(self, name, offer_id, r):
+        """One plain line on what a tool returned."""
+        rupees = lambda n: f"Rs {int(n):,}"
+        if name == "get_offer":
+            where = ", ".join(sorted({m.get("account") or m["channel"] for m in r["messages"]}))
+            return f"Read {len(r['messages'])} message(s) from {where} and {len(r['posters'])} poster(s)."
+        if name == "understand_offer":
+            if r.get("route") == "needs_review":
+                return "; ".join(r.get("flags") or ["The offer could not be understood."])
+            ev, rel = r.get("evidence") or {}, r.get("relevance") or {}
+            trigger = self.ctx.triggers.get(r.get("trigger_id")) or {}
+            parts = [f"Matched {r.get('trigger_id')} {trigger.get('name', '')}".strip(),
+                     f"evidence Tier {ev.get('tier')} {'meets' if ev.get('ok') else 'does not meet'} R08",
+                     f"relevance {rel.get('level')}"]
+            if r.get("covered_by"):
+                parts.append(f"already covered by our own {r['covered_by']['name']}")
+            if (r.get("conflict") or {}).get("found"):
+                parts.append("the sources disagree")
+            return "; ".join(parts) + "."
+        if name == "evaluate_candidates":
+            def one(c):
+                if c["action_id"] == "A00":
+                    return None
+                roi = (c.get("expected_return") or {}).get("roi_pct")
+                text = f"{c['action_id']} {c['name']} {rupees(c['cost_inr'])}" + (f", modelled ROI {roi:+}%" if roi is not None else "")
+                return text + ("" if c["ok"] else f" (blocked: {c['blocks'][0]})")
+            costed = [t for t in map(one, r["candidates"]) if t]
+            sel = r["selected"]
+            return (f"Audience {int(r['audience']['size']):,}. " + ("Costed " + "; ".join(costed) + ". " if costed else "") +
+                    f"The policy selected {sel['action_id']} {sel['name']} ({sel['reason_code']}).")
+        if name == "propose_action":
+            if r["status"] == "logged":
+                return "Logged as no action; nothing to approve."
+            return f"Recorded {r['action_id']} at {rupees(r['cost_inr'])}, {r['status'].replace('_', ' ')}: {r['approval_tier']}."
+        if name == "create_draft":
+            return f"Customer copy: {r.get('status')}, {len(r.get('findings') or [])} finding(s) from the copy checks."
+        return None
 
     # ---------- the tools ----------
     def list_new_offers(self):
@@ -88,15 +153,20 @@ class Toolbox:
                            for o in sorted(new, key=lambda o: o["first_seen"])]}
 
     def get_offer(self, offer_id):
-        offer, messages, posters, *_ = gather(offer_id)
+        offer, messages, posters, *_ = gather(offer_id, self.live)
         return {"offer": offer, "messages": messages, "posters": posters}
 
     def understand_offer(self, offer_id):
-        u = self.understood[offer_id] = understand(offer_id, use_model=self.ctx.use_model)
+        u = understand(offer_id, use_model=self.ctx.use_model, live=self.live)
+        if offer_id in self.live and u.get("route") == "needs_review":
+            # nothing is cached for a live offer, so this reading is not kept: the tool may simply be called again
+            return {"error": "the model did not return a usable reading of this item (" + "; ".join(u.get("flags") or []) + "); call understand_offer again"}
+        self.understood[offer_id] = u
         self.state.save_work(offer_id, understood=u)
         self.ctx.understandings.append(u)
         keep = ("offer_id", "brand", "summary", "mechanic", "terms", "offer_start", "offer_end", "metros", "trigger_id", "trigger_reason",
-                "route", "relevance", "covered_by", "condition_checks", "evidence", "conflict", "flags", "produced_by", "reviewed_by_human")
+                "route", "relevance", "covered_by", "condition_checks", "evidence", "conflict", "flags", "produced_by", "reviewed_by_human",
+                "suggestion")
         return {k: u.get(k) for k in keep}
 
     def evaluate_candidates(self, offer_id):

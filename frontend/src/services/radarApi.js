@@ -331,6 +331,17 @@ export function submitSignoff({ offerId, signoffId, outcome, note, details }) {
   });
 }
 
+// Live competitor Instagram posts and news headlines, newest first. Read-only: none of these is an offer yet.
+export function fetchLiveFeed(fresh = false) {
+  return api(`/feed${fresh ? '?fresh=1' : ''}`);
+}
+
+// An approver asks the agent to read one feed item. The answer comes back at once; the decision arrives on the
+// row itself (run: 'running' then 'done') in later reads of the feed.
+export function runAgentOnFeedItem(id) {
+  return post('/feed/run', { id });
+}
+
 // Director of Marketing or above: runs the agent on every offer that has no decision yet.
 export function startReplay() {
   return post('/replay');

@@ -23,7 +23,10 @@ from decision_core import DATA, by_id, evidence_ok, load  # noqa: E402
 
 CACHE = DATA / "signals/understanding"
 TZ = dt.timezone(dt.timedelta(hours=5, minutes=30))
-OWN_CHANNELS = {"email", "sms", "whatsapp"}           # a competitor's own message is Tier 1 (T28, T30)
+# A competitor's own message or page is Tier 1 (T28: "competitor message or page"; T30). Its own Instagram account
+# is its page. A news report is Tier 2: under R08 one alone cannot trigger an action.
+OWN_CHANNELS = {"email", "sms", "whatsapp", "instagram"}
+NEWS_CHANNELS = {"news"}
 COVER_STATUSES = {"Running", "Scheduled", "In planning", "Planned", "Operational"}
 MECHANICS = {"festival_points", "price_cut", "free_item_or_daypart", "gift_voucher", "loyalty_launch",
              "loyalty_devaluation", "product_launch", "store_opening", "other"}
@@ -60,7 +63,8 @@ Return JSON in exactly this shape:
   "relevance": {{"level": "high | medium | low", "reason": "one sentence"}},
   "alert": null,
   "optin_deadline": null,
-  "confirmed_at": null
+  "confirmed_at": null,
+  "next_step": null
 }}
 
 Rules:
@@ -75,19 +79,29 @@ Rules:
   source; otherwise null. optin_deadline: an ISO date-time by which a partner promotion must be joined, if a source
   states one. confirmed_at: an ISO date-time at which Operations confirmed an incident, if a source states one.
   Null for all three unless a source states them. Never guess.
+- next_step: one plain sentence for the marketer on what to watch or check next (for example the terms still missing,
+  or the date to look again). It is advice only: never name an action from a list, a cost or a discount. Null if
+  there is nothing useful to say.
 - relevance: how much a response could matter to Roast Republic members. Low for routine, narrow or delivery-only
-  offers, standing benefits that are not new, and teasers with no terms."""
+  offers, standing benefits that are not new, and teasers with no terms. Also low, saying so in the reason, when the
+  material is not about an offer, product, store or loyalty change of this competitor at all (a brand post with no
+  offer, or a news item about something else)."""
 
 
 def now():
     return dt.datetime.fromisoformat(json.loads((DATA / "config/runtime.json").read_text())["now"])
 
 
-def gather(offer_id):
-    """Everything one offer's understanding needs, from data/."""
-    offer = by_id(load("signals/offers.json"), "offer_id")[offer_id]
-    signals = by_id(load("signals/signals.json"), "signal_id")
-    keep = ("signal_id", "channel", "received_at", "language", "metros", "subject", "preheader", "text", "call_to_action")
+def gather(offer_id, live=None):
+    """Everything one offer's understanding needs, from data/.
+    live: State.live(), for an offer made from the live feed; it is read exactly like a pack offer."""
+    if live and offer_id in live:
+        offer, signals = live[offer_id]["offer"], by_id(live[offer_id]["signals"], "signal_id")
+    else:
+        offer = by_id(load("signals/offers.json"), "offer_id")[offer_id]
+        signals = by_id(load("signals/signals.json"), "signal_id")
+    keep = ("signal_id", "channel", "received_at", "language", "metros", "subject", "preheader", "text", "call_to_action",
+            "account", "source_url")
     messages = [{k: signals[s].get(k) for k in keep if signals[s].get(k) is not None} for s in offer["signal_ids"]]
     posters = []
     for pid in offer["poster_ids"]:
@@ -155,12 +169,16 @@ def save_cache(offer_id, answer, produced_by, problems=()):
     return doc
 
 
-def get_answer(offer_id, inputs, refresh=False, use_model=True):
-    """The raw answer: from the cache, else from the model (then cached)."""
-    doc = None if refresh else cached(offer_id)
+def get_answer(offer_id, inputs, refresh=False, use_model=True, cache=True):
+    """The raw answer: from the cache, else from the model (then cached).
+    cache=False, for a live offer: always the model, and nothing is written under data/signals/understanding."""
+    doc = cached(offer_id) if cache and not refresh else None
     if doc is None and use_model:
         answer, problems = ask_model(offer_id, inputs)
-        doc = save_cache(offer_id, answer, llm.label("reason"), problems)
+        if cache:
+            return save_cache(offer_id, answer, llm.label("reason"), problems)
+        doc = {"offer_id": offer_id, "produced_by": llm.label("reason"), "reviewed_by_human": False, "problems": list(problems),
+               "answer": answer}
     return doc
 
 
@@ -209,6 +227,8 @@ def check_understanding(doc, offer, posters, triggers, calendar, at):
                                                  "conflict", "trigger_reason", "condition_fields", "relevance")},
            "trigger_id_model": answer["trigger_id"], "trigger_id": answer["trigger_id"], "route": None}
     out["metros"] = out.get("metros") or offer["metros"]
+    # the model's advice on what to watch next: shown as a suggestion, never costed, never a play
+    out["suggestion"] = str(answer["next_step"]).strip()[:300] if answer.get("next_step") else None
 
     # 1. conflict: the model's comparison, plus a code cross-check against the poster dates -> T30
     extra = poster_conflicts(answer, posters)
@@ -218,7 +238,8 @@ def check_understanding(doc, offer, posters, triggers, calendar, at):
         out["trigger_id"], out["route"] = "T30", "conflict"
 
     # 2. evidence (R08): a competitor's own email, SMS or WhatsApp is Tier 1 -> else T27
-    tier = 1 if set(offer["channels"]) <= OWN_CHANNELS else 3
+    channels = set(offer["channels"])
+    tier = 1 if channels <= OWN_CHANNELS else 2 if channels <= OWN_CHANNELS | NEWS_CHANNELS else 3
     ok = evidence_ok(T[out["trigger_id"]], tier, n_sources=offer["n_channels"])
     # R09: several reports of one event are one signal; one is kept as primary and the rest recorded as corroboration.
     # Every source in the pack is Tier 1, so the earliest listed is primary.
@@ -267,13 +288,13 @@ def check_understanding(doc, offer, posters, triggers, calendar, at):
     return out
 
 
-def understand(offer_id, refresh=False, use_model=True):
-    inputs = gather(offer_id)
+def understand(offer_id, refresh=False, use_model=True, live=None):
+    inputs = gather(offer_id, live)
     offer, _, posters, _, calendar, triggers = inputs
     try:
-        doc = get_answer(offer_id, inputs, refresh, use_model)
+        doc = get_answer(offer_id, inputs, refresh, use_model, cache=not (live and offer_id in live))
     except llm.ModelUnavailable as e:
-        doc = cached(offer_id)
+        doc = None if live and offer_id in live else cached(offer_id)
         print(f"{offer_id}: model unavailable ({e}); " + ("using the cached answer" if doc else "no cached answer"), file=sys.stderr)
     return check_understanding(doc, offer, posters, triggers, calendar, now())
 

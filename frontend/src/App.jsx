@@ -18,6 +18,9 @@ import {
   RefreshCw,
   PlayCircle,
   AlertCircle,
+  Radio,
+  Camera,
+  Newspaper,
 } from 'lucide-react';
 import {
   COMPETITOR_BRANDS,
@@ -28,6 +31,8 @@ import {
   submitRadarDecision,
   submitSignoff,
   startReplay,
+  fetchLiveFeed,
+  runAgentOnFeedItem,
   signOut,
   confidenceBadge,
 } from './services/radarApi';
@@ -60,6 +65,7 @@ const TOP_HEADINGS = [
   { id: 'EVENTS', label: 'Our Live Ops', icon: CalendarRange },
   { id: 'PLAYBOOK', label: 'Playbook', icon: BookOpen },
   { id: 'ALL', label: 'All Signals', icon: FolderSearch },
+  { id: 'FEED', label: 'Live Feed', icon: Radio },
   { id: 'LOG', label: 'Audit Log', icon: ScrollText },
 ];
 
@@ -98,6 +104,53 @@ export default function App() {
     if (user) refresh();
   }, [user]);
 
+  // Live feed: read when its tab opens, then every minute while it stays open; every 3 seconds while the agent
+  // is reading an item, so its decision appears on the row as soon as the server has it.
+  const [feed, setFeed] = useState(null);
+  const [feedError, setFeedError] = useState('');
+  const [feedLoading, setFeedLoading] = useState(false);
+  const [feedSource, setFeedSource] = useState('ALL');
+  const [newFeedIds, setNewFeedIds] = useState(() => new Set());
+  const [startingId, setStartingId] = useState(null);
+  const seenFeedIds = useRef(null);
+  const loadFeed = async (fresh = false) => {
+    setFeedLoading(true);
+    try {
+      const f = await fetchLiveFeed(fresh);
+      const ids = f.rows.map((r) => r.id);
+      if (seenFeedIds.current) setNewFeedIds(new Set(ids.filter((id) => !seenFeedIds.current.has(id))));
+      seenFeedIds.current = new Set(ids);
+      setFeed(f);
+      setFeedError('');
+    } catch (e) {
+      setFeedError(e.message || 'Could not read the live feed.');
+    } finally {
+      setFeedLoading(false);
+    }
+  };
+  const agentBusy = !!startingId || !!feed?.agent_busy || (feed?.rows || []).some((r) => r.run === 'running');
+  const feedDone = (feed?.rows || []).filter((r) => r.run === 'done').length;
+  useEffect(() => {
+    if (!user || activeHeading !== 'FEED') return undefined;
+    loadFeed();
+    const timer = setInterval(() => loadFeed(), agentBusy ? 3000 : 60000);
+    return () => clearInterval(timer);
+  }, [user, activeHeading, agentBusy]);
+  useEffect(() => {
+    if (user && feedDone) refresh(); // a new decision: the queue, the budget and the audit log now include it
+  }, [user, feedDone]);
+  const handleRunAgent = async (row) => {
+    setStartingId(row.id);
+    try {
+      await runAgentOnFeedItem(row.id);
+      await loadFeed();
+    } catch (e) {
+      showToast(e.message || 'Could not start the agent.');
+    } finally {
+      setStartingId(null);
+    }
+  };
+
   const decisions = useMemo(() => data?.decisions || [], [data]);
   const logs = data?.logs || [];
   const budgetRemaining = data?.budget_remaining_inr ?? 0;
@@ -133,6 +186,7 @@ export default function App() {
     setToast(text);
     setTimeout(() => setToast(null), 3500);
   };
+  const canRunAgent = ROLES.includes(user.role); // a cost approver; the server checks again
   const canReplay = ROLES.indexOf(user.role) >= 1; // Director of Marketing or above; the server checks again
 
   // A refusal (wrong role, missing sign-off, a rule) is thrown with the rule's text and shown in the modal.
@@ -576,7 +630,244 @@ export default function App() {
             </motion.div>
           )}
 
-          {/* VIEW 5: AUDIT LOG */}
+          {/* VIEW 5: LIVE FEED (raw competitor posts and headlines; none is an offer yet) */}
+          {activeHeading === 'FEED' && (
+            <motion.div
+              key="feed"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="card-3d rounded-2xl p-6 space-y-3"
+            >
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {[
+                  ['ALL', 'All'],
+                  ['instagram', `Instagram${feed ? ` (${feed.counts.instagram})` : ''}`],
+                  ['news', `News${feed ? ` (${feed.counts.news})` : ''}`],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => setFeedSource(id)}
+                    className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer border ${
+                      feedSource === id
+                        ? 'bg-[#FF7A00] border-[#FF7A00] text-white'
+                        : 'bg-white/5 border-white/10 text-[#9C887B] hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <span className="ml-auto text-[#9C887B]">
+                  {feed ? `Fetched ${new Date(feed.fetched_at).toLocaleTimeString()}; checks every minute` : ''}
+                </span>
+                <button
+                  onClick={() => loadFeed(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold bg-white/5 border border-white/10 text-white hover:bg-white/10 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${feedLoading ? 'animate-spin' : ''}`} />
+                  Fetch now
+                </button>
+              </div>
+              <p className="text-[11px] text-[#9C887B]">
+                Raw input from the competitors&apos; Instagram accounts and Google News. Nothing is decided until you press
+                Run agent on an item; it then goes through the same tools and rules as any other offer, and a play still
+                needs a person&apos;s approval.
+              </p>
+              {[feedError, ...(feed?.errors || [])].filter(Boolean).map((msg) => (
+                <div
+                  key={msg}
+                  className="flex items-center gap-2 text-xs text-[#FF8A9B] bg-[#FF1E42]/15 border border-[#FF1E42]/40 rounded-xl p-3"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{msg}</span>
+                </div>
+              ))}
+              {!feed && feedLoading && <p className="text-xs text-[#9C887B] text-center py-8">Reading the live feed…</p>}
+              {feed && feed.rows.length === 0 && (
+                <p className="text-xs text-[#9C887B] text-center py-8">No posts or headlines came back.</p>
+              )}
+              {(feed?.rows || [])
+                .filter((r) => feedSource === 'ALL' || r.source === feedSource)
+                .map((r) => {
+                  const d = r.decision;
+                  const acted = d && d.recommended_action_id !== 'A00';
+                  const ret = d?.expected_return || {};
+                  const inr = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
+                  return (
+                    <div
+                      key={r.id}
+                      className={`bg-black/40 border rounded-xl p-3.5 text-xs ${
+                        newFeedIds.has(r.id) ? 'border-[#34D399]' : 'border-white/10'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                        {r.source === 'instagram' ? (
+                          <Camera className="w-3.5 h-3.5 text-[#FF8A00]" />
+                        ) : (
+                          <Newspaper className="w-3.5 h-3.5 text-[#9C887B]" />
+                        )}
+                        <strong className="text-white">{r.brand}</strong>
+                        <span className="text-[#9C887B]">{r.account}</span>
+                        <span className="text-[#9C887B]">{r.source === 'instagram' ? 'Tier 1, own account' : 'Tier 2, news report'}</span>
+                        {r.brand_named === false && (
+                          <span
+                            className="text-[#FBBF24]"
+                            title="Google News returned this for the brand's name, but the headline does not mention the brand"
+                          >
+                            Brand not named in the headline
+                          </span>
+                        )}
+                        {newFeedIds.has(r.id) && <span className="font-black text-[#34D399]">NEW</span>}
+                        <span className="ml-auto text-[#9C887B]">{new Date(r.at).toLocaleString()}</span>
+                      </div>
+                      <p className="text-[#E8DCD3] whitespace-pre-line line-clamp-3">{r.text || '(no caption)'}</p>
+                      <div className="mt-2 flex flex-wrap items-center gap-3">
+                        {r.likes != null && (
+                          <span className="text-[10px] text-[#9C887B]">
+                            {r.likes.toLocaleString()} likes · {(r.comments ?? 0).toLocaleString()} comments
+                          </span>
+                        )}
+                        {/^https:\/\//.test(r.url || '') && (
+                          <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-[#FF9E44] underline">
+                            Open the source
+                          </a>
+                        )}
+                        {canRunAgent && (!r.run || r.run === 'stalled') && (
+                          <button
+                            onClick={() => handleRunAgent(r)}
+                            disabled={agentBusy}
+                            title={agentBusy ? 'The agent is reading another item' : 'Ask the agent to read this item'}
+                            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-white bg-gradient-to-r from-[#FF3B1D] to-[#FF7A00] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <PlayCircle className="w-3.5 h-3.5" />
+                            {startingId === r.id ? 'Starting…' : r.run === 'stalled' ? 'Run agent again' : 'Run agent'}
+                          </button>
+                        )}
+                      </div>
+
+                      {r.run === 'stalled' && (
+                        <p className="mt-2 text-[#FF8A9B]">The agent did not finish reading this item. You can run it again.</p>
+                      )}
+
+                      {/* What the agent is doing: each tool call as it starts and finishes */}
+                      {(r.steps.length > 0 || r.run === 'running') && (
+                        <div className="mt-3 border-t border-white/10 pt-3 space-y-1.5">
+                          <div className="text-[10px] font-bold uppercase text-[#9C887B]">
+                            Agent steps{r.offer_id ? ` · ${r.offer_id}` : ''}
+                          </div>
+                          {r.steps.length === 0 && (
+                            <div className="flex items-center gap-2 text-[#9C887B]">
+                              <RefreshCw className="w-3 h-3 animate-spin" /> Starting the agent…
+                            </div>
+                          )}
+                          {r.steps.map((st, i) => (
+                            <div key={i} className="flex items-start gap-2">
+                              {st.status === 'running' ? (
+                                <RefreshCw className="w-3 h-3 mt-0.5 shrink-0 animate-spin text-[#FF9E44]" />
+                              ) : st.status === 'refused' || st.status === 'failed' ? (
+                                <AlertCircle className="w-3 h-3 mt-0.5 shrink-0 text-[#FB7185]" />
+                              ) : (
+                                <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0 text-[#34D399]" />
+                              )}
+                              <div className="min-w-0">
+                                <span className="font-bold text-white">{st.label}</span>{' '}
+                                <span className="font-mono text-[10px] text-[#9C887B]">
+                                  {st.tool}
+                                  {st.seconds != null ? ` · ${st.seconds}s` : ''}
+                                </span>
+                                {st.status === 'running' && <span className="text-[#FF9E44]"> working…</span>}
+                                {st.result && (
+                                  <div className={st.status === 'done' ? 'text-[#D6C6B9]' : 'text-[#FF8A9B]'}>
+                                    {st.status === 'refused' ? `Refused by the tool: ${st.result}` : st.result}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* The decision, with the arithmetic behind it */}
+                      {d && (
+                        <div
+                          className={`mt-3 rounded-xl border p-3 space-y-2 ${
+                            acted ? 'border-[#34D399]/50 bg-[#34D399]/10' : 'border-white/15 bg-white/5'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`font-black uppercase ${acted ? 'text-[#34D399]' : 'text-[#D6C6B9]'}`}>
+                              {acted ? 'Play recommended' : 'No action'}
+                            </span>
+                            <span className="font-bold text-white">
+                              {d.recommended_action_id} {d.recommended_action_name}
+                            </span>
+                            <span className="text-[#9C887B]">
+                              {d.trigger_id ? `${d.trigger_id} ${d.trigger_name}` : 'no trigger'} · {d.reason_code.replace(/_/g, ' ')}
+                            </span>
+                            <button
+                              onClick={() => setSelectedOfferId(r.offer_id)}
+                              className="ml-auto font-bold underline text-[#FF9E44] cursor-pointer"
+                            >
+                              {acted && isOpen(d) ? 'Open to approve' : 'Open the decision'}
+                            </button>
+                          </div>
+                          <p className="text-[#E8DCD3]">{d.justification}</p>
+                          {d.suggestion && (
+                            <p className="text-[#E8DCD3]">
+                              <span className="font-bold text-[#FF9E44]">Suggested next step</span>{' '}
+                              <span className="text-[10px] text-[#9C887B]">(the model&apos;s advice; not a costed play)</span>
+                              <br />
+                              {d.suggestion}
+                            </p>
+                          )}
+                          {acted && d.cost && (
+                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                              {[
+                                ['Audience', (d.audience_size || 0).toLocaleString('en-IN')],
+                                ['Cost', inr(d.cost.total_inr)],
+                                ['Modelled revenue', inr(ret.incremental_revenue_inr)],
+                                ['Modelled profit', inr(ret.net_profit_inr)],
+                                ['Modelled ROI', ret.roi_pct != null ? `${ret.roi_pct}%` : 'not known'],
+                              ].map(([label, value]) => (
+                                <div key={label} className="bg-black/40 rounded-lg p-2">
+                                  <div className="text-[10px] text-[#9C887B]">{label}</div>
+                                  <div className="font-black text-white">{value}</div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          {acted && d.cost && (
+                            <p className="text-[10px] text-[#9C887B]">
+                              Cost = {inr(d.cost.fixed_inr)} fixed + {inr(d.cost.sends_inr)} sends + {inr(d.cost.rewards_inr)} rewards
+                              + {inr(d.cost.media_inr)} media.
+                              {ret.revenue_per_cost_rupee != null &&
+                                ` Revenue = cost × ₹${ret.revenue_per_cost_rupee} per rupee, from ${ret.based_on_plays} past plays.`}{' '}
+                              Approver: {d.approval_tier}.
+                            </p>
+                          )}
+                          {d.considered.length > 0 && (
+                            <p className="text-[10px] text-[#9C887B]">
+                              {acted ? 'Also costed: ' : 'Costed and not chosen: '}
+                              {d.considered
+                                .map(
+                                  (c) =>
+                                    `${c.action_id} ${c.name} ${inr(c.cost_inr)}` +
+                                    (c.roi_pct != null ? `, modelled ROI ${c.roi_pct}%` : '') +
+                                    (c.ok ? '' : ' (blocked)')
+                                )
+                                .join('; ')}
+                              .
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+            </motion.div>
+          )}
+
+          {/* VIEW 6: AUDIT LOG */}
           {activeHeading === 'LOG' && (
             <motion.div
               key="log"

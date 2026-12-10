@@ -141,7 +141,7 @@ flowchart LR
 2. **Models only for judgement and language.** Reading posters, understanding offers, matching triggers, explaining, drafting, reviewing and choosing the next tool.
 3. **Rules enforced outside the model.** A model never chooses the action and has no approval tool.
 4. **Decide once per offer, not per message.** 66 messages become 31 offers (guardrail R09).
-5. **Supplied data only.** No live scraping, no vector store, no training.
+5. **Supplied data first.** The 31 pack offers are the baseline. A live feed of real Instagram posts and news headlines was added on December 10; the agent reads one only when a person asks (see section 13 of the implementation progress). No vector store, no training.
 
 ### B2. Deployed architecture (AWS, us-west-2)
 
