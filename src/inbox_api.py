@@ -4,7 +4,8 @@ server both call, so the same logic runs locally (against data/state/state.json)
 DynamoDB, set by MS_TABLE).
 
 Routes (API Gateway HTTP API, Lambda proxy v2):
-  GET  /decisions                     all decisions, newest first; ?status=pending_approval to filter
+  GET  /decisions                     all decisions: those waiting for a person first, highest confidence score
+                                      first, then the rest newest first; ?status=pending_approval to filter
   GET  /decisions/{offer_id}          one decision, with a signed poster link if MS_BUCKET is set
   POST /decisions/{offer_id}/approval {"outcome": "approve|edit|reject", "reason": "...", "action_id": "...",
                                        "acknowledged": ["R29", "ROI"]}
@@ -29,7 +30,7 @@ import datetime as dt, json, os, sys, threading, uuid
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import signoffs  # noqa: E402
 from approval import ROLES, ApprovalError, acknowledgements, approve, sign_off, upgrade  # noqa: E402
-from decision_core import DATA, load  # noqa: E402
+from decision_core import DATA, by_id, confidence_weights, gross_margin, load, score_decision  # noqa: E402
 from state import State  # noqa: E402
 from understand_offer import now as runtime_now  # noqa: E402
 
@@ -53,9 +54,28 @@ def list_decisions(state, status=None):
     if status:
         rows = [d for d in rows if d["status"] == status]
     rows.sort(key=lambda d: offers.get(d["offer_id"], {}).get("first_seen", ""), reverse=True)  # newest first
+    refs = (by_id(load("reference/actions/action_library.json"), "action_id"),
+            gross_margin(load("reference/loyalty/economics.json")), confidence_weights())
+    rows = [score_decision(json.loads(json.dumps(d)), *refs) for d in rows]   # a copy; an older record gains its score
+    # recommendations waiting for a person come first, surest first; the sort is stable, so the rest stay newest first
+    ranked = lambda d: d["status"] in ("pending_approval", "needs_review") and d.get("confidence_score") is not None
+    rows.sort(key=lambda d: (0, -d["confidence_score"]) if ranked(d) else (1, 0))
     keep = ("offer_id", "brand", "summary", "status", "trigger_name", "recommended_action_id",
-            "recommended_action_name", "cost_inr", "approval_tier", "confidence", "flags")
-    return [{**{k: d.get(k) for k in keep}, "first_seen": offers.get(d["offer_id"], {}).get("first_seen")} for d in rows]
+            "recommended_action_name", "cost_inr", "approval_tier", "confidence", "confidence_score", "flags")
+    metro_rows = {m["metro"]: m for m in load("reference/company/metros.json")}
+    region_names = {r["region_code"]: r["region"] for r in load("reference/company/regions_stores.json")}
+
+    def row(d):
+        metros = d.get("metros") or offers.get(d["offer_id"], {}).get("metros") or []
+        codes = {metro_rows[m]["region_code"] for m in metros if m in metro_rows}
+        chosen = next((c for c in d.get("candidates") or [] if c["action_id"] == d.get("recommended_action_id")), {})
+        ret = chosen.get("expected_return") or {}
+        return {**{k: d.get(k) for k in keep}, "first_seen": offers.get(d["offer_id"], {}).get("first_seen"),
+                "relevance": (d.get("relevance") or {}).get("level"),
+                "metros": metros, "regions": sorted(region_names.get(c, c) for c in codes),      # for the feed's filters
+                "proposed_start": d.get("proposed_start"), "offer_start": (d.get("offer_dates") or {}).get("start"),
+                "roi_pct": ret.get("roi_pct"), "net_profit_inr": ret.get("net_profit_inr")}   # modelled, recommended action
+    return [row(d) for d in rows]
 
 
 def poster_url(poster_id, expires=3600):
@@ -80,6 +100,7 @@ def get_decision(state, offer_id):
     if d is None:
         return None
     d = upgrade(json.loads(json.dumps(d)))               # a copy; an older record gains its sign-offs and soft rules
+    score_decision(d)
     d["poster_urls"] = {pid: poster_url(pid) for pid in d.get("evidence", {}).get("poster_ids", [])}
     copy = (d.get("draft") or {}).get("copy")
     for s in d.get("signoffs") or []:                    # a template sign-off lapses when the copy changes

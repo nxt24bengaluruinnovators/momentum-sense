@@ -111,6 +111,7 @@ class Toolbox:
         self.state.save_work(offer_id, evaluated=d)
         slim = [{"action_id": c["action_id"], "name": c["name"], "ok": c["ok"], "blocks": c["blocks"], "flags": c["flags"],
                  "cost_inr": c["cost"]["total_inr"], "approval_tier": c["approval_tier"], "confidence_cap": c["confidence_cap"],
+                 "confidence_score": c.get("confidence_score"),
                  "proposed_start": c["proposed_start"], "expected_return": c["expected_return"],
                  "required_signoffs": [f"{s['id']} ({s['party']})" for s in c.get("required_signoffs", [])],
                  "to_acknowledge": [a["rule"] for a in c.get("acknowledge", [])]} for c in d["candidates"]]

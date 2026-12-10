@@ -223,6 +223,7 @@ def _approve(state, offer_id, outcome, approver, role, reason, edits, at, acknow
             raise ApprovalError(f"an edit must switch to another candidate that passed its checks: {ok or 'none available'}")
         d.update(recommended_action_id=row["action_id"], recommended_action_name=row["name"], cost_inr=row["cost"]["total_inr"],
                  proposed_start=row["proposed_start"], approval_tier=row["approval_tier"], confidence=row["confidence_cap"],
+                 confidence_score=row.get("confidence_score"), confidence_detail=row.get("confidence_detail"),
                  edited_from=d["recommended_action_id"])
         # the new action brings its own sign-offs and soft rules; a sign-off already recorded under the same id is kept
         new_action, new_start = actions[row["action_id"]], dt.datetime.fromisoformat(row["proposed_start"])
