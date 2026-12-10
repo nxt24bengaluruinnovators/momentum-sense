@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "source_sheet": "company:1.7 Org_Approvals (team roster), derived manually to seed demo logins",
+    "rows": 9,
+    "ingested_at": "2026-12-10",
+    "note": "One demo person per role that approval.py or signoffs.py actually checks against: the 3 cost-approver tiers (decision_core.cost_roles) plus the 6 sign-off parties (signoffs.PARTY_ROLES). `role` must match those modules' strings exactly - it is what ends up in the Cognito custom:role claim and in the DynamoDB directory item. `team` and `party` are read from org_approvals.json for display only; neither approval.py nor signoffs.py consult them."
+  },
+  "rows": [
+    {"kind": "cost_approver", "team": "Loyalty Marketing", "role": "Loyalty Marketing Manager", "party": null, "person": "Santhosh"},
+    {"kind": "cost_approver", "team": "Marketing leadership", "role": "Director of Marketing", "party": null, "person": "Uma"},
+    {"kind": "cost_approver", "team": "Executive", "role": "VP Marketing and Finance", "party": null, "person": "Priya"},
+    {"kind": "signer", "team": "Legal and Compliance", "role": "Marketing counsel", "party": "Legal", "person": "Rahul"},
+    {"kind": "signer", "team": "Brand and Creative", "role": "Creative director", "party": "Brand and Inclusion review", "person": "Ananya"},
+    {"kind": "signer", "team": "Finance", "role": "Pricing and FP&A", "party": "Finance", "person": "Vikram"},
+    {"kind": "signer", "team": "Operations", "role": "Regional ops heads", "party": "Operations", "person": "Deepa"},
+    {"kind": "signer", "team": "Campaign Operations", "role": "Campaign Ops lead", "party": "Compliance and Campaign Ops", "person": "Arjun"},
+    {"kind": "signer", "team": "Customer Care", "role": "Care lead", "party": "Customer Care", "person": "Meera"}
+  ]
+}

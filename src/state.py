@@ -15,7 +15,8 @@ import datetime as dt, json, os, sys, time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from decision_core import DATA, load, num  # noqa: E402
 
-EMPTY = {"budget_commits": [], "sends": [], "triggers": {}, "decisions": {}, "lessons": [], "work": {}, "replay_lock": None}
+EMPTY = {"budget_commits": [], "sends": [], "triggers": {}, "decisions": {}, "lessons": [], "work": {}, "replay_lock": None,
+         "directory": {}}
 
 
 def _seq():
@@ -49,6 +50,7 @@ class State:
         self.d = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else json.loads(json.dumps(EMPTY))
         self.d.setdefault("work", {})
         self.d.setdefault("replay_lock", None)
+        self.d.setdefault("directory", {})
 
     def save(self):
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -286,6 +288,35 @@ class State:
         """The latest lesson for this trigger and action, if it is a rejection; an approval since then clears it."""
         last = self.lessons_for(trigger_id, action_id)[-1:]
         return last[0]["text"] if last and last[0]["outcome"] == "reject" else None
+
+    # ---------- org directory (read-only reference: who can sign what, see src/org_directory.py) ----------
+    def seed_directory(self, rows):
+        """Write rows (each needs a "username", from org_directory.roster()) that are not there yet.
+        Safe to call on every deploy; never overwrites an entry already there, so a person's row can be
+        edited by hand afterwards (e.g. to record who actually holds a role) without a re-run undoing it."""
+        added = 0
+        for row in rows:
+            if self.directory_entry(row["username"]) is not None:
+                continue
+            if self.table_name:
+                self._table.put_item(Item={"pk": "DIRECTORY", "sk": row["username"], **row})
+            else:
+                self.d["directory"][row["username"]] = row
+            added += 1
+        if added and not self.table_name:
+            self.save()
+        return added
+
+    def directory_entry(self, username):
+        if self.table_name:
+            return self._table.get_item(Key={"pk": "DIRECTORY", "sk": username}).get("Item")
+        return self.d["directory"].get(username)
+
+    def all_directory(self):
+        if self.table_name:
+            resp = self._table.query(KeyConditionExpression="pk = :pk", ExpressionAttributeValues={":pk": "DIRECTORY"})
+            return sorted(resp.get("Items", []), key=lambda r: r["sk"])
+        return sorted(self.d["directory"].values(), key=lambda r: r["username"])
 
     # ---------- decision log (append only) ----------
     def log(self, entry):

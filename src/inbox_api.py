@@ -13,6 +13,8 @@ Routes (API Gateway HTTP API, Lambda proxy v2):
                                       a party other than the cost approver; the role must be allowed to sign for it
   GET  /log                           the decision log
   GET  /summary                       as_of, budget left by month, the next calendar rule, counts by status
+  GET  /directory                     the org directory (src/org_directory.py): username, role, team, party
+                                      per person, seeded into DynamoDB by deploy_inbox.py
   POST /replay                        Director of Marketing or above only, one at a time (State.try_start_replay
                                        refuses a second call for 10 minutes); fans out one async invocation per
                                        new offer (never one invocation looping over all of them - each offer's
@@ -173,6 +175,10 @@ def decision_log(state):
     return state.read_log()
 
 
+def directory(state):
+    return [{k: v for k, v in row.items() if k not in ("pk", "sk")} for row in state.all_directory()]
+
+
 # ---------- replay: run the agent on every offer with no decision yet ----------
 def new_offer_ids(state):
     offers = {o["offer_id"]: o for o in load("signals/offers.json")}
@@ -283,6 +289,8 @@ def handler(event, context):
             return _response(200, decision_log(state))
         if route == "/summary" and method == "GET":
             return _response(200, decision_summary(state))
+        if route == "/directory" and method == "GET":
+            return _response(200, directory(state))
         if route == "/replay" and method == "POST":
             role = _claims(event).get("custom:role")
             if role not in ROLES or ROLES.index(role) < ROLES.index(replay_min_role()):
@@ -346,6 +354,8 @@ def _serve(port):
                     return self._send(200, decision_log(state))
                 if u.path == "/summary":
                     return self._send(200, decision_summary(state))
+                if u.path == "/directory":
+                    return self._send(200, directory(state))
             self._send(404, {"error": "no route"})
 
         def do_POST(self):

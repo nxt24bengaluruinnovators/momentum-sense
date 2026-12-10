@@ -16,7 +16,8 @@ import boto3
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from approval import ROLES  # noqa: E402
+from org_directory import roster  # noqa: E402
+from state import State  # noqa: E402
 
 ENV_FILE = ROOT / ".env.agentcore"
 
@@ -69,23 +70,19 @@ def ensure_custom_attribute(idp, pool_id):
             raise
 
 
-def role_slug(role):
-    return role.lower().replace(" ", "-")
-
-
 def ensure_groups_and_demo_users(idp, pool_id):
-    """One demo user per role so the inbox can be signed into right away. custom:role is what the API
-    reads (see the module docstring for why, not a Cognito group). Usernames are role-first
-    (<role-slug>.<person-id>) so the role is legible at the login screen, not buried after a person's name.
+    """One demo user per role in the org directory (src/org_directory.py: the 3 cost-approver tiers plus
+    the 6 sign-off parties), so the inbox can be signed into right away by anyone who needs to approve a
+    play or record a sign-off. custom:role is what the API reads (see the module docstring for why, not a
+    Cognito group). Usernames are role-first (<role-slug>.<person-id>) so the role is legible at the login
+    screen, not buried after a person's name.
 
     Each user's password is generated once, at creation, and printed exactly once - never written to a
     file, never re-set on a later run. An operator who loses it resets it themselves
     (`aws cognito-idp admin-set-user-password`); this script does not hold a copy to fall back to, on
     purpose, so re-running it can never silently undo someone's password change or hand the account back
     to a value that may already be written down somewhere else (e.g. this file's own git history)."""
-    demo_users = [(f"{role_slug(ROLES[0])}.santhosh", ROLES[0], "Santhosh"),
-                  (f"{role_slug(ROLES[1])}.uma", ROLES[1], "Uma"),
-                  (f"{role_slug(ROLES[2])}.priya", ROLES[2], "Priya")]
+    demo_users = [(row["username"], row["role"], row["person"]) for row in roster()]
     created = []
     for username, role, display in demo_users:
         try:
@@ -213,7 +210,7 @@ def ensure_http_api(apigw, lam, fn_arn, pool_id, region, client_id, account_id):
 
     routes = [("GET /decisions", True), ("GET /decisions/{offer_id}", True), ("POST /decisions/{offer_id}/approval", True),
               ("POST /decisions/{offer_id}/signoffs/{signoff_id}", True),
-              ("GET /log", True), ("GET /summary", True), ("POST /replay", True)]
+              ("GET /log", True), ("GET /summary", True), ("GET /directory", True), ("POST /replay", True)]
     existing_routes = {r["RouteKey"]: r for r in apigw.get_routes(ApiId=api_id)["Items"]}
     for key, needs_auth in routes:
         if key in existing_routes:
@@ -243,25 +240,30 @@ def main():
     lam = boto3.client("lambda", region_name=region)
     apigw = boto3.client("apigatewayv2", region_name=region)
 
-    print("1/5 Cognito: custom:role attribute, app client, demo users")
+    print("1/6 Cognito: custom:role attribute, app client, demo users")
     ensure_custom_attribute(idp, pool_id)
     client_id = ensure_user_pool_client(idp, pool_id)
     demo_usernames = ensure_groups_and_demo_users(idp, pool_id)
 
-    print("2/5 packaging and deploying the ms-inbox-api Lambda")
+    print("2/6 DynamoDB: seeding the org directory (same roster as the Cognito demo users)")
+    os.environ.setdefault("MS_TABLE", env["MS_TABLE"])
+    added = State().seed_directory(roster())
+    print(f"seeded {added} new directory entries" if added else "directory already seeded")
+
+    print("3/6 packaging and deploying the ms-inbox-api Lambda")
     fn_arn = ensure_lambda(lam, env)
     ensure_self_invoke_permission(lam, fn_arn, account_id)
 
-    print("3/5 API Gateway HTTP API with a Cognito JWT authorizer")
+    print("4/6 API Gateway HTTP API with a Cognito JWT authorizer")
     api_endpoint = ensure_http_api(apigw, lam, fn_arn, pool_id, region, client_id, account_id)
 
-    print("4/5 writing web/config.js")
+    print("5/6 writing web/config.js")
     (ROOT / "web" / "config.js").write_text(
         "window.MS_CONFIG = " + json.dumps({"apiBase": api_endpoint, "cognitoRegion": region, "cognitoClientId": client_id}, indent=2) + ";\n"
     )
 
     append_env({"INBOX_API_ENDPOINT": api_endpoint, "INBOX_CLIENT_ID": client_id})
-    print("5/5 done.")
+    print("6/6 done.")
     print(f"API: {api_endpoint}")
     print(f"Serve web/ locally and sign in with one of {demo_usernames} (password printed above if this run created them)")
 
