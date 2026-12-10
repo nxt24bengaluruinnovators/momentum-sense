@@ -1,0 +1,46 @@
+{
+  "offer_id": "SIM-SB-01",
+  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
+  "produced_at": "2026-12-10T07:00:00+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-SB-01",
+    "summary": "Starbucks India will halve Stars expiry to 6 months and raise the free-drink threshold from 25 to 30 Stars from December 22, 2026.",
+    "mechanic": "loyalty_devaluation",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-22",
+    "offer_end": null,
+    "metros": [],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T01",
+    "trigger_reason": "A competitor announces a loyalty change that lowers member value, effective in 12 days.",
+    "condition_fields": {
+      "signal_type": "competitor_loyalty",
+      "change": "devaluation",
+      "effective_within_days": 12
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A devaluation gives Starbucks Rewards members a reason to try another program in the weeks before it takes effect."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Check whether Gold members are exempt before the change takes effect."
+  }
+}

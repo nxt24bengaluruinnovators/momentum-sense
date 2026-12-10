@@ -232,10 +232,13 @@ def _approve(state, offer_id, outcome, approver, role, reason, edits, at, acknow
             reqs = signoffs.required(new_action, trigger, new_start, key_dates, row["approval_tier"])
         d["signoffs"] = signoffs.merge((d.get("alt_signoffs") or []) + (d.get("signoffs") or []), reqs)
         d["acknowledge"] = list(row.get("acknowledge") or [])
-    if ROLES.index(role) < ROLES.index(d["approval_tier"]):
+    # A17 (hold and escalate) costs nothing and sends nothing: it has no cost tier and no start time of its own,
+    # so the lowest cost approver may decide it and it takes effect when it is approved.
+    if ROLES.index(role) < ROLES.index(d["approval_tier"] or ROLES[0]):
         raise ApprovalError(f"R01: Rs {d['cost_inr']:,} needs {d['approval_tier']}; {role} cannot decide it")
 
-    action, start = actions[d["recommended_action_id"]], dt.datetime.fromisoformat(d["proposed_start"])
+    action = actions[d["recommended_action_id"]]
+    start = dt.datetime.fromisoformat(d["proposed_start"]) if d.get("proposed_start") else at
     if outcome != "reject":
         waiting = signoffs.outstanding(d)
         if waiting:

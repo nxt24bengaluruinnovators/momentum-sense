@@ -104,3 +104,15 @@ def test_the_models_next_step_is_kept_as_a_suggestion_only():
 
 def test_the_agent_has_no_feed_tool():
     assert not [t for t in tool_specs() if "feed" in t["function"]["name"] or "live" in t["function"]["name"]]
+
+
+def test_news_keeps_only_headlines_that_name_the_competitor(monkeypatch):
+    item = lambda n, title: (f"<item><title>{title} - Paper</title><source>Paper</source><guid>{n}</guid><link>https://x/{n}</link>"
+                             f"<pubDate>Mon, 0{n} Dec 2026 10:00:00 GMT</pubDate></item>")
+    xml = ("<rss><channel>" + item(7, "Resin Geode Art Workshop in Chennai") + item(1, "Third Wave Coffee opens in Pune")
+           + item(2, "Chaayos and Starbucks cut prices") + "</channel></rss>").encode()
+    monkeypatch.setattr(live_feed, "_get", lambda url, params=None: xml)
+    rows, errors = live_feed.news(limit=1)
+    assert not errors and {r["brand"]: r["text"] for r in rows} == {                # the newer workshop listing takes no slot
+        "Third Wave Coffee": "Third Wave Coffee opens in Pune", "Starbucks India": "Chaayos and Starbucks cut prices",
+        "Chaayos": "Chaayos and Starbucks cut prices"}

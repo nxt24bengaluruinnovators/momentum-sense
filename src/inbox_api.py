@@ -12,7 +12,8 @@ Routes (API Gateway HTTP API, Lambda proxy v2):
   POST /decisions/{offer_id}/signoffs/{signoff_id}   {"outcome": "sign|decline", "note": "...", "details": {...}}
                                       a party other than the cost approver; the role must be allowed to sign for it
   GET  /log                           the decision log
-  GET  /summary                       as_of, budget left by month, the next calendar rule, counts by status
+  GET  /summary                       as_of, budget left by month, the next calendar rule, counts by status, and
+                                      llm_ops: the override rate, model-call cost and latency, the last eval score
   GET  /reference                     our own campaign calendar and the action library
   GET  /feed                          live competitor Instagram posts and news headlines (src/live_feed.py); read-only,
                                       cached for a minute, ?fresh=1 to fetch again now; each row says whether the
@@ -31,10 +32,10 @@ groups. Refusals from approval.ApprovalError come back as HTTP 409 so the inbox 
   .venv/bin/python src/inbox_api.py --serve 8501      # local dev server, no AWS, no auth (see DevAuth below)
 """
 from pathlib import Path
-import datetime as dt, json, os, sys, threading, uuid
+import datetime as dt, json, os, re, sys, threading, uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import live_feed, signoffs  # noqa: E402
+import live_feed, llm_ops, signoffs  # noqa: E402
 from approval import ROLES, ApprovalError, acknowledgements, approve, sign_off, upgrade  # noqa: E402
 from decision_core import DATA, by_id, confidence_weights, gross_margin, load, num, score_decision  # noqa: E402
 from state import State  # noqa: E402
@@ -70,7 +71,9 @@ def list_decisions(state, status=None):
     rows = [score_decision(json.loads(json.dumps(d)), *refs) for d in rows]   # a copy; an older record gains its score
     # recommendations waiting for a person come first, surest first; the sort is stable, so the rest stay newest first
     ranked = lambda d: d["status"] in ("pending_approval", "needs_review") and d.get("confidence_score") is not None
-    rows.sort(key=lambda d: (0, -d["confidence_score"]) if ranked(d) else (1, 0))
+    # plays held to the same cap tie on the score; the score before the cap then keeps the surer one first
+    before = lambda d: (d.get("confidence_detail") or {}).get("before_cap") or d["confidence_score"]
+    rows.sort(key=lambda d: (0, -d["confidence_score"], -before(d)) if ranked(d) else (1, 0, 0))
     keep = ("offer_id", "brand", "summary", "status", "trigger_name", "recommended_action_id",
             "recommended_action_name", "cost_inr", "approval_tier", "confidence", "confidence_score", "flags")
     metro_rows = {m["metro"]: m for m in load("reference/company/metros.json")}
@@ -89,10 +92,23 @@ def list_decisions(state, status=None):
     return [row(d) for d in rows]
 
 
+LOCAL_POSTERS = False                                    # set by --serve: the dev server hands out the image files itself
+
+
+def poster_file(poster_id):
+    """The poster's image on this machine, or None. The path comes from our own poster record, never from the request."""
+    path = DATA / f"signals/posters/{poster_id}.json"
+    if not re.fullmatch(r"PST-\d+", poster_id or "") or not path.exists():
+        return None
+    image = (json.loads(path.read_text(encoding="utf-8")) or {}).get("image_file")
+    f = DATA.parent / image if image else None
+    return f if f and f.is_file() else None
+
+
 def poster_url(poster_id, expires=3600):
     bucket, prefix = os.environ.get("MS_BUCKET"), os.environ.get("MS_BUCKET_PREFIX", "data/")
     if not bucket:
-        return None
+        return f"/posters/{poster_id}" if LOCAL_POSTERS and poster_file(poster_id) else None
     path = DATA / f"signals/posters/{poster_id}.json"
     if not path.exists():
         return None
@@ -187,6 +203,8 @@ def decision_summary(state):
         "next_calendar_rule": upcoming[0] if upcoming else None,
         "by_status": by_status,
         "roles": list(ROLES),
+        # how often people overrule the agent, what the model calls cost, and the last golden-set score
+        "llm_ops": llm_ops.ops(state),
     }
 
 
@@ -272,10 +290,12 @@ def feed_view(state, fresh=False):
         r["run"] = "done"
         r["decision"] = {**{k: d.get(k) for k in ("status", "summary", "trigger_id", "trigger_name", "recommended_action_id",
                                                  "recommended_action_name", "reason_code", "reason_note", "cost_inr",
-                                                 "approval_tier", "justification", "justification_source", "suggestion")},
+                                                 "approval_tier", "justification", "justification_source", "suggestion",
+                                                 "confidence_score")},
                          "audience_size": (d.get("audience") or {}).get("size"),
                          "evidence_tier": (d.get("evidence") or {}).get("tier"),
                          "relevance": (d.get("relevance") or {}).get("level"),
+                         "relevance_reason": (d.get("relevance") or {}).get("reason"),     # the model's one sentence
                          "cost": chosen.get("cost"), "expected_return": chosen.get("expected_return"),
                          # the plays it weighed and did not choose, so a do-nothing still shows its arithmetic
                          "considered": [{"action_id": c["action_id"], "name": c.get("name"), "ok": c.get("ok"),
@@ -442,6 +462,8 @@ def _serve(port):
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     from urllib.parse import urlparse, parse_qs
 
+    global LOCAL_POSTERS
+    LOCAL_POSTERS = True
     state_lock = threading.Lock()
     live_run = threading.Lock()
 
@@ -461,6 +483,16 @@ def _serve(port):
 
         def do_GET(self):
             u = urlparse(self.path)
+            if u.path.startswith("/posters/"):
+                f = poster_file(u.path.rsplit("/", 1)[-1])
+                if f is None:
+                    return self._send(404, {"error": "no such poster"})
+                data = f.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png" if f.suffix.lower() == ".png" else "image/jpeg")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                return self.wfile.write(data)
             with state_lock:
                 state = State()
                 if u.path == "/decisions":

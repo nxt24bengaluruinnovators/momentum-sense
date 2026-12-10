@@ -1,0 +1,45 @@
+{
+  "offer_id": "SIM-NG-01",
+  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
+  "produced_at": "2026-12-10T07:00:00+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-NG-01",
+    "summary": "Akshara Foundation asks Roast Republic to run a till round-up from December 17 to 31 for a winter blanket drive in Bengaluru.",
+    "mechanic": "other",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-17",
+    "offer_end": "2026-12-31",
+    "metros": [],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T18",
+    "trigger_reason": "A local charitable need aligned to the Community pillar in a state where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "cultural_trend",
+      "pillar": "Community"
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "medium",
+      "reason": "A partner charity we worked with before has a time-bound need in a metro where we have many stores."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Confirm with Legal that the foundation's registration is current."
+  }
+}

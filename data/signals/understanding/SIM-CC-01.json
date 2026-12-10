@@ -1,0 +1,45 @@
+{
+  "offer_id": "SIM-CC-01",
+  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
+  "produced_at": "2026-12-10T07:00:00+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-CC-01",
+    "summary": "Cafe Coffee Day launches a Winter Mocha range (Hazelnut Mocha, Orange Mocha, Mocha Frappe) in cafes from December 16.",
+    "mechanic": "product_launch",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-16",
+    "offer_end": null,
+    "metros": [],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T22",
+    "trigger_reason": "A competitor launches a seasonal range where Roast Republic has an equivalent winter menu.",
+    "condition_fields": {
+      "signal_type": "competitor_product",
+      "roast_republic_equivalent": true
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "medium",
+      "reason": "A seasonal range in four metros competes with our own winter lattes during the same weeks."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Watch for an introductory price on the range."
+  }
+}

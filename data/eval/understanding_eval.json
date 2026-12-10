@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "at": "2026-12-11T01:45:15+05:30",
+    "mode": "stored readings",
+    "model": "the stored readings (no model call)",
+    "prompt_version": "912af3d1",
+    "golden_set": "data/eval/golden/understanding.json",
+    "labels": "simulated"
+  },
+  "cases": 31,
+  "answered": 31,
+  "labels_checked_by_person": 0,
+  "accuracy_pct": {
+    "trigger_id": 100.0,
+    "mechanic": 100.0,
+    "relevance": 100.0,
+    "offer_start": 100.0,
+    "offer_end": 100.0,
+    "metros": 100.0,
+    "covered_by_campaign_id": 100.0,
+    "conflict": 100.0
+  },
+  "all_fields_correct_pct": 100.0,
+  "decision_fields_correct_pct": 100.0,
+  "mismatches": [],
+  "thresholds_pct": {
+    "trigger_id": 90,
+    "relevance": 80,
+    "decision_fields_correct": 80
+  },
+  "failed_thresholds": [],
+  "passed": true,
+  "model_calls": null
+}

@@ -1,7 +1,7 @@
 {
   "meta": {
     "source_sheet": "comp_signals:Emails+SMS+WhatsApp",
-    "rows": 66,
+    "rows": 80,
     "ingested_at": "2026-12-10",
     "now": "2026-12-10T07:00:00+05:30",
     "note": "Social_Posts, Influencer_Posts and Blog_Posts are empty in the pack"
@@ -1478,6 +1478,290 @@
       "related_poster_id": "PST-12",
       "text": "CHSUTT: क्रिसमस पार्टी पैक! 10 कुल्हड़ चाय सिर्फ Rs 499, 21-25 दिसंबर। T&C लागू। STOP",
       "sender_header": "AD-CHSUTT"
+    },
+    {
+      "signal_id": "SIM-001",
+      "channel": "email",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T11:00:00+05:30",
+      "age_hours": 20.0,
+      "brand": "Chaayos",
+      "offer_id": "SIM-CH-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Pune"
+      ],
+      "related_poster_id": null,
+      "text": "Chaayos Circle is here. Earn 1 Leaf for every Rs 20 you spend and get a free chai at 50 Leaves. Join free in the Chaayos app from December 15. Launch bonus: 25 Leaves on your first order. T&C apply.",
+      "subject": "Introducing Chaayos Circle",
+      "sender_name": "Chaayos"
+    },
+    {
+      "signal_id": "SIM-002",
+      "channel": "whatsapp",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T13:00:00+05:30",
+      "age_hours": 18.0,
+      "brand": "Chaayos",
+      "offer_id": "SIM-CH-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Pune"
+      ],
+      "related_poster_id": null,
+      "text": "Chaayos Circle launches Dec 15! Earn Leaves on every order, free chai at 50 Leaves. Join in the app. Reply STOP to opt out.",
+      "sender_name": "Chaayos"
+    },
+    {
+      "signal_id": "SIM-003",
+      "channel": "email",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T01:00:00+05:30",
+      "age_hours": 30.0,
+      "brand": "Starbucks India",
+      "offer_id": "SIM-SB-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune"
+      ],
+      "related_poster_id": null,
+      "text": "From December 22, 2026, Stars will expire 6 months after they are earned, instead of 12 months. A free handcrafted beverage will need 30 Stars instead of 25. Your existing Stars keep their current expiry date. T&C apply.",
+      "subject": "Changes to Starbucks Rewards",
+      "sender_name": "Starbucks India"
+    },
+    {
+      "signal_id": "SIM-004",
+      "channel": "sms",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T03:00:00+05:30",
+      "age_hours": 28.0,
+      "brand": "Starbucks India",
+      "offer_id": "SIM-SB-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune"
+      ],
+      "related_poster_id": null,
+      "text": "Starbucks Rewards update: from 22 Dec 2026 Stars expire in 6 months and a free beverage needs 30 Stars. Details in the app.",
+      "sender_name": "Starbucks India"
+    },
+    {
+      "signal_id": "SIM-005",
+      "channel": "email",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T05:00:00+05:30",
+      "age_hours": 26.0,
+      "brand": "Third Wave Coffee",
+      "offer_id": "SIM-TW-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Pune",
+        "Hyderabad"
+      ],
+      "related_poster_id": null,
+      "text": "We are opening six new Third Wave Coffee cafes in Pune and Hyderabad between December 18 and December 22. Visit in opening week for a free cookie with any coffee.",
+      "subject": "Six new cafes this month",
+      "sender_name": "Third Wave Coffee"
+    },
+    {
+      "signal_id": "SIM-006",
+      "channel": "email",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T09:00:00+05:30",
+      "age_hours": 22.0,
+      "brand": "Cafe Coffee Day",
+      "offer_id": "SIM-CC-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "related_poster_id": null,
+      "text": "Our new Winter Mocha range is in cafes from December 16: Hazelnut Mocha, Orange Mocha and a Mocha Frappe. Try all three this season.",
+      "subject": "Meet the Winter Mocha range",
+      "sender_name": "Cafe Coffee Day"
+    },
+    {
+      "signal_id": "SIM-007",
+      "channel": "whatsapp",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T15:00:00+05:30",
+      "age_hours": 16.0,
+      "brand": "Third Wave Coffee",
+      "offer_id": "SIM-TW-02",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai",
+        "Pune",
+        "Hyderabad"
+      ],
+      "related_poster_id": null,
+      "text": "Year-end treat: earn 2X Beans on every order on December 28 and 29. Only on the Third Wave Coffee app. T&C apply. Reply STOP to opt out.",
+      "sender_name": "Third Wave Coffee"
+    },
+    {
+      "signal_id": "SIM-008",
+      "channel": "sms",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T16:00:00+05:30",
+      "age_hours": 15.0,
+      "brand": "Third Wave Coffee",
+      "offer_id": "SIM-TW-02",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai",
+        "Pune",
+        "Hyderabad"
+      ],
+      "related_poster_id": null,
+      "text": "Third Wave Coffee: 2X Beans on all app orders, 28-29 Dec. T&C apply.",
+      "sender_name": "Third Wave Coffee"
+    },
+    {
+      "signal_id": "SIM-009",
+      "channel": "sms",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-10T01:00:00+05:30",
+      "age_hours": 6.0,
+      "brand": "India Meteorological Department",
+      "offer_id": "SIM-WX-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Delhi NCR"
+      ],
+      "related_poster_id": null,
+      "text": "IMD ORANGE ALERT: cold wave to severe cold wave conditions over Delhi NCR from 11 Dec to 13 Dec. Minimum temperature 3-4 C. Pin codes 110001, 110017, 122002, 201301.",
+      "sender_name": "India Meteorological Department"
+    },
+    {
+      "signal_id": "SIM-010",
+      "channel": "email",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T21:00:00+05:30",
+      "age_hours": 10.0,
+      "brand": "Roast Republic",
+      "offer_id": "SIM-RR-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Mumbai",
+        "Pune",
+        "Ahmedabad"
+      ],
+      "related_poster_id": null,
+      "text": "CRM analytics, week ending December 6: members 30 to 60 days since their last visit rose 19% over four weeks in the West region (Mumbai, Pune, Ahmedabad). Other regions are within 4%.",
+      "subject": "Weekly loyalty health: lapsing members up 19% in West",
+      "sender_name": "Roast Republic"
+    },
+    {
+      "signal_id": "SIM-011",
+      "channel": "email",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T19:00:00+05:30",
+      "age_hours": 12.0,
+      "brand": "ZoomEats",
+      "offer_id": "SIM-ZE-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Pune",
+        "Chennai"
+      ],
+      "related_poster_id": null,
+      "text": "ZoomEats invites Roast Republic to the Zero Delivery Fee Weekend, December 19 to 21. ZoomEats waives the delivery fee on partner orders above Rs 299. Opt in by December 15, 6pm IST, through the partner portal.",
+      "subject": "Partner invite: Zero Delivery Fee Weekend, Dec 19-21",
+      "sender_name": "ZoomEats"
+    },
+    {
+      "signal_id": "SIM-012",
+      "channel": "whatsapp",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-10T02:00:00+05:30",
+      "age_hours": 5.0,
+      "brand": "Roast Republic",
+      "offer_id": "SIM-RR-02",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru"
+      ],
+      "related_poster_id": null,
+      "text": "ROAST REPUBLIC ANNIVERSARY! Every member gets a FREE Rs 2,000 gift card. Claim now: http://roast-republic-gift.example/claim . Share with 10 friends to activate.",
+      "sender_name": "Roast Republic"
+    },
+    {
+      "signal_id": "SIM-013",
+      "channel": "sms",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-10T03:00:00+05:30",
+      "age_hours": 4.0,
+      "brand": "Roast Republic",
+      "offer_id": "SIM-RR-02",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru"
+      ],
+      "related_poster_id": null,
+      "text": "Roast Republic: you have won a Rs 2000 gift card. Verify your card details at roast-republic-gift.example to claim.",
+      "sender_name": "Roast Republic"
+    },
+    {
+      "signal_id": "SIM-014",
+      "channel": "email",
+      "source_sheet": "Simulated",
+      "received_at": "2026-12-09T17:00:00+05:30",
+      "age_hours": 14.0,
+      "brand": "Akshara Foundation",
+      "offer_id": "SIM-NG-01",
+      "provenance": "SIMULATED",
+      "language": "English",
+      "metros": [
+        "Bengaluru"
+      ],
+      "related_poster_id": null,
+      "text": "Akshara Foundation is collecting funds for 5,000 blankets for night-shelter residents in Bengaluru this December. Roast Republic partnered with us in 2025. Would you run a round-up at the till from December 17 to 31?",
+      "subject": "Winter blanket drive: Bengaluru",
+      "sender_name": "Akshara Foundation"
     }
   ]
 }

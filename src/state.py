@@ -46,6 +46,7 @@ class State:
             return
         self.folder = Path(folder) if folder else DATA / "state"
         self.path, self.log_path = self.folder / "state.json", self.folder / "decision_log.jsonl"
+        self.trace_path = self.folder / "model_calls.jsonl"
         self.d = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else json.loads(json.dumps(EMPTY))
         self.d.setdefault("work", {})
         self.d.setdefault("replay_lock", None)
@@ -61,6 +62,7 @@ class State:
         self.d = json.loads(json.dumps(EMPTY))
         self.save()
         self.log_path.unlink(missing_ok=True)
+        self.trace_path.unlink(missing_ok=True)
 
     # ---------- budget (R02) ----------
     def committed(self, month):
@@ -322,6 +324,23 @@ class State:
         self.folder.mkdir(parents=True, exist_ok=True)
         with self.log_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    # ---------- model calls (append only; kept apart from the decision log, which people read) ----------
+    def trace(self, entry):
+        if self.table_name:
+            self._table.put_item(Item={"pk": "TRACE", "sk": f"{entry['at']}#{_seq()}", "doc": json.dumps(entry, ensure_ascii=False)})
+            return
+        self.folder.mkdir(parents=True, exist_ok=True)
+        with self.trace_path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    def read_traces(self):
+        if self.table_name:
+            resp = self._table.query(KeyConditionExpression="pk = :pk", ExpressionAttributeValues={":pk": "TRACE"})
+            return [json.loads(i["doc"]) for i in sorted(resp.get("Items", []), key=lambda i: i["sk"])]
+        if not self.trace_path.exists():
+            return []
+        return [json.loads(line) for line in self.trace_path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
     def read_log(self):
         if self.table_name:

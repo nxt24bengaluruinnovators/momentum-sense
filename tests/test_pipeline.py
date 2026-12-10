@@ -39,8 +39,9 @@ def test_reference_files_have_the_fields_the_code_reads():
     assert {"month", "remaining_inr"} <= set(load("reference/rules/budget.json")[0])
     allowed = {"no_sends", "no_promo_sends_before", "no_promotions", "planned_event", "confidential", "cultural_event"}
     assert all(k["rule"] in allowed and k["start"] <= k["end"] for k in KEY_DATES)
-    offers = load("signals/offers.json")
-    assert len(offers) == 31 and sum(o["n_signals"] for o in offers) == len(load("signals/signals.json")) == 66
+    offers = [o for o in load("signals/offers.json") if not o.get("simulated")]   # scripts/simulate_signals.py adds marked rows
+    signals = [s for s in load("signals/signals.json") if not s["signal_id"].startswith("SIM-")]
+    assert len(offers) == 31 and sum(o["n_signals"] for o in offers) == len(signals) == 66
 
 
 # ---------- step 2: posters ----------

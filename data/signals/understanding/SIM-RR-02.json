@@ -1,0 +1,45 @@
+{
+  "offer_id": "SIM-RR-02",
+  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
+  "produced_at": "2026-12-10T07:00:00+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-RR-02",
+    "summary": "Messages using the Roast Republic name promise a free Rs 2,000 gift card and ask people to enter card details on a fake site.",
+    "mechanic": "other",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": null,
+    "offer_end": null,
+    "metros": [],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T16",
+    "trigger_reason": "Messages using the Roast Republic name are spoofed and fraudulent.",
+    "condition_fields": {
+      "signal_type": "misinformation",
+      "own_brand": true
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A phishing message in our name puts members' money at risk and damages trust until it is taken down."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Report the domain for takedown and check whether any member has contacted support about it."
+  }
+}

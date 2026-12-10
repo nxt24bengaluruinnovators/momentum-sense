@@ -210,7 +210,7 @@ def test_tools_refuse_what_the_agent_may_not_do(box):
     assert r["status"] == "pending_approval"
     assert any(f.startswith("Agent concern") for f in box.state.decision("SB01")["flags"])
     assert "already has a decision" in box.call("propose_action", {"offer_id": "SB01", "action_id": "A06", "cost_inr": cost, "justification": "x"})["error"]
-    assert box.call("list_new_offers", {})["offers"][0]["offer_id"] != "SB01" and len(box.call("list_new_offers", {})["offers"]) == 30
+    assert box.call("list_new_offers", {})["offers"][0]["offer_id"] != "SB01" and len(box.call("list_new_offers", {})["offers"]) == len(json.loads((ROOT / "data/signals/offers.json").read_text(encoding="utf-8"))["rows"]) - 1
 
 
 def test_cost_cap_sends_a_large_play_to_a_person(box, monkeypatch):

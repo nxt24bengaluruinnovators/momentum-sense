@@ -1,0 +1,46 @@
+{
+  "offer_id": "SIM-TW-02",
+  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
+  "produced_at": "2026-12-10T07:00:00+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-TW-02",
+    "summary": "Third Wave Coffee gives 2X Beans on every app order on December 28 and 29.",
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-28",
+    "offer_end": "2026-12-29",
+    "metros": [],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A competitor announces a points multiplier for the year-end weekend, starting in 18 days.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 18
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A two-day points multiplier in five metros targets the same year-end visits our members make."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Check whether the multiplier also applies to in-store orders."
+  }
+}

@@ -88,6 +88,9 @@ Rules:
   offer, or a news item about something else)."""
 
 
+PROMPT_VERSION = llm.fingerprint(SYSTEM, PROMPT)     # changes whenever the wording above does
+
+
 def now():
     return dt.datetime.fromisoformat(json.loads((DATA / "config/runtime.json").read_text())["now"])
 
@@ -145,7 +148,7 @@ def ask_model(offer_id, inputs):
     prompt, problems = build_prompt(*inputs), []
     for attempt in range(2):
         text = llm.ask(prompt if not problems else prompt + "\n\nYour previous reply was rejected: " + "; ".join(problems),
-                       SYSTEM, role="reason")
+                       SYSTEM, role="reason", prompt_version=PROMPT_VERSION)
         try:
             answer = llm.parse_json(text)
             problems = valid(answer, inputs[-1])

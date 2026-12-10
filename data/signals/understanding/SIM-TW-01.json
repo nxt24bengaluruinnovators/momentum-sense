@@ -1,0 +1,45 @@
+{
+  "offer_id": "SIM-TW-01",
+  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
+  "produced_at": "2026-12-10T07:00:00+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-TW-01",
+    "summary": "Third Wave Coffee opens six new cafes in Pune and Hyderabad between December 18 and 22, with a free cookie in opening week.",
+    "mechanic": "store_opening",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-18",
+    "offer_end": "2026-12-22",
+    "metros": [],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T04",
+    "trigger_reason": "A competitor opens stores in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_ops",
+      "change": "opening"
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "medium",
+      "reason": "Six openings in two metros will pull trial visits from nearby Roast Republic stores for a few weeks."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Find which of the six sites are within walking distance of a Roast Republic store."
+  }
+}

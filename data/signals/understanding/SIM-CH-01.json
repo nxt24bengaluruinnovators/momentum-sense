@@ -1,0 +1,45 @@
+{
+  "offer_id": "SIM-CH-01",
+  "produced_by": "simulated reading written by scripts/simulate_signals.py (no model read this)",
+  "produced_at": "2026-12-10T07:00:00+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-CH-01",
+    "summary": "Chaayos launches a loyalty program, Chaayos Circle, on December 15 with a free chai at 50 Leaves and a 25-Leaf joining bonus.",
+    "mechanic": "loyalty_launch",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-15",
+    "offer_end": null,
+    "metros": [],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T03",
+    "trigger_reason": "A competitor launches a loyalty program in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_loyalty",
+      "change": "launch"
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A new rival loyalty program in four of our largest metros competes directly for our members' daily visits."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Watch for the earn rate on delivery orders and whether the joining bonus is extended past launch week."
+  }
+}

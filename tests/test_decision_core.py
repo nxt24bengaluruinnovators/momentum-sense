@@ -148,14 +148,23 @@ def test_confidence_score_is_the_weighted_mean_of_its_parts():
     assert best["score"] == 100 and best["level"] == "High" and set(best["parts"].values()) == {1.0}
     weak = scored("A01", 1.0, {**FACTS, "relevance": {"level": "medium"}, "reviewed_by_human": False})
     assert weak["parts"] == {"evidence": 0.8, "trigger_fit": 1.0, "relevance": 0.6, "track_record": 1.0, "expected_return": 0.3}
-    assert weak["score"] == 74                                 # (0.8 + 1 + 0.6 + 1 + 0.3) / 5
-    assert scored("A01", 1.0, weights={"expected_return": 0})["score"] == 100
+    assert weak["before_cap"] == 74                            # (0.8 + 1 + 0.6 + 1 + 0.3) / 5
+    assert scored("A01", 4.0, {**FACTS, "relevance": {"level": "low"}}, weights={"relevance": 0})["score"] == 100
 
 
 def test_confidence_score_never_passes_the_r11_cap():
     few = scored("A05", 4.0)                                   # fewer than 5 past plays: Medium at most
     assert few["r11_cap"] == "Medium" and few["score"] == 69 and few["before_cap"] > 69 and few["level"] == "Medium"
     assert scored("A16", 4.0)["score"] == 39                   # no history: Low
+
+
+def test_a_play_modelled_to_lose_money_is_never_high_confidence():
+    loss = scored("A01", 1.76)                                 # Rs 1.76 back per rupee; break-even is Rs 3.33 at 30%
+    assert loss["before_cap"] > 69 and loss["score"] == 69 and loss["level"] == "Medium" and loss["roi_cap"] == "Medium"
+    assert scored("A16", 1.76)["score"] == 39                  # the lower cap still wins
+    assert scored("A01", 4.0)["roi_cap"] is None
+    row = {"action_id": "A01", "ok": True, "confidence_cap": "High", "expected_return": {}}
+    assert confidence_score(row, A["A01"], FACTS, 0.30)["roi_cap"] is None      # return unknown: not a known loss
 
 
 def test_only_an_action_that_can_be_recommended_has_a_score():

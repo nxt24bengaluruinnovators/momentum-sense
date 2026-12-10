@@ -1,0 +1,741 @@
+{
+  "meta": {
+    "built_at": "2026-12-11T01:45:15+05:30",
+    "rows": 31,
+    "checked_by_person": 0,
+    "note": "Simulated labels. To make a row real ground truth, correct its 'expected' values against the source messages and set checked_by_person to true and checked_by to your name."
+  },
+  "rows": [
+    {
+      "offer_id": "TW01",
+      "brand": "Third Wave Coffee",
+      "expected": {
+        "trigger_id": "T22",
+        "mechanic": "product_launch",
+        "relevance": "medium",
+        "offer_start": null,
+        "offer_end": null,
+        "metros": [
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "SB03",
+      "brand": "Starbucks India",
+      "expected": {
+        "trigger_id": "T22",
+        "mechanic": "product_launch",
+        "relevance": "medium",
+        "offer_start": null,
+        "offer_end": "2027-01-05",
+        "metros": [
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "TW02",
+      "brand": "Third Wave Coffee",
+      "expected": {
+        "trigger_id": "T22",
+        "mechanic": "product_launch",
+        "relevance": "low",
+        "offer_start": null,
+        "offer_end": "2026-12-24",
+        "metros": [
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2612-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CH02",
+      "brand": "Chaayos",
+      "expected": {
+        "trigger_id": "T22",
+        "mechanic": "product_launch",
+        "relevance": "low",
+        "offer_start": null,
+        "offer_end": null,
+        "metros": [
+          "Bengaluru",
+          "Delhi NCR",
+          "Hyderabad",
+          "Mumbai"
+        ],
+        "covered_by_campaign_id": "CC-2612-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CS01",
+      "brand": "Chai Sutta Bar",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "price_cut",
+        "relevance": "medium",
+        "offer_start": "2026-12-07",
+        "offer_end": "2027-01-31",
+        "metros": [
+          "Ahmedabad",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CC02",
+      "brand": "Cafe Coffee Day",
+      "expected": {
+        "trigger_id": "T11",
+        "mechanic": "gift_voucher",
+        "relevance": "medium",
+        "offer_start": null,
+        "offer_end": "2026-12-24",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2612-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "ZC04",
+      "brand": "Zepto Cafe",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "price_cut",
+        "relevance": "low",
+        "offer_start": null,
+        "offer_end": null,
+        "metros": [
+          "Ahmedabad",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "SB07",
+      "brand": "Starbucks India",
+      "expected": {
+        "trigger_id": "T21",
+        "mechanic": "free_item_or_daypart",
+        "relevance": "low",
+        "offer_start": null,
+        "offer_end": null,
+        "metros": [
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "SB02",
+      "brand": "Starbucks India",
+      "expected": {
+        "trigger_id": "T11",
+        "mechanic": "gift_voucher",
+        "relevance": "medium",
+        "offer_start": "2026-12-14",
+        "offer_end": "2026-12-23",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2612-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "SB01",
+      "brand": "Starbucks India",
+      "expected": {
+        "trigger_id": "T28",
+        "mechanic": "festival_points",
+        "relevance": "high",
+        "offer_start": "2026-12-24",
+        "offer_end": "2026-12-24",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CC01",
+      "brand": "Cafe Coffee Day",
+      "expected": {
+        "trigger_id": "T28",
+        "mechanic": "festival_points",
+        "relevance": "high",
+        "offer_start": "2026-12-19",
+        "offer_end": "2026-12-20",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2612-03",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CH01",
+      "brand": "Chaayos",
+      "expected": {
+        "trigger_id": "T21",
+        "mechanic": "free_item_or_daypart",
+        "relevance": "high",
+        "offer_start": "2026-12-21",
+        "offer_end": "2026-12-27",
+        "metros": [
+          "Bengaluru",
+          "Delhi NCR",
+          "Mumbai"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CS02",
+      "brand": "Chai Sutta Bar",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "price_cut",
+        "relevance": "medium",
+        "offer_start": "2026-12-21",
+        "offer_end": "2026-12-25",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "ZC01",
+      "brand": "Zepto Cafe",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "other",
+        "relevance": "low",
+        "offer_start": "2026-12-21",
+        "offer_end": "2026-12-27",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "ZC03",
+      "brand": "Zepto Cafe",
+      "expected": {
+        "trigger_id": "T29",
+        "mechanic": "other",
+        "relevance": "low",
+        "offer_start": "2026-12-31",
+        "offer_end": "2026-12-31",
+        "metros": [
+          "Bengaluru",
+          "Delhi NCR",
+          "Mumbai"
+        ],
+        "covered_by_campaign_id": "CC-2612-07",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "SB06",
+      "brand": "Starbucks India",
+      "expected": {
+        "trigger_id": "T28",
+        "mechanic": "festival_points",
+        "relevance": "medium",
+        "offer_start": "2027-02-13",
+        "offer_end": "2027-02-14",
+        "metros": [
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai"
+        ],
+        "covered_by_campaign_id": "CC-2702-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CH04",
+      "brand": "Chaayos",
+      "expected": {
+        "trigger_id": "T31",
+        "mechanic": "price_cut",
+        "relevance": "medium",
+        "offer_start": "2027-01-13",
+        "offer_end": "2027-01-13",
+        "metros": [
+          "Delhi NCR"
+        ],
+        "covered_by_campaign_id": "CC-2701-04",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "SB04",
+      "brand": "Starbucks India",
+      "expected": {
+        "trigger_id": "T28",
+        "mechanic": "festival_points",
+        "relevance": "high",
+        "offer_start": "2027-01-04",
+        "offer_end": "2027-01-17",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2701-02",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CH05",
+      "brand": "Chaayos",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "price_cut",
+        "relevance": "medium",
+        "offer_start": "2027-01-25",
+        "offer_end": "2027-01-26",
+        "metros": [
+          "Bengaluru",
+          "Delhi NCR",
+          "Hyderabad",
+          "Mumbai"
+        ],
+        "covered_by_campaign_id": "CC-2701-06",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "TW05",
+      "brand": "Third Wave Coffee",
+      "expected": {
+        "trigger_id": "T22",
+        "mechanic": "product_launch",
+        "relevance": "low",
+        "offer_start": null,
+        "offer_end": null,
+        "metros": [
+          "Bengaluru",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2702-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CS03",
+      "brand": "Chai Sutta Bar",
+      "expected": {
+        "trigger_id": "T31",
+        "mechanic": "price_cut",
+        "relevance": "medium",
+        "offer_start": "2027-01-13",
+        "offer_end": "2027-01-13",
+        "metros": [
+          "Delhi NCR"
+        ],
+        "covered_by_campaign_id": "CC-2701-04",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CH03",
+      "brand": "Chaayos",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "price_cut",
+        "relevance": "medium",
+        "offer_start": "2026-12-31",
+        "offer_end": "2026-12-31",
+        "metros": [
+          "Bengaluru",
+          "Delhi NCR",
+          "Mumbai"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "TW03",
+      "brand": "Third Wave Coffee",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "price_cut",
+        "relevance": "high",
+        "offer_start": "2026-12-21",
+        "offer_end": "2026-12-27",
+        "metros": [
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "TW04",
+      "brand": "Third Wave Coffee",
+      "expected": {
+        "trigger_id": "T21",
+        "mechanic": "free_item_or_daypart",
+        "relevance": "low",
+        "offer_start": "2026-12-31",
+        "offer_end": "2026-12-31",
+        "metros": [
+          "Bengaluru",
+          "Delhi NCR",
+          "Mumbai"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "SB05",
+      "brand": "Starbucks India",
+      "expected": {
+        "trigger_id": "T28",
+        "mechanic": "festival_points",
+        "relevance": "medium",
+        "offer_start": "2027-01-26",
+        "offer_end": "2027-01-26",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2701-06",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "ZC05",
+      "brand": "Zepto Cafe",
+      "expected": {
+        "trigger_id": "T22",
+        "mechanic": "product_launch",
+        "relevance": "low",
+        "offer_start": "2027-02-12",
+        "offer_end": "2027-02-14",
+        "metros": [
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai"
+        ],
+        "covered_by_campaign_id": "CC-2702-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CC03",
+      "brand": "Cafe Coffee Day",
+      "expected": {
+        "trigger_id": "T28",
+        "mechanic": "festival_points",
+        "relevance": "high",
+        "offer_start": "2026-12-31",
+        "offer_end": "2026-12-31",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Delhi NCR",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CS04",
+      "brand": "Chai Sutta Bar",
+      "expected": {
+        "trigger_id": "T21",
+        "mechanic": "free_item_or_daypart",
+        "relevance": "medium",
+        "offer_start": "2026-12-31",
+        "offer_end": "2026-12-31",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": null,
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CC05",
+      "brand": "Cafe Coffee Day",
+      "expected": {
+        "trigger_id": "T28",
+        "mechanic": "price_cut",
+        "relevance": "medium",
+        "offer_start": "2027-02-13",
+        "offer_end": "2027-02-14",
+        "metros": [
+          "Ahmedabad",
+          "Bengaluru",
+          "Chennai",
+          "Hyderabad",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2702-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CC04",
+      "brand": "Cafe Coffee Day",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "price_cut",
+        "relevance": "low",
+        "offer_start": "2027-01-25",
+        "offer_end": "2027-01-26",
+        "metros": [
+          "Bengaluru",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2701-06",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    },
+    {
+      "offer_id": "CS05",
+      "brand": "Chai Sutta Bar",
+      "expected": {
+        "trigger_id": "T02",
+        "mechanic": "price_cut",
+        "relevance": "low",
+        "offer_start": "2027-02-13",
+        "offer_end": "2027-02-14",
+        "metros": [
+          "Ahmedabad",
+          "Chennai",
+          "Hyderabad",
+          "Kolkata",
+          "Mumbai",
+          "Pune"
+        ],
+        "covered_by_campaign_id": "CC-2702-01",
+        "conflict": false
+      },
+      "label_source": "simulated: copied from the stored reading (Claude Opus 5.5 in a Claude Code session (not the Bedrock pipeline), 2026-12-10)",
+      "checked_by_person": false,
+      "checked_by": null
+    }
+  ]
+}
