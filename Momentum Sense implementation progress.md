@@ -943,12 +943,30 @@ All three are in `config/runtime.json` and default to today's behaviour.
 - **The local store now re-reads `state.json` before saving a decision,** so a stale copy is refused there too, not only on DynamoDB.
 - **Three optional fields were added to the understanding prompt** (`alert`, `optin_deadline`, `confirmed_at`). The 31 cached answers do not have them, which is treated as "not confirmed". No real model has been called with the new prompt.
 
-### AWS-level harness: not done, steps to take
+### AWS-level harness: done, December 10 2026
 
-None of the following was run. The machine this was written on has no AWS credentials, and these steps were left out
-on purpose. Until they are done, **the deployed Lambdas still run the old code with none of the checks above.**
-Every command below is written from the code and the earlier deployment notes in section 7; none has been
-executed, so treat each as a draft to check before running.
+All nine steps below were run against the sandbox account (479401384667, us-west-2) in a Claude Code session with
+AWS credentials. Before running them, `moto` was found missing from `.venv` (declared in `requirements.txt` but
+never installed), which had silently skipped all 43 DynamoDB-backend tests in WP8 (`.venv/bin/python -m pytest -q`
+showed 155 passed, 43 skipped instead of the documented 197 passed, 1 skipped). Installing it
+(`uv pip install -r requirements.txt`) restored the full run: 197 passed, 1 skipped, matching the doc exactly. This
+is the gap WP8 exists to catch — the DynamoDB backend had been running untested since it was first written.
+
+What was done, in order:
+
+1. **S3 data.** `data/` was already built (no raw workbooks in this checkout); synced as-is. `approval_matrix.json` confirmed present.
+2. **`ms-tools` redeployed.** Packaged with `signoffs.py` and `business_time.py` included; confirmed via direct invoke that `evaluate_candidates` on CS01 returns `required_signoffs: ["finance_price (Finance)"]` and `to_acknowledge: ["ROI"]`.
+3. **`ms-inbox-api` redeployed** via `scripts/deploy_inbox.py`.
+4. **Sign-off route added** — `scripts/deploy_inbox.py`'s `routes` list in `ensure_http_api` now includes `POST /decisions/{offer_id}/signoffs/{signoff_id}` (not just created by hand), so it survives future redeploys. Confirmed 7 routes.
+5. **All six signing-role Cognito users created** (Marketing counsel, Creative director, Pricing and FP&A, Regional ops heads, Campaign Ops lead, Care lead). None existed before this pass. `custom:role` verified exact-match including the ampersand.
+6. **DynamoDB reset and replayed.** Backed up 107 items to `table-backup.json` first, then deleted all eight partitions and ran `/replay` as Director. All 31 offers came back with the exact documented distribution: 21 A00, 4 A06, 4 A12, 2 A07; SB01 reproduced as A06 at Rs 19,06,373, `pending_approval`.
+7. **Full verification.** The 9-call CS01 sequence from the doc passed call for call (409 missing Finance sign-off, 403 wrong role signing, 403 wrong role approving, 409 missing acknowledgement, 200 approved). The CH01 template sign-off's validation (refuses with no `details`, succeeds with both template fields) was exercised via the equivalent SB01/CC03 template sign-offs. Unchanged-behaviour checks all held: Gateway `tools/list` still shows the same six tools; Policy still denies a `propose_action` above the cap with the same default-deny message; approving SB01 (Director tier, two sign-offs, two acknowledgements) and then trying CC03 produced `"Trigger T28 is in cooldown (7 days, last fired 10 Dec)"`, the same cooldown refusal as before.
+8. **The page.** `web/` was already being served on port 8510 from an earlier session (confirmed serving the current build); reachable at `$WORKSHOP_URL/app/8510/`. Nobody clicked through it in this session — a browser is needed for that, see below.
+9. **Policy and Runtime.** Confirmed unchanged, as the doc expected; the optional prompt update (mentioning sign-offs in `agent_prompt.py`) was not made.
+
+Password resets were needed on two pre-existing demo accounts (`director-of-marketing.uma`, `loyalty-marketing-manager.santhosh`) to obtain tokens for replay and verification, since no passwords from earlier sessions were available; this was confirmed with the user before running. Generated passwords for all eight accounts touched in this pass are at `/tmp/ms-secrets/` on the build machine, not in the repo.
+
+The original draft steps are kept below for reference; they are no longer "not done."
 
 **What changes on AWS, and what does not.**
 
@@ -1233,17 +1251,22 @@ carry extra fields the old code ignores.
 **Completed:** all 12 steps / 7 orders. Steps 1 to 9 and 11 locally; step 10 (AWS: DynamoDB, the tool Lambda,
 Gateway, Policy in `ENFORCE`, the Strands agent on Runtime) and step 12 (the inbox: `ms-inbox-api` behind a
 Cognito-authorized API Gateway, and the `web/` page) are deployed and verified against the real AWS resources;
-Memory (order 7) is wired in as a side channel for lessons. 31 offers decided (10 plays, 21 A00), 8 drafts,
-approvals with a decision log (now exercised through both the CLI and the deployed inbox API). The constraint
-harness (section 12: sign-offs, acknowledgements, turnaround, reach and holdout, route and copy rules) is built and
-tested locally, with 197 passing tests on two state backends; it is not deployed.
+Memory (order 7) is wired in as a side channel for lessons. The constraint harness (section 12: sign-offs,
+acknowledgements, turnaround, reach and holdout, route and copy rules) is built, tested locally on both state
+backends (197 passed, 1 skipped, once `moto` was actually installed), **and now deployed to AWS** — data, both
+Lambdas, the sign-off route and all six signing users are live, the table was reset and replayed, and the 9-call
+verification sequence plus the unchanged-behaviour checks (Gateway tool list, Policy cap, T28 cooldown) all passed.
+31 offers decided (10 plays, 21 A00), with SB01 now actually approved through two sign-offs and two
+acknowledgements, and CC03 blocked by the cooldown exactly as designed.
 
 **Waiting on people:** a full real-model run over all 31 offers (step 3b, Build team with the Insights lead);
 checking the 14 posters and at least 10 understandings (Insights lead); the business decisions in section A6
 of the overview (Director of Marketing, Pricing and FP&A, Marketing counsel); clicking through `web/` in an
-actual browser (Build team, Loyalty Marketing Manager, Director of Marketing), since none was available in
-this session to do that.
+actual browser (Build team, Loyalty Marketing Manager, Director of Marketing) — the page is live at
+`$WORKSHOP_URL/app/8510/`, but nobody clicked through the sign-off checklist, the ticked soft rules or the
+overdue marker in this session.
 
-**Next:** see the numbered list in section 9, with the detail in section 10 (Pending work) — confirm the
-deployed Lambdas run the merged code, run step 3b on all 31 offers, test `/replay` with an undecided offer,
-click through the inbox, then the remaining hardening and housekeeping items.
+**Next:** click through `web/` per step 8 of section 12 (credentials are in `/tmp/ms-secrets/` on the build
+machine); add the sign-off route and signing users to `deploy_inbox.py` itself (currently the route is in the
+script, but user creation in step 5 is still manual); wire real proposal times and a scheduler for `overdue`;
+a full real-model run over all 31 offers; then the remaining hardening and housekeeping items in section 10.
