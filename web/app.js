@@ -147,8 +147,11 @@ async function replay() {
   if (REPLAYING) return;
   REPLAYING = true;
   try {
-    await api("/replay", { method: "POST" });
-    alert("Replay started. It can take a few minutes; refresh the feed to see new decisions.");
+    const r = await api("/replay", { method: "POST" });
+    alert(r.offers && r.offers.length ? `Replay started on ${r.offers.length} offer(s). It can take a few minutes; refresh the feed to see new decisions.`
+                                      : "Replay started. Nothing new to replay right now.");
+  } catch (e) {
+    alert(`Replay did not start: ${e.message}`);
   } finally {
     REPLAYING = false;
   }

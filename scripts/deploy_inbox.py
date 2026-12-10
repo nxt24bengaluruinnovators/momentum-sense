@@ -112,6 +112,18 @@ def ensure_groups_and_demo_users(idp, pool_id):
     return [u for u, *_ in demo_users]
 
 
+def _find_uv():
+    """shutil.which("uv") misses it on this box, because uv lives in ~/.local/bin, which this script's
+    own PATH does not include even though a login shell's does (CLAUDE.md names uv as the standard tool
+    here). Check the common spots rather than hard-coding one user's home directory, and fail with a
+    clear message instead of a bare FileNotFoundError from subprocess if none of them exist."""
+    candidates = [shutil.which("uv"), str(Path.home() / ".local" / "bin" / "uv"), "/usr/local/bin/uv"]
+    for c in candidates:
+        if c and Path(c).exists():
+            return c
+    raise RuntimeError(f"uv not found (checked: {[c for c in candidates if c]}); install it or add it to PATH")
+
+
 def build_zip():
     """A clean build dir every time - a file removed from src/ must not keep shipping in the zip just
     because an old build/inbox/ was left lying around from a previous run."""
@@ -123,8 +135,7 @@ def build_zip():
     # bedrock-agentcore, for memory_store.py's write_lesson_event: this is the Lambda approval.py's
     # add_lesson actually runs in (ms-tools never calls approve()), so this is the one that needs the
     # SDK bundled for MS_MEMORY_ID to do anything real instead of silently no-op'ing (see memory_store.py).
-    uv = shutil.which("uv") or "/home/participant/.local/bin/uv"
-    subprocess.run([uv, "pip", "install", "--python-platform", "aarch64-manylinux2014", "--python-version", "3.13",
+    subprocess.run([_find_uv(), "pip", "install", "--python-platform", "aarch64-manylinux2014", "--python-version", "3.13",
                     "--target", str(build_dir), "--only-binary=:all:", "bedrock-agentcore"], check=True)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:

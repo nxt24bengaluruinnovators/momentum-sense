@@ -537,6 +537,55 @@ not re-exercised against the deployed stack in this pass - the harness declined 
 call in this session - but the fix is covered two ways regardless of that: the code can no longer raise past
 its own `try`, and the Lambda now actually bundles the SDK it needs.
 
+### Second review pass: two more real problems in the replay fix itself, both fixed
+
+The fan-out fix above (one async invocation per offer instead of one invocation looping over all of them)
+introduced two new problems of its own, found by a second review pass:
+
+1. **The local dev server's replay now lost decisions instead of racing them.** Fanning out one *thread*
+   per offer (mirroring the Lambda's one *Lambda invocation* per offer) is wrong for `--serve`: the local
+   JSON backend (`State.save()`) rewrites the whole `state.json` file on every save, so N threads each
+   holding their own stale in-memory copy overwrite each other's decisions when they save around the same
+   time - worse than the single loop this replaced. DynamoDB does not have this problem, because each
+   Lambda invocation's save touches only its own offer's item, never a whole-file snapshot of every offer -
+   so the Lambda side of the fix was correct and is unchanged. Fixed: `--serve`'s `/replay` now starts
+   **one** background thread that runs every new offer's `run_replay_one` in sequence, the same as before
+   the fan-out change, while the deployed Lambda keeps its one-invocation-per-offer fan-out.
+2. **A slow agent run could be started more than once for the same offer.** `invoke_agent_runtime` blocks
+   until the agent finishes - which the function's own docstring says can take minutes - but the boto3
+   client used boto3's defaults: a 60-second read timeout and up to two retries. Past 60 seconds it would
+   give up, retry, and invoke the agent again for the same offer, possibly more than once inside the
+   300-second Lambda window. Fixed: the client in `run_replay_one` now sets
+   `Config(read_timeout=290, retries={"max_attempts": 0})` - long enough for one offer, and no silent
+   retries if it still fails.
+
+Also fixed, from the same pass:
+
+- **Overlapping replays had no server-side guard**, only a flag in the browser tab's own memory - useless
+  against a second tab, a second signed-in user, or a page reload. `State.try_start_replay(now)` is a new
+  method: a conditional write (DynamoDB) or an in-memory check (local JSON) that lets one replay through and
+  refuses any other started within the next 10 minutes, auto-expiring so a crashed run cannot wedge it open
+  forever. Both `/replay` routes (Lambda and `--serve`) call it before fanning out, returning 409 if refused.
+  Confirmed against the deployed stack: a second `/replay` call made immediately after the first comes back
+  409, and the lock item is visible in DynamoDB with the expected `expires_at`.
+- **A replay refusal was silent on the page.** `replay()` in `app.js` had a `finally` but no `catch`, so a
+  403 (wrong role) or the new 409 (already running) threw an unhandled rejection and the button simply did
+  nothing. It now shows an alert either way, and a successful call reports how many offers were started (or
+  that there was nothing new to replay).
+- **The hard-coded `uv` path** (`/home/participant/.local/bin/uv`, this box's own path, used as a fallback
+  when `shutil.which` could not see it) would fail on any other machine. `_find_uv()` now checks
+  `shutil.which`, `~/.local/bin/uv` and `/usr/local/bin/uv` before raising a clear error naming what it
+  checked, instead of hard-coding one person's home directory.
+- **Log and lesson entries sharing the same `at`** (`ctx.now` is fixed for a whole run) sorted by a random
+  uuid suffix on DynamoDB, not by the order they were actually written in - flagged in both review passes
+  and left untouched after the first. Fixed now: `state.py`'s `log()` and `add_lesson()` use a new `_seq()`
+  helper (a zero-padded wall-clock nanosecond stamp) as the sort-key suffix instead of `uuid.uuid4()`, so
+  ties sort in real write order.
+
+Verified: all 84 local tests still pass; the replay lock, the silent-failure fix, and the newest-first /
+400 / role-gate behaviours from the first pass were all re-confirmed against the live deployed API after
+this round's redeploy.
+
 ## 8. Verification performed
 
 | Check | Result |

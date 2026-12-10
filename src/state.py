@@ -10,12 +10,21 @@ Budget is deducted on approval, never on recommendation.
 """
 from decimal import Decimal
 from pathlib import Path
-import datetime as dt, json, os, sys, uuid
+import datetime as dt, json, os, sys, time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from decision_core import DATA, num  # noqa: E402
 
-EMPTY = {"budget_commits": [], "sends": [], "triggers": {}, "decisions": {}, "lessons": [], "work": {}}
+EMPTY = {"budget_commits": [], "sends": [], "triggers": {}, "decisions": {}, "lessons": [], "work": {}, "replay_lock": None}
+
+
+def _seq():
+    """A zero-padded wall-clock nanosecond stamp, for a sort-key suffix that breaks ties between entries
+    sharing the same logical `at` (ctx.now is fixed for a whole run) in actual write order. A random
+    uuid suffix (the previous approach) sorts entries with the same `at` in random order instead of the
+    order they were written in - wrong for a log or a lesson history that two approvals can both touch
+    within the same run."""
+    return f"{time.time_ns():020d}"
 
 
 class BudgetExceeded(RuntimeError):
@@ -33,6 +42,7 @@ class State:
         self.path, self.log_path = self.folder / "state.json", self.folder / "decision_log.jsonl"
         self.d = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else json.loads(json.dumps(EMPTY))
         self.d.setdefault("work", {})
+        self.d.setdefault("replay_lock", None)
 
     def save(self):
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -167,12 +177,36 @@ class State:
             return json.loads(item["doc"]) if item else {}
         return self.d["work"].get(offer_id, {})
 
+    # ---------- replay lock: one run at a time, auto-expiring (no explicit unlock needed) ----------
+    def try_start_replay(self, now, ttl_seconds=600):
+        """True if this call started a replay; False if one (started within the last ttl_seconds) is
+        already running. The only client-side guard before this was a flag in the browser tab's own
+        memory, which does nothing against a second tab, a second signed-in user, or a page reload."""
+        expires_at = (now + dt.timedelta(seconds=ttl_seconds)).isoformat()
+        if self.table_name:
+            from botocore.exceptions import ClientError
+            try:
+                self._table.put_item(Item={"pk": "REPLAY", "sk": "LOCK", "expires_at": expires_at},
+                                     ConditionExpression="attribute_not_exists(pk) OR expires_at < :now",
+                                     ExpressionAttributeValues={":now": now.isoformat()})
+                return True
+            except ClientError as e:
+                if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                    return False
+                raise
+        current = self.d.get("replay_lock")
+        if current and current > now.isoformat():
+            return False
+        self.d["replay_lock"] = expires_at
+        self.save()
+        return True
+
     # ---------- lessons (step 11) ----------
     def add_lesson(self, trigger_id, action_id, outcome, text, at, source="simulated"):
         lesson = {"trigger_id": trigger_id, "action_id": action_id, "outcome": outcome, "text": text,
                   "at": at.isoformat(), "source": source}
-        if self.table_name:          # action_id + a unique suffix: two lessons for one trigger at the same instant must not collide
-            sk = f"{trigger_id}#{at.isoformat()}#{action_id}#{uuid.uuid4().hex[:8]}"
+        if self.table_name:          # action_id + a write-order suffix: two lessons for one trigger at the same instant must not collide or reorder
+            sk = f"{trigger_id}#{at.isoformat()}#{action_id}#{_seq()}"
             self._table.put_item(Item={"pk": "LESSON", "sk": sk, **lesson})
         else:
             self.d["lessons"].append(lesson)
@@ -197,8 +231,8 @@ class State:
 
     # ---------- decision log (append only) ----------
     def log(self, entry):
-        if self.table_name:          # event + a unique suffix: ctx.now is fixed, so two entries can share the same "at"
-            sk = f"{entry['at']}#{entry.get('offer_id', '')}#{entry.get('event', '')}#{uuid.uuid4().hex[:8]}"
+        if self.table_name:          # event + a write-order suffix: ctx.now is fixed, so two entries can share the same "at"
+            sk = f"{entry['at']}#{entry.get('offer_id', '')}#{entry.get('event', '')}#{_seq()}"
             self._table.put_item(Item={"pk": "LOG", "sk": sk, "doc": json.dumps(entry, ensure_ascii=False)})
             return
         self.folder.mkdir(parents=True, exist_ok=True)

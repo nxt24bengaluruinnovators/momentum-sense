@@ -9,7 +9,8 @@ Routes (API Gateway HTTP API, Lambda proxy v2):
   POST /decisions/{offer_id}/approval {"outcome": "approve|edit|reject", "reason": "...", "action_id": "..."}
   GET  /log                           the decision log
   GET  /summary                       as_of, budget left by month, the next calendar rule, counts by status
-  POST /replay                        Director of Marketing or above only; fans out one async invocation per
+  POST /replay                        Director of Marketing or above only, one at a time (State.try_start_replay
+                                       refuses a second call for 10 minutes); fans out one async invocation per
                                        new offer (never one invocation looping over all of them - each offer's
                                        `invoke_agent_runtime` call is itself synchronous and can take minutes)
 
@@ -117,11 +118,17 @@ def run_replay_one(state, offer_id):
     them, because `invoke_agent_runtime` is synchronous and a single offer can itself take minutes; looping
     inside one invocation would exceed the Lambda timeout long before reaching the later offers."""
     import boto3
+    from botocore.config import Config
     arn = os.environ.get("AGENT_RUNTIME_ARN")
     if not arn:
         os.system(f"{sys.executable} {Path(__file__).parent / 'agent.py'} {offer_id}")  # local fallback, no Runtime deployed
         return
-    dp = boto3.client("bedrock-agentcore")
+    # boto3's default read_timeout is 60s with up to 2 retries; invoke_agent_runtime blocks until the
+    # agent finishes, which the docstring above says can take minutes, so the default would time out,
+    # retry, and invoke the agent again for the same offer - more than once, inside this one 300-second
+    # Lambda invocation. 290s (just under the Lambda timeout) and no retries means it fails once, cleanly,
+    # instead of silently running the offer two or three times.
+    dp = boto3.client("bedrock-agentcore", config=Config(read_timeout=290, retries={"max_attempts": 0}))
     dp.invoke_agent_runtime(agentRuntimeArn=arn, qualifier="DEFAULT",
                             runtimeSessionId=str(uuid.uuid4()) + "-ms-replay",
                             payload=json.dumps({"offer_id": offer_id}).encode())
@@ -204,6 +211,8 @@ def handler(event, context):
             role = _claims(event).get("custom:role")
             if role not in ROLES or ROLES.index(role) < ROLES.index(REPLAY_MIN_ROLE):
                 return _response(403, {"error": f"replay needs {REPLAY_MIN_ROLE} or above"})
+            if not state.try_start_replay(runtime_now()):
+                return _response(409, {"error": "a replay is already running; try again shortly"})
             import boto3
             lam = boto3.client("lambda")
             started = []
@@ -280,9 +289,22 @@ def _serve(port):
                     status, d = do_approval(state, offer_id, body.get("outcome"), approver, role, body.get("reason"), body.get("action_id"))
                     return self._send(status, d)
                 if u.path == "/replay":
+                    if not state.try_start_replay(runtime_now()):
+                        return self._send(409, {"error": "a replay is already running; try again shortly"})
                     offers = new_offer_ids(state)
-                    for offer_id in offers:
-                        threading.Thread(target=run_replay_one, args=(state, offer_id), daemon=True).start()
+
+                    def run_sequentially():
+                        # One thread, one offer at a time: the local JSON backend loads the whole
+                        # state.json into memory and rewrites the whole file on every save (see
+                        # State.save()), so two offers running at once each hold a stale copy and the
+                        # later save silently overwrites the earlier one's decision. The Lambda's own
+                        # per-offer fan-out (run_replay_one, invoked once per async self-invocation) does
+                        # not have this problem: each invocation is backed by DynamoDB, where a save
+                        # touches only that one offer's own item, not a whole-file snapshot of every offer.
+                        for oid in offers:
+                            run_replay_one(State(), oid)
+
+                    threading.Thread(target=run_sequentially, daemon=True).start()
                     return self._send(202, {"status": "replay started", "offers": offers})
             self._send(404, {"error": "no route"})
 
