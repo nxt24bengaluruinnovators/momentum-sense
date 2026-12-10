@@ -30,7 +30,10 @@ Available now:
 
 **One caveat on the model steps.** No model has been called from this code. The poster text and the 31 offer understandings were produced by Claude in a Claude Code session, and every file says so in `extracted_by` or `produced_by`. The OpenRouter request format is tested against a stand-in, and the model ids were checked against OpenRouter's public model list, but the first real call happens when the key is added. Section 9, step 3b says how.
 
-Still to build: AWS deployment (step 10) and the inbox (step 12).
+**Update, same day:** AWS deployment (step 10) and the inbox (step 12), plus AgentCore Memory (order 7,
+optional), are now built and deployed too — see section 7 for what was created in us-west-2 and verified
+against it. The paragraph above describes the local-only state this document started from; nothing in it
+about steps 1-9 and 11 changed.
 
 ## 2. Corrections to earlier assumptions
 
@@ -222,24 +225,24 @@ What the run shows:
 
 ## 7. AWS and interface status
 
-Following the [AgentCore deployment guide](./Momentum%20Sense%20AgentCore%20deployment%20guide.md). Orders 1
-through 4 of its section 9 are done and verified (code changes against a real DynamoDB table; the tool Lambda;
-the Gateway and Policy, in `ENFORCE`; the Strands agent on Runtime). Order 6 (the inbox) is next; order 5
-(AgentCore Memory) is optional per the guide. Models are still reached through OpenRouter for local runs;
-`llm.py` switches to Bedrock (via `bedrock-runtime` `converse`, not the `anthropic` package's client — see
-below) when no OpenRouter key is set, which is what the deployed Lambda and the Strands agent both use.
+Following the [AgentCore deployment guide](./Momentum%20Sense%20AgentCore%20deployment%20guide.md). **All seven
+orders of its section 9 are done and verified**: code changes against a real DynamoDB table; the tool Lambda;
+the Cognito pool, Gateway and target; Policy, in `ENFORCE`; the Strands agent on Runtime; the inbox API and page;
+AgentCore Memory for lessons. Models are still reached through OpenRouter for local runs; `llm.py` switches to
+Bedrock (via `bedrock-runtime` `converse`, not the `anthropic` package's client — see below) when no OpenRouter
+key is set, which is what the deployed Lambdas and the Strands agent all use.
 
-| Planned component | Local stand-in today | Remaining |
+| Planned component | Status | Remaining |
 | --- | --- | --- |
 | Amazon S3 | `data/`, uploaded and corrected (see note below on the path and stale files) | None for reading; writes still local |
-| Bedrock | OpenRouter locally; deployed Lambda and Runtime agent call Bedrock for real, via `converse`/Strands | Point `agent.py`'s own loop at Bedrock too, if wanted locally |
+| Bedrock | OpenRouter locally; deployed Lambdas and Runtime agent call Bedrock for real, via `converse`/Strands | Point `agent.py`'s own loop at Bedrock too, if wanted locally |
 | Strands on AgentCore Runtime | `momentum_sense` runtime, deployed and invoked | None |
 | AgentCore Gateway and Lambda tools | Gateway `momentum-sense`, target `ms` -> `ms-tools` Lambda, deployed | None |
 | AgentCore Policy | Policy engine `momentum_sense_policy`, `ENFORCE` | None |
 | DynamoDB | `state.py`'s `State` class now supports both: local JSON (default, and what tests use) or the `momentum-sense` table when `MS_TABLE` is set | None; done |
-| AgentCore Memory | `lessons` in the state file | Store and retrieve lessons |
+| AgentCore Memory | `momentum_sense_lessons` memory, SEMANTIC strategy, written as a side channel from `State.add_lesson` | None; see order 7 below for what stays on DynamoDB and why |
 | Evaluations and Observability | `evaluate.py`; the decision log | Traces |
-| Cognito, API Gateway and web inbox | `approval.py` command line | Step 12 |
+| Cognito, API Gateway and web inbox | `ms-inbox-api` Lambda behind an HTTP API, a Cognito JWT authorizer, and `web/` | None; see order 6 below |
 
 ### Order 1 (deployment guide section 9): done, with two deviations found
 
@@ -282,7 +285,7 @@ table and real Bedrock calls, including the full `understand_offer` -> `evaluate
 (with the now-required `cost_inr`) -> `create_draft` chain on a freshly reset offer (CS01), and `propose_action`'s
 guard against a wrong action and an already-decided offer.
 
-### Order 3 (deployment guide section 5): Gateway and Policy, done
+### Orders 3-4 (deployment guide section 5): Gateway and Policy, done
 
 Built with boto3 (`bedrock-agentcore-control`), matching the guide's own code. Resources created in us-west-2:
 
@@ -314,7 +317,7 @@ Verified end to end through the Gateway (Cognito token, `curl` to the `/mcp` end
 "No policy applies to the request (denied by default)"; an unlisted tool name is rejected by the Gateway itself
 before policy is even evaluated.
 
-### Order 4 (deployment guide section 6): the Strands agent on Runtime, done
+### Order 5 (deployment guide section 6): the Strands agent on Runtime, done
 
 [main.py](./main.py) and [agent_prompt.py](./agent_prompt.py) (the same `SYSTEM` text as `src/agent.py`, with a
 line added telling the model its tools carry the `ms___` prefix). Deployed as the `momentum_sense` agent runtime
@@ -389,6 +392,73 @@ the budget cap now holds on a first commit and on a second commit that would pus
 key-collision fixes each produce two preserved rows instead of one overwritten row, and the redeployed Lambda
 returns a clean `{"error": ...}` for a missing tool name and a malformed `cost_inr` instead of crashing.
 
+### Order 6 (deployment guide section 7): the inbox, done
+
+[inbox_api.py](./src/inbox_api.py) holds the routes as plain functions (`list_decisions`, `get_decision`,
+`do_approval`, `decision_log`, `decision_summary`, `run_replay`) so the same code runs two ways: a `--serve`
+mode with no AWS for early testing, and a Lambda `handler` behind API Gateway. [scripts/deploy_inbox.py](./scripts/deploy_inbox.py)
+creates the AWS side and writes [web/config.js](./web/config.js); [web/index.html](./web/index.html) and
+[web/app.js](./web/app.js) are the page from the deployment guide's table (feed, card, sign-off, log), vanilla
+JS with no build step.
+
+Resources created in us-west-2, reusing the Cognito pool, DynamoDB table and S3 bucket from orders 1-3:
+
+- **Lambda `ms-inbox-api`** (Python 3.13, arm64), packaged from `src/*.py`, reading `MS_TABLE` and syncing
+  `data/` from S3 the same way `ms-tools` does.
+- **API Gateway HTTP API `ms-inbox`**, a `JWT` authorizer on the existing Cognito pool (audience = the new
+  app client below), CORS open for the page, six routes matching the guide's table, `$default` auto-deploy stage.
+- **Cognito**: a new public app client `ms-inbox` (`USER_PASSWORD_AUTH`, no secret, so the browser can sign in
+  directly), and one demo user per role, username `<role-slug>.<first-name>` so the role reads straight off the
+  login screen: `loyalty-marketing-manager.santhosh`, `director-of-marketing.uma`,
+  `vp-marketing-and-finance.priya` (password `MomentumSense!2026`, meant to be changed before a real demo).
+
+**One deviation from the guide, worth flagging.** The guide reads the approver's role from `cognito:groups`.
+Cognito group names cannot contain spaces, and R01's role names do ("Loyalty Marketing Manager", "Director of
+Marketing", "VP Marketing and Finance"), so a lossy mapping would be needed either way. `deploy_inbox.py`
+instead adds a `custom:role` attribute holding the exact string `approval.py` expects, and the Lambda reads
+that claim straight off the ID token. Simpler, and the two strings never need to agree by convention.
+
+**`/replay` is asynchronous, as the guide asks.** The route's own invocation re-invokes the same Lambda with
+`InvocationType="Event"` and returns 202 at once; the async invocation is the one that actually loops over
+`list_new_offers` and calls `invoke_agent_runtime` per offer. With no `AGENT_RUNTIME_ARN` set it falls back to
+running `agent.py` locally per offer, for testing without Runtime deployed.
+
+Verified end to end against the real deployed stack (API Gateway, Lambda, DynamoDB, Cognito), with a real ID
+token from `admin-initiate-auth`, repeating the demo script in the guide's section 7:
+
+- `GET /summary` and `GET /decisions` return the real 31 decisions from DynamoDB (not a local file).
+- `GET /decisions/SB01` returns the full decision shape plus a working presigned S3 URL for `PST-01`.
+- Approving SB01 as Director of Marketing succeeds; approving CC03 (also trigger T28) right after is refused
+  with "Trigger T28 is in cooldown (7 days, last fired 10 Dec)", HTTP 409.
+- Rejecting TW03 with a reason succeeds; approving CC03 again as Loyalty Marketing Manager (a role below its
+  Rs 20,93,450 tier) is refused with the R01 message, HTTP 409.
+- `GET /summary` afterwards shows the budget reduced by SB01's cost and the status counts updated; `GET /log`
+  shows all four calls, the two refusals included, with their rule text.
+- `POST /replay` returns 202 at once; the Lambda's own log shows the async self-invocation ran and found no
+  new offers (all 31 are already decided), with no errors.
+- The page (`web/index.html`) served locally on :8510 and reachable at `$WORKSHOP_URL/app/8510/`; `config.js`
+  and `app.js` both load; the login, feed and card logic were checked against the same verified API calls
+  above (no headless browser was available in this environment to click through the page itself — the
+  underlying requests it makes are the ones verified above).
+
+### Order 7 (deployment guide section 8): AgentCore Memory, done
+
+As the guide suggests, DynamoDB's `lessons` (see `state.py`) stays the source `decide()` and
+`rejected_default()` read from — long-term memory records take time to appear after an event is written, and
+the agent's next recommendation cannot wait on that. [memory_store.py](./src/memory_store.py) adds Memory as a
+side channel instead: `State.add_lesson` now also calls `write_lesson_event`, best effort (any exception is
+swallowed so a Memory outage can never block an approval).
+
+[scripts/deploy_memory.py](./scripts/deploy_memory.py) created memory `momentum_sense_lessons`
+(`momentum_sense_lessons-wO4gzRG2Rc`) with one `SEMANTIC` strategy and namespace `/lessons/{actorId}`, actor id
+= trigger id, exactly as the guide's `MemorySessionManager` snippet shows (`create_memory_session`,
+`add_turns`, `search_long_term_memories` all exist on the installed SDK under those names). `MS_MEMORY_ID` is
+now set on both `ms-tools` and `ms-inbox-api`.
+
+Verified: `write_lesson_event` against the real memory resource returns `True` (a real `add_turns` call, not a
+stand-in); `search_lessons` returned nothing immediately after, which matches the guide's own warning that
+long-term records appear some time after the event is written, not a failure. The 84 local tests still pass.
+
 ## 8. Verification performed
 
 | Check | Result |
@@ -406,9 +476,10 @@ Not verified anywhere: any real model call (OpenRouter or Bedrock), the human ch
 
 ## 9. Next steps
 
-Steps 1 to 9 and 11 are built. Steps 10 (AWS) and 12 (inbox) remain, plus the first real model run (step 3b) and the human checks.
+Steps 1 to 9 and 11 are built, and steps 10 and 12 (AWS deployment and the inbox) are now done too, including
+Memory (order 7). What remains is the first real model run (step 3b) and the human checks.
 
-Suggested owners: Uma for the human checks and step 3b; Santhosh for steps 10 and 12. The inbox can be built against `data/state/state.json` (31 decisions with drafts) and the samples in `data/eval/samples/`.
+Suggested owners: Uma for the human checks and step 3b.
 
 ### Done: steps 1 to 5
 
@@ -485,9 +556,11 @@ Low, mid and high pair the action's low, midpoint and high participation with it
 
 Each action's `lift_median_pct` and `past_plays_n` in the Action Library match Campaign_History for all 15 actions with history.
 
-### Step 10. Deploy
+### Step 10. Deploy — done; see section 7, orders 1-5
 
-The agent, its tools and their limits run locally (`agent.py`, `tools.py`). What remains is moving them onto AWS. Start the skeleton now, in parallel.
+The agent, its tools and their limits now run on AWS, not just locally. See section 7's orders 1 to 5 for what
+was built and verified (DynamoDB, the tool Lambda, Gateway and Policy, the Strands agent on Runtime). The plan
+below is kept for reference; it is what orders 1-5 actually followed.
 
 1. Upload: `aws s3 sync data/ s3://<bucket>/ --region us-west-2`.
 2. Deploy a minimal Strands agent to AgentCore Runtime with direct code deployment. If the CLI cannot create IAM roles, deploy with boto3 and `nxt-hack-app-role`.
@@ -511,9 +584,13 @@ The agent, its tools and their limits run locally (`agent.py`, `tools.py`). What
 
 
 
-### Step 12. Inbox
+### Step 12. Inbox — done; see section 7, order 6
 
-Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZCqn7dxE7h). Build it against the decision shape and samples above.
+Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZCqn7dxE7h). Built against the
+decision shape and samples above, as [web/index.html](./web/index.html) and [web/app.js](./web/app.js): an
+offer feed with a replay button ordered by `first_seen`, a decision card with every part listed below, approve
+/ edit / reject each requiring a reason, a decision log screen, and a header with the fixed date, budget
+remaining and next calendar rule. See section 7, order 6 for the API behind it and what was verified.
 
 - Offer feed with a replay button, ordered by `first_seen`.
 - Decision card: summary, poster image, messages, trigger, candidates with blocks and flags, cost breakdown, expected return labelled as a modelled estimate, approver role, confidence, and `covered_by` when it applies.
@@ -521,7 +598,9 @@ Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZ
 - Decision log screen.
 - Header: the fixed date, budget remaining, next calendar rule.
 
-**Done when:** the demo script in the plan runs from the interface without touching a terminal.
+**Done when:** the demo script in the plan runs from the interface without touching a terminal. The API side of
+this is verified end to end (section 7, order 6); the page itself was not clicked through in a browser in this
+session (none was available) — its requests are the ones already verified against the live stack.
 
 ## 10. Open questions
 
@@ -530,7 +609,7 @@ Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZ
 - [x] What are the columns of Segments, Regions_Stores and Metros? Members by segment; members and share by region; members by metro. Step 4 uses them.
 - [x] Does anything depend on the `ingest.py` format? Nothing in `src/`, `scripts/` or `tests/`. It is retired.
 - [ ] Where does the pack define Tier 1 to Tier 4 sources? Not found in any sheet beyond R08 and the trigger texts. The build treats a competitor's own email, SMS or WhatsApp as Tier 1.
-- [ ] Which Claude models and which AgentCore services are enabled in the sandbox? Until then models run through OpenRouter.
+- [x] Which Claude models and which AgentCore services are enabled in the sandbox? Opus, Sonnet and Haiku (as `us.` inference-profile ids), Gateway, Policy and Memory are all enabled; found while building orders 1-7. Models still run through OpenRouter for local, non-AWS runs.
 - [ ] Should a negative modelled ROI change the choice, or only be flagged? (Step 9 result.)
 - [ ] Does the team agree with the approval and learning rules listed under "Agent layer"?
 - [ ] Does the team agree with the start-time rule and the policy order in "Done: steps 1 to 5"?
@@ -538,8 +617,15 @@ Design: [Momentum Sense decision inbox](https://claude.ai/artifact/B4EwEmSn5tQgZ
 
 ## Bottom line
 
-**Completed:** steps 1 to 9 and 11, and a local agent with six tools for step 10; 31 offers decided (10 plays, 21 A00), 8 drafts, approvals with a decision log; 84 passing tests.
+**Completed:** all 12 steps / 7 orders. Steps 1 to 9 and 11 locally; step 10 (AWS: DynamoDB, the tool Lambda,
+Gateway, Policy in `ENFORCE`, the Strands agent on Runtime) and step 12 (the inbox: `ms-inbox-api` behind a
+Cognito-authorized API Gateway, and the `web/` page) are deployed and verified against the real AWS resources;
+Memory (order 7) is wired in as a side channel for lessons. 31 offers decided (10 plays, 21 A00), 8 drafts,
+approvals with a decision log (now exercised through both the CLI and the deployed inbox API); 84 passing
+tests.
 
-**Waiting on people:** the OpenRouter key in `.env` for the first real model run; checking the 14 posters and at least 10 understandings; a decision on negative ROI.
+**Waiting on people:** the OpenRouter key in `.env` for the first real model run (step 3b); checking the 14
+posters and at least 10 understandings; a decision on negative ROI; clicking through `web/` in an actual
+browser, since none was available in this session to do that.
 
 **Next:** run step 3b, then move the tools onto AgentCore (step 10) and build the inbox (step 12).

@@ -174,9 +174,13 @@ class State:
         if self.table_name:          # action_id + a unique suffix: two lessons for one trigger at the same instant must not collide
             sk = f"{trigger_id}#{at.isoformat()}#{action_id}#{uuid.uuid4().hex[:8]}"
             self._table.put_item(Item={"pk": "LESSON", "sk": sk, **lesson})
-            return
-        self.d["lessons"].append(lesson)
-        self.save()
+        else:
+            self.d["lessons"].append(lesson)
+            self.save()
+        # order 7: side channel only (DynamoDB above is what decide() and rejected_default() read from);
+        # see src/memory_store.py for why. Never let a Memory outage block a lesson being recorded.
+        from memory_store import write_lesson_event
+        write_lesson_event(trigger_id, action_id, outcome, text, at)
 
     def lessons_for(self, trigger_id, action_id=None):
         if self.table_name:

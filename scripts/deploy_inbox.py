@@ -1,0 +1,228 @@
+"""Order 6: deploy the inbox API and write web/config.js for the page. Idempotent: re-running updates
+existing resources instead of failing. Reuses the Cognito pool, DynamoDB table and S3 bucket already
+created for orders 1-5 (read from .env.agentcore).
+
+Deviation from the deployment guide, noted in the progress doc: the guide suggests reading the approver's
+role from `cognito:groups`. Cognito group names cannot contain spaces, and R01's role names do
+("Loyalty Marketing Manager"), so this script instead sets a `custom:role` attribute on each user with
+the exact role string approval.py expects. Simpler, and avoids a lossy name mapping both ways.
+
+  .venv/bin/python scripts/deploy_inbox.py
+"""
+from pathlib import Path
+import io, json, os, sys, time, zipfile
+
+import boto3
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from approval import ROLES  # noqa: E402
+
+ENV_FILE = ROOT / ".env.agentcore"
+
+
+def load_env():
+    env = {}
+    for line in ENV_FILE.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        env[k] = v.split("#", 1)[0].strip()
+    return env
+
+
+def append_env(new_vars):
+    lines = ENV_FILE.read_text().splitlines()
+    keys = set(new_vars)
+    lines = [l for l in lines if not any(l.startswith(f"{k}=") for k in keys)]
+    lines.append("")
+    lines.append("# order 6: the inbox (written by scripts/deploy_inbox.py)")
+    for k, v in new_vars.items():
+        lines.append(f"{k}={v}")
+    ENV_FILE.write_text("\n".join(lines) + "\n")
+
+
+def ensure_user_pool_client(idp, pool_id):
+    for c in idp.list_user_pool_clients(UserPoolId=pool_id, MaxResults=60)["UserPoolClients"]:
+        if c["ClientName"] == "ms-inbox":
+            return c["ClientId"]
+    resp = idp.create_user_pool_client(
+        UserPoolId=pool_id, ClientName="ms-inbox", GenerateSecret=False,
+        ExplicitAuthFlows=["ALLOW_USER_PASSWORD_AUTH", "ALLOW_ADMIN_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"],
+        ReadAttributes=["custom:role", "email"],
+    )
+    return resp["UserPoolClient"]["ClientId"]
+
+
+def ensure_custom_attribute(idp, pool_id):
+    try:
+        idp.add_custom_attributes(UserPoolId=pool_id,
+                                  CustomAttributes=[{"Name": "role", "AttributeDataType": "String", "Mutable": True}])
+    except idp.exceptions.InvalidParameterException as e:
+        if "not unique" not in str(e) and "already exists" not in str(e):
+            raise
+
+
+def role_slug(role):
+    return role.lower().replace(" ", "-")
+
+
+OLD_DEMO_USERNAMES = ("uma.director", "santhosh.loyalty")        # superseded by role-first usernames below
+
+
+def ensure_groups_and_demo_users(idp, pool_id):
+    """One group per role (no spaces, since Cognito group names must be simple), and one demo user per
+    role so the inbox can be signed into right away. custom:role (not the group) is what the API reads.
+    Usernames are role-first (<role-slug>.<person-id>) so the role is legible at the login screen, not
+    buried after a person's name."""
+    for username in OLD_DEMO_USERNAMES:
+        try:
+            idp.admin_delete_user(UserPoolId=pool_id, Username=username)
+        except idp.exceptions.UserNotFoundException:
+            pass
+
+    demo_users = [(f"{role_slug(ROLES[0])}.santhosh", ROLES[0], "Santhosh"),
+                  (f"{role_slug(ROLES[1])}.uma", ROLES[1], "Uma"),
+                  (f"{role_slug(ROLES[2])}.priya", ROLES[2], "Priya")]
+    for username, role, display in demo_users:
+        try:
+            idp.admin_create_user(UserPoolId=pool_id, Username=username, MessageAction="SUPPRESS",
+                                  UserAttributes=[{"Name": "custom:role", "Value": role},
+                                                  {"Name": "name", "Value": display},
+                                                  {"Name": "email", "Value": f"{username}@example.invalid"},
+                                                  {"Name": "email_verified", "Value": "true"}])
+        except idp.exceptions.UsernameExistsException:
+            idp.admin_update_user_attributes(UserPoolId=pool_id, Username=username,
+                                             UserAttributes=[{"Name": "custom:role", "Value": role}])
+        idp.admin_set_user_password(UserPoolId=pool_id, Username=username, Password="MomentumSense!2026", Permanent=True)
+    usernames = [u for u, *_ in demo_users]
+    print(f"demo users ready: {usernames} (password: MomentumSense!2026 - change before a real demo)")
+    return usernames
+
+
+def build_zip():
+    build_dir = ROOT / "build" / "inbox"
+    build_dir.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "src").glob("*.py"):
+        (build_dir / f.name).write_bytes(f.read_bytes())
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in build_dir.glob("*.py"):
+            z.write(f, f.name)
+    return buf.getvalue()
+
+
+def ensure_lambda(lam, env):
+    name = "ms-inbox-api"
+    env_vars = {"MS_BUCKET": env["MS_BUCKET"], "MS_BUCKET_PREFIX": env["MS_BUCKET_PREFIX"], "MS_DATA_DIR": "/tmp/data",
+                "MS_TABLE": env["MS_TABLE"], "AGENT_RUNTIME_ARN": env.get("AGENT_RUNTIME_ARN", "")}
+    zip_bytes = build_zip()
+    try:
+        lam.get_function(FunctionName=name)
+        lam.update_function_code(FunctionName=name, ZipFile=zip_bytes)
+        waiter = lam.get_waiter("function_updated")
+        waiter.wait(FunctionName=name)
+        lam.update_function_configuration(FunctionName=name, Environment={"Variables": env_vars}, Timeout=60, MemorySize=512)
+    except lam.exceptions.ResourceNotFoundException:
+        lam.create_function(FunctionName=name, Runtime="python3.13", Architectures=["arm64"], Handler="inbox_api.handler",
+                            Role=f"arn:aws:iam::{env['AWS_ACCOUNT_ID']}:role/nxt-hack-app-role",
+                            Code={"ZipFile": zip_bytes}, Timeout=60, MemorySize=512,
+                            Environment={"Variables": env_vars})
+        lam.get_waiter("function_active_v2").wait(FunctionName=name)
+    return lam.get_function(FunctionName=name)["Configuration"]["FunctionArn"]
+
+
+def ensure_self_invoke_permission(lam, fn_arn, account_id):
+    """/replay asynchronously re-invokes this same Lambda; it needs permission to invoke itself."""
+    try:
+        lam.add_permission(FunctionName="ms-inbox-api", StatementId="self-invoke-replay", Action="lambda:InvokeFunction",
+                           Principal=account_id)
+    except lam.exceptions.ResourceConflictException:
+        pass
+
+
+def ensure_http_api(apigw, lam, fn_arn, pool_id, region, client_id, account_id):
+    name = "ms-inbox"
+    existing = next((a for a in apigw.get_apis()["Items"] if a["Name"] == name), None)
+    if existing:
+        api_id = existing["ApiId"]
+    else:
+        api = apigw.create_api(Name=name, ProtocolType="HTTP",
+                               CorsConfiguration={"AllowOrigins": ["*"], "AllowHeaders": ["authorization", "content-type"],
+                                                  "AllowMethods": ["GET", "POST", "OPTIONS"]})
+        api_id = api["ApiId"]
+
+    issuer = f"https://cognito-idp.{region}.amazonaws.com/{pool_id}"
+    authorizers = apigw.get_authorizers(ApiId=api_id)["Items"]
+    auth = next((a for a in authorizers if a["Name"] == "ms-cognito"), None)
+    if auth:
+        auth_id = auth["AuthorizerId"]
+    else:
+        auth_id = apigw.create_authorizer(ApiId=api_id, AuthorizerType="JWT", IdentitySource=["$request.header.Authorization"],
+                                          Name="ms-cognito", JwtConfiguration={"Audience": [client_id], "Issuer": issuer})["AuthorizerId"]
+
+    integrations = apigw.get_integrations(ApiId=api_id)["Items"]
+    integ = next((i for i in integrations if i.get("IntegrationUri") == fn_arn), None)
+    if integ:
+        integ_id = integ["IntegrationId"]
+    else:
+        integ_id = apigw.create_integration(ApiId=api_id, IntegrationType="AWS_PROXY", IntegrationUri=fn_arn,
+                                            PayloadFormatVersion="2.0")["IntegrationId"]
+
+    routes = [("GET /decisions", True), ("GET /decisions/{offer_id}", True), ("POST /decisions/{offer_id}/approval", True),
+              ("GET /log", True), ("GET /summary", True), ("POST /replay", True)]
+    existing_routes = {r["RouteKey"]: r for r in apigw.get_routes(ApiId=api_id)["Items"]}
+    for key, needs_auth in routes:
+        if key in existing_routes:
+            continue
+        kwargs = {"ApiId": api_id, "RouteKey": key, "Target": f"integrations/{integ_id}"}
+        if needs_auth:
+            kwargs.update(AuthorizationType="JWT", AuthorizerId=auth_id)
+        apigw.create_route(**kwargs)
+
+    stages = apigw.get_stages(ApiId=api_id)["Items"]
+    if not any(s["StageName"] == "$default" for s in stages):
+        apigw.create_stage(ApiId=api_id, StageName="$default", AutoDeploy=True)
+
+    try:
+        lam.add_permission(FunctionName="ms-inbox-api", StatementId="apigw-invoke", Action="lambda:InvokeFunction",
+                           Principal="apigateway.amazonaws.com", SourceArn=f"arn:aws:execute-api:{region}:{account_id}:{api_id}/*/*")
+    except lam.exceptions.ResourceConflictException:
+        pass
+
+    return apigw.get_api(ApiId=api_id)["ApiEndpoint"]
+
+
+def main():
+    env = load_env()
+    region, account_id, pool_id = env["AWS_REGION"], env["AWS_ACCOUNT_ID"], env["COGNITO_USER_POOL_ID"]
+    idp = boto3.client("cognito-idp", region_name=region)
+    lam = boto3.client("lambda", region_name=region)
+    apigw = boto3.client("apigatewayv2", region_name=region)
+
+    print("1/5 Cognito: custom:role attribute, app client, demo users")
+    ensure_custom_attribute(idp, pool_id)
+    client_id = ensure_user_pool_client(idp, pool_id)
+    demo_usernames = ensure_groups_and_demo_users(idp, pool_id)
+
+    print("2/5 packaging and deploying the ms-inbox-api Lambda")
+    fn_arn = ensure_lambda(lam, env)
+    ensure_self_invoke_permission(lam, fn_arn, account_id)
+
+    print("3/5 API Gateway HTTP API with a Cognito JWT authorizer")
+    api_endpoint = ensure_http_api(apigw, lam, fn_arn, pool_id, region, client_id, account_id)
+
+    print("4/5 writing web/config.js")
+    (ROOT / "web" / "config.js").write_text(
+        "window.MS_CONFIG = " + json.dumps({"apiBase": api_endpoint, "cognitoRegion": region, "cognitoClientId": client_id}, indent=2) + ";\n"
+    )
+
+    append_env({"INBOX_API_ENDPOINT": api_endpoint, "INBOX_CLIENT_ID": client_id})
+    print("5/5 done.")
+    print(f"API: {api_endpoint}")
+    print(f"Serve web/ locally and sign in with one of {demo_usernames}, password MomentumSense!2026")
+
+
+if __name__ == "__main__":
+    main()
