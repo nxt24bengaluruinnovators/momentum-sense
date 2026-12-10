@@ -631,9 +631,26 @@ Not verified anywhere: any real model call (OpenRouter or Bedrock), the human ch
 ## 9. Next steps
 
 Steps 1 to 9 and 11 are built, and steps 10 and 12 (AWS deployment and the inbox) are now done too, including
-Memory (order 7). What remains is the first real model run (step 3b) and the human checks.
+Memory (order 7). What remains is listed below, in suggested order, with an owner for each.
 
-Suggested owners: Uma for the human checks and step 3b.
+Owners are roles from the pack's Org_Approvals sheet (`data/reference/rules/org_approvals.json`), not named
+people. The sheet has no engineering role, so technical items are owned by the "Build team", meaning the
+hackathon team that built Momentum Sense. These assignments are suggestions for the team to confirm, matching
+the table in the [overview document](./Momentum%20Sense%20business%20and%20technical%20overview.md#next-steps).
+
+| # | Item | Owner (role) | Done when |
+| --- | --- | --- | --- |
+| 1 | Confirm the Lambdas run the merged code | Build team | `scripts/deploy_inbox.py` re-run for `ms-inbox-api`; `ms-tools` repackaged by hand |
+| 2 | Step 3b: full real-model run | Build team; Insights lead compares the results with the cached run | All 31 offers run through the agent with real models; at least three give the same trigger and route as the cached run; justifications and reviewed drafts are model-written |
+| 3 | Test `/replay` with an undecided offer | Build team, with a Director of Marketing sign-in | One offer goes from the inbox button through Runtime to a decision |
+| 4 | Host the inbox page and click through it | Build team; Loyalty Marketing Manager and Director of Marketing run the demo script | The demo script runs from a browser without a terminal |
+| 5 | Human checks | Insights lead | 14 posters verified; at least 10 understandings reviewed |
+| 6 | Business decisions (A6 in the overview) | Director of Marketing, with Pricing and FP&A (negative ROI) and Marketing counsel (non-cost sign-offs) | Recorded in the open questions |
+| 7 | Traces and structured logs | Build team | AgentCore Observability on; the Lambdas log more than start and end lines |
+| 8 | Verify Memory retrieval | Build team | `search_lessons` returns a lesson written earlier |
+| 9 | Clear old DynamoDB items | Build team | Log items from before the sort-key change and any stale replay lock removed |
+| 10 | Deploy scripts for the table, `ms-tools`, Cognito, Gateway, Policy and Runtime | Build team | The stack can be recreated without manual `boto3` calls |
+| 11 | Hardening before anything beyond a demo | Build team; Marketing counsel for the git-history decision | Inbox API CORS restricted; functions no longer share `nxt-hack-app-role`; the three demo passwords confirmed rotated; old password removed from git history if the team decides so |
 
 ### Done: steps 1 to 5
 
@@ -778,8 +795,11 @@ Memory (order 7) is wired in as a side channel for lessons. 31 offers decided (1
 approvals with a decision log (now exercised through both the CLI and the deployed inbox API); 84 passing
 tests.
 
-**Waiting on people:** the OpenRouter key in `.env` for the first real model run (step 3b); checking the 14
-posters and at least 10 understandings; a decision on negative ROI; clicking through `web/` in an actual
-browser, since none was available in this session to do that.
+**Waiting on people:** a full real-model run over all 31 offers (step 3b, Build team with the Insights lead);
+checking the 14 posters and at least 10 understandings (Insights lead); the business decisions in section A6
+of the overview (Director of Marketing, Pricing and FP&A, Marketing counsel); clicking through `web/` in an
+actual browser (Build team, Loyalty Marketing Manager, Director of Marketing), since none was available in
+this session to do that.
 
-**Next:** run step 3b, then move the tools onto AgentCore (step 10) and build the inbox (step 12).
+**Next:** see the numbered list in section 9 — confirm the deployed Lambdas run the merged code, run step 3b,
+test `/replay`, click through the inbox, then the remaining hardening and housekeeping items.
