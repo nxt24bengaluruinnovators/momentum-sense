@@ -222,19 +222,64 @@ What the run shows:
 
 ## 7. AWS and interface status
 
-Nothing is deployed. Models are reached through OpenRouter for now; `llm.py` switches to Bedrock when no OpenRouter key is set.
+Following the [AgentCore deployment guide](./Momentum%20Sense%20AgentCore%20deployment%20guide.md). Orders 1 and 2
+of its section 9 are done and verified (code changes against a real DynamoDB table; the tool Lambda, deployed and
+tested directly). Order 3 (Gateway and Policy) is next. Models are still reached through OpenRouter for local runs;
+`llm.py` switches to Bedrock (via `bedrock-runtime` `converse`, not the `anthropic` package's client — see below)
+when no OpenRouter key is set, which is what the deployed Lambda uses.
 
 | Planned component | Local stand-in today | Remaining |
 | --- | --- | --- |
-| Amazon S3 | `data/` | Upload |
-| Bedrock | OpenRouter, same roles | Set `MS_PROVIDER=bedrock` in the sandbox |
+| Amazon S3 | `data/`, uploaded and corrected (see note below on the path and stale files) | None for reading; writes still local |
+| Bedrock | OpenRouter locally; the deployed Lambda calls Bedrock for real, via `converse` | Point `agent.py`'s own loop at Bedrock too, if wanted locally |
 | Strands on AgentCore Runtime | `agent.py` loop | Port the system prompt and loop to a Strands agent |
-| AgentCore Gateway and Lambda tools | `tools.py` (functions and schemas) | Wrap each function as a Lambda target |
+| AgentCore Gateway and Lambda tools | `ms-tools` Lambda, deployed and tested directly | Add the Gateway in front of it |
 | AgentCore Policy | Checks inside `propose_action` | Cost cap on `propose_action`; deny the approval endpoint |
-| DynamoDB | `data/state/state.json` | Same functions over a table |
+| DynamoDB | `state.py`'s `State` class now supports both: local JSON (default, and what tests use) or the `momentum-sense` table when `MS_TABLE` is set | None; done |
 | AgentCore Memory | `lessons` in the state file | Store and retrieve lessons |
 | Evaluations and Observability | `evaluate.py`; the decision log | Traces |
 | Cognito, API Gateway and web inbox | `approval.py` command line | Step 12 |
+
+### Order 1 (deployment guide section 9): done, with two deviations found
+
+- **S3 path.** The data bucket is `nxt24-innovators-raw-data-2026-479401384667-us-west-2-an`, and `data/` sits one
+  level deeper than the guide assumes: `s3://<bucket>/nxt24-innovators-momentum-sense/data/`, not `s3://<bucket>/data/`.
+  The tool Lambda's `_sync_data` prefix is adjusted for this.
+- **Model ids.** The sandbox's inference-profile list actually includes Opus (`us.anthropic.claude-opus-5-5`), unlike
+  what the guide assumed, but the guide's own instruction to use Sonnet and Haiku for the Lambda roles is followed
+  anyway: `us.anthropic.claude-sonnet-5-5` and `us.anthropic.claude-haiku-5-5`.
+
+The four code changes (`MS_DATA_DIR` in `decision_core.py`; `Toolbox` saving `understood`/`evaluated` to state in
+`tools.py`; `State` backed by DynamoDB behind the same method names in `state.py`; `cost_inr` required and checked
+on `propose_action`) are in place. A `momentum-sense` DynamoDB table (`pk`/`sk`, on-demand billing) was created in
+us-west-2 with the schema from the guide's section 3. Verification: all 84 local tests pass; `agent.py --no-model`
+gives the same 31-decision summary (21 A00, 4 A12, 4 A06, 2 A07) whether the local JSON file or the DynamoDB table
+is the store; SB01 matches the guide's named checkpoint exactly (A06, Rs 19,06,373, `pending_approval`) against
+DynamoDB.
+
+### Order 2 (deployment guide section 4): the tool Lambda, done
+
+`lambda_tools.py` is built and deployed as `ms-tools` (Python 3.13, arm64, 1024 MB, 120s timeout), packaged with
+`uv pip install --python-platform aarch64-manylinux2014 --python-version 3.13` for `anthropic` and `requests` (the
+Gateway's own IAM role auth means nothing else needs bundling; `boto3` comes from the Lambda runtime).
+
+Two more things turned up during this step, on top of the stale-S3-file issue above:
+
+- **Model access confirmed real, but through a different route than the guide expected.** The guide names the
+  `anthropic` package's `AnthropicBedrockMantle` client as untested (section 10). It is not usable here: every
+  model id 404s against `bedrock-mantle.<region>.api.aws`, in every region tried, regardless of id format. The fix
+  is the guide's own documented fallback: `llm.py`'s Bedrock branch now calls `bedrock-runtime`'s `converse` API
+  directly with `boto3`, which works and needs the inference-profile id format (`us.anthropic.claude-sonnet-5-5`,
+  not the bare `anthropic.claude-sonnet-5-5` the Mantle route would have wanted). `ROLE_MODELS`'s Bedrock defaults
+  and the Lambda's `MS_*_MODEL` env vars were both updated to the `us.` prefixed ids.
+- First real model calls in the project happened here (`understand_offer`, `create_draft` on CS01 via the deployed
+  Lambda): a kulhad-chai price cut understood correctly, routed to A12 (value reassurance, not a counter-discount,
+  per R21/T02), Rs 1,55,500, with a passing two-line draft on the first attempt.
+
+Verified end to end through direct `aws lambda invoke` (no Gateway yet): all six tools against the real DynamoDB
+table and real Bedrock calls, including the full `understand_offer` -> `evaluate_candidates` -> `propose_action`
+(with the now-required `cost_inr`) -> `create_draft` chain on a freshly reset offer (CS01), and `propose_action`'s
+guard against a wrong action and an already-decided offer.
 
 ## 8. Verification performed
 

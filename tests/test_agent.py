@@ -185,14 +185,17 @@ def test_tools_refuse_what_the_agent_may_not_do(box):
     assert "error" in box.call("get_offer", {"offer_id": "NOPE"})
     assert "error" in box.call("approve", {"offer_id": "SB01"})
     box.call("understand_offer", {"offer_id": "SB01"})
-    sel = box.call("evaluate_candidates", {"offer_id": "SB01"})["selected"]
+    res = box.call("evaluate_candidates", {"offer_id": "SB01"})
+    sel = res["selected"]
     assert sel["action_id"] == "A06"
+    cost = next(c["cost_inr"] for c in res["candidates"] if c["action_id"] == "A06")
     assert "policy selected" in box.call("propose_action", {"offer_id": "SB01", "action_id": "A11", "justification": "x"})["error"]
     assert "error" in box.call("create_draft", {"offer_id": "SB01"})                   # nothing proposed yet
-    r = box.call("propose_action", {"offer_id": "SB01", "action_id": "A06", "justification": "Two sentences.", "concern": "poster date differs"})
+    r = box.call("propose_action", {"offer_id": "SB01", "action_id": "A06", "cost_inr": cost,
+                                     "justification": "Two sentences.", "concern": "poster date differs"})
     assert r["status"] == "pending_approval"
     assert any(f.startswith("Agent concern") for f in box.state.decision("SB01")["flags"])
-    assert "already has a decision" in box.call("propose_action", {"offer_id": "SB01", "action_id": "A06", "justification": "x"})["error"]
+    assert "already has a decision" in box.call("propose_action", {"offer_id": "SB01", "action_id": "A06", "cost_inr": cost, "justification": "x"})["error"]
     assert box.call("list_new_offers", {})["offers"][0]["offer_id"] != "SB01" and len(box.call("list_new_offers", {})["offers"]) == 30
 
 
@@ -211,7 +214,7 @@ def test_agent_loop_runs_the_tools_the_model_asks_for(tmp_path, monkeypatch):
                 "function": {"name": name, "arguments": json.dumps({"offer_id": "TW02", **args})}}]}
     script = iter([call(1, "get_offer"), call(2, "understand_offer"), call(3, "evaluate_candidates"),
                    call(4, "propose_action", action_id="A06", justification="wrong"),
-                   call(5, "propose_action", action_id="A00", justification="Our Festive Gifting campaign already answers this. No play."),
+                   call(5, "propose_action", action_id="A00", cost_inr=0, justification="Our Festive Gifting campaign already answers this. No play."),
                    {"role": "assistant", "content": "Logged TW02 as do nothing."}])
     sent = []
     monkeypatch.setattr(llm, "chat", lambda messages, specs, **k: (sent.append(len(messages)), next(script))[1])
@@ -238,7 +241,7 @@ def test_models_per_role_and_provider(monkeypatch):
     monkeypatch.setenv("MS_DRAFT_MODEL", "x/y")
     assert llm.model_id("draft") == "x/y"
     monkeypatch.setenv("MS_PROVIDER", "bedrock")
-    assert llm.model_id("agent") == "anthropic.claude-sonnet-5-5"
+    assert llm.model_id("agent") == "us.anthropic.claude-sonnet-5-5"
 
 
 def test_openrouter_request_and_errors(monkeypatch):
