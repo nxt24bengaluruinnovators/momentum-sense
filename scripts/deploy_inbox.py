@@ -10,7 +10,7 @@ the exact role string approval.py expects. Simpler, and avoids a lossy name mapp
   .venv/bin/python scripts/deploy_inbox.py
 """
 from pathlib import Path
-import io, json, os, sys, time, zipfile
+import io, json, os, secrets, shutil, subprocess, sys, zipfile
 
 import boto3
 
@@ -32,12 +32,17 @@ def load_env():
     return env
 
 
+HEADER = "# order 6: the inbox (written by scripts/deploy_inbox.py)"
+
+
 def append_env(new_vars):
-    lines = ENV_FILE.read_text().splitlines()
+    """Replace only the keys in new_vars; never appends a second copy of HEADER on a re-run."""
+    lines = [l for l in ENV_FILE.read_text().splitlines() if l != HEADER]
     keys = set(new_vars)
     lines = [l for l in lines if not any(l.startswith(f"{k}=") for k in keys)]
-    lines.append("")
-    lines.append("# order 6: the inbox (written by scripts/deploy_inbox.py)")
+    if lines and lines[-1].strip():
+        lines.append("")
+    lines.append(HEADER)
     for k, v in new_vars.items():
         lines.append(f"{k}={v}")
     ENV_FILE.write_text("\n".join(lines) + "\n")
@@ -68,68 +73,93 @@ def role_slug(role):
     return role.lower().replace(" ", "-")
 
 
-OLD_DEMO_USERNAMES = ("uma.director", "santhosh.loyalty")        # superseded by role-first usernames below
-
-
 def ensure_groups_and_demo_users(idp, pool_id):
-    """One group per role (no spaces, since Cognito group names must be simple), and one demo user per
-    role so the inbox can be signed into right away. custom:role (not the group) is what the API reads.
-    Usernames are role-first (<role-slug>.<person-id>) so the role is legible at the login screen, not
-    buried after a person's name."""
-    for username in OLD_DEMO_USERNAMES:
-        try:
-            idp.admin_delete_user(UserPoolId=pool_id, Username=username)
-        except idp.exceptions.UserNotFoundException:
-            pass
+    """One demo user per role so the inbox can be signed into right away. custom:role is what the API
+    reads (see the module docstring for why, not a Cognito group). Usernames are role-first
+    (<role-slug>.<person-id>) so the role is legible at the login screen, not buried after a person's name.
 
+    Each user's password is generated once, at creation, and printed exactly once - never written to a
+    file, never re-set on a later run. An operator who loses it resets it themselves
+    (`aws cognito-idp admin-set-user-password`); this script does not hold a copy to fall back to, on
+    purpose, so re-running it can never silently undo someone's password change or hand the account back
+    to a value that may already be written down somewhere else (e.g. this file's own git history)."""
     demo_users = [(f"{role_slug(ROLES[0])}.santhosh", ROLES[0], "Santhosh"),
                   (f"{role_slug(ROLES[1])}.uma", ROLES[1], "Uma"),
                   (f"{role_slug(ROLES[2])}.priya", ROLES[2], "Priya")]
+    created = []
     for username, role, display in demo_users:
         try:
-            idp.admin_create_user(UserPoolId=pool_id, Username=username, MessageAction="SUPPRESS",
-                                  UserAttributes=[{"Name": "custom:role", "Value": role},
-                                                  {"Name": "name", "Value": display},
-                                                  {"Name": "email", "Value": f"{username}@example.invalid"},
-                                                  {"Name": "email_verified", "Value": "true"}])
-        except idp.exceptions.UsernameExistsException:
+            idp.admin_get_user(UserPoolId=pool_id, Username=username)
             idp.admin_update_user_attributes(UserPoolId=pool_id, Username=username,
                                              UserAttributes=[{"Name": "custom:role", "Value": role}])
-        idp.admin_set_user_password(UserPoolId=pool_id, Username=username, Password="MomentumSense!2026", Permanent=True)
-    usernames = [u for u, *_ in demo_users]
-    print(f"demo users ready: {usernames} (password: MomentumSense!2026 - change before a real demo)")
-    return usernames
+            continue                       # existing user: role kept in sync, password left untouched
+        except idp.exceptions.UserNotFoundException:
+            pass
+        idp.admin_create_user(UserPoolId=pool_id, Username=username, MessageAction="SUPPRESS",
+                              UserAttributes=[{"Name": "custom:role", "Value": role},
+                                              {"Name": "name", "Value": display},
+                                              {"Name": "email", "Value": f"{username}@example.invalid"},
+                                              {"Name": "email_verified", "Value": "true"}])
+        password = secrets.token_urlsafe(12) + "!1Aa"  # the pool's password policy requires a symbol, a digit, upper and lower case
+        idp.admin_set_user_password(UserPoolId=pool_id, Username=username, Password=password, Permanent=True)
+        created.append((username, password))
+    if created:
+        print("New demo accounts (password shown once here only; this script keeps no copy of it):")
+        for username, password in created:
+            print(f"  {username}  {password}")
+    else:
+        print("Demo accounts already exist; passwords left as they are.")
+    return [u for u, *_ in demo_users]
 
 
 def build_zip():
+    """A clean build dir every time - a file removed from src/ must not keep shipping in the zip just
+    because an old build/inbox/ was left lying around from a previous run."""
     build_dir = ROOT / "build" / "inbox"
-    build_dir.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(build_dir, ignore_errors=True)
+    build_dir.mkdir(parents=True)
     for f in (ROOT / "src").glob("*.py"):
         (build_dir / f.name).write_bytes(f.read_bytes())
+    # bedrock-agentcore, for memory_store.py's write_lesson_event: this is the Lambda approval.py's
+    # add_lesson actually runs in (ms-tools never calls approve()), so this is the one that needs the
+    # SDK bundled for MS_MEMORY_ID to do anything real instead of silently no-op'ing (see memory_store.py).
+    uv = shutil.which("uv") or "/home/participant/.local/bin/uv"
+    subprocess.run([uv, "pip", "install", "--python-platform", "aarch64-manylinux2014", "--python-version", "3.13",
+                    "--target", str(build_dir), "--only-binary=:all:", "bedrock-agentcore"], check=True)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in build_dir.glob("*.py"):
-            z.write(f, f.name)
+        for f in build_dir.rglob("*"):
+            if f.is_file():
+                z.write(f, f.relative_to(build_dir))
     return buf.getvalue()
 
 
 def ensure_lambda(lam, env):
     name = "ms-inbox-api"
-    env_vars = {"MS_BUCKET": env["MS_BUCKET"], "MS_BUCKET_PREFIX": env["MS_BUCKET_PREFIX"], "MS_DATA_DIR": "/tmp/data",
-                "MS_TABLE": env["MS_TABLE"], "AGENT_RUNTIME_ARN": env.get("AGENT_RUNTIME_ARN", "")}
+    managed_vars = {"MS_BUCKET": env["MS_BUCKET"], "MS_BUCKET_PREFIX": env["MS_BUCKET_PREFIX"], "MS_DATA_DIR": "/tmp/data",
+                    "MS_TABLE": env["MS_TABLE"], "AGENT_RUNTIME_ARN": env.get("AGENT_RUNTIME_ARN", "")}
+    # AWS_REGION is reserved by Lambda; memory_store.py falls back to "us-west-2" when it's unset, which
+    # is correct here since this stack only ever runs in that region (see .env.agentcore).
+    if env.get("MS_MEMORY_ID"):               # set by scripts/deploy_memory.py; carried forward below if already set
+        managed_vars["MS_MEMORY_ID"] = env["MS_MEMORY_ID"]
     zip_bytes = build_zip()
     try:
-        lam.get_function(FunctionName=name)
+        existing = lam.get_function(FunctionName=name)
+        current_vars = existing["Configuration"].get("Environment", {}).get("Variables", {})
         lam.update_function_code(FunctionName=name, ZipFile=zip_bytes)
-        waiter = lam.get_waiter("function_updated")
-        waiter.wait(FunctionName=name)
-        lam.update_function_configuration(FunctionName=name, Environment={"Variables": env_vars}, Timeout=60, MemorySize=512)
+        lam.get_waiter("function_updated").wait(FunctionName=name)
+        # merge, don't replace: a variable set out of band (MS_MEMORY_ID before this script knew about
+        # it, or anything set by hand) must survive a re-run, not get silently dropped.
+        lam.update_function_configuration(FunctionName=name, Environment={"Variables": {**current_vars, **managed_vars}},
+                                          Timeout=300, MemorySize=512)
+        lam.get_waiter("function_updated").wait(FunctionName=name)
     except lam.exceptions.ResourceNotFoundException:
         lam.create_function(FunctionName=name, Runtime="python3.13", Architectures=["arm64"], Handler="inbox_api.handler",
                             Role=f"arn:aws:iam::{env['AWS_ACCOUNT_ID']}:role/nxt-hack-app-role",
-                            Code={"ZipFile": zip_bytes}, Timeout=60, MemorySize=512,
-                            Environment={"Variables": env_vars})
+                            Code={"ZipFile": zip_bytes}, Timeout=300, MemorySize=512,
+                            Environment={"Variables": managed_vars})
         lam.get_waiter("function_active_v2").wait(FunctionName=name)
+    lam.put_function_event_invoke_config(FunctionName=name, MaximumRetryAttempts=0)  # /replay's async self-invoke must not double-run an offer
     return lam.get_function(FunctionName=name)["Configuration"]["FunctionArn"]
 
 
@@ -221,7 +251,7 @@ def main():
     append_env({"INBOX_API_ENDPOINT": api_endpoint, "INBOX_CLIENT_ID": client_id})
     print("5/5 done.")
     print(f"API: {api_endpoint}")
-    print(f"Serve web/ locally and sign in with one of {demo_usernames}, password MomentumSense!2026")
+    print(f"Serve web/ locally and sign in with one of {demo_usernames} (password printed above if this run created them)")
 
 
 if __name__ == "__main__":

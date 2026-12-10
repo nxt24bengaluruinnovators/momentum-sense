@@ -13,6 +13,10 @@ import os
 
 
 def _manager():
+    """May raise: a missing MS_MEMORY_ID returns None cleanly, but an import error (the SDK not bundled
+    into a given Lambda's zip) or a bad region raises - callers must keep this inside their own try, not
+    just the calls that follow it, or the write happens after the decision is already saved and the
+    approver sees a 500 for something that was never meant to be load-bearing."""
     memory_id = os.environ.get("MS_MEMORY_ID")
     if not memory_id:
         return None
@@ -21,13 +25,14 @@ def _manager():
 
 
 def write_lesson_event(trigger_id, action_id, outcome, text, at):
-    """Best effort: a Memory outage must never block an approval. Returns True if the write went through."""
-    m = _manager()
-    if m is None:
-        return False
-    _, mgr = m
-    from bedrock_agentcore.memory.constants import ConversationalMessage, MessageRole
+    """Best effort: a Memory outage - or the SDK simply not being bundled into this Lambda - must never
+    block an approval. Returns True if the write went through."""
     try:
+        m = _manager()
+        if m is None:
+            return False
+        _, mgr = m
+        from bedrock_agentcore.memory.constants import ConversationalMessage, MessageRole
         session = mgr.create_memory_session(actor_id=trigger_id, session_id=f"lessons-{trigger_id}")
         session.add_turns(messages=[ConversationalMessage(text=f"{action_id} {outcome}: {text}", role=MessageRole.ASSISTANT)],
                           event_timestamp=at)
@@ -37,12 +42,12 @@ def write_lesson_event(trigger_id, action_id, outcome, text, at):
 
 
 def search_lessons(trigger_id, query, top_k=3):
-    """Semantic search over this trigger's past lessons. [] if Memory is off or not yet indexed."""
-    m = _manager()
-    if m is None:
-        return []
-    _, mgr = m
+    """Semantic search over this trigger's past lessons. [] if Memory is off, not bundled, or not yet indexed."""
     try:
+        m = _manager()
+        if m is None:
+            return []
+        _, mgr = m
         session = mgr.create_memory_session(actor_id=trigger_id, session_id=f"lessons-{trigger_id}")
         records = session.search_long_term_memories(query=query, top_k=top_k)
         return [r.content if hasattr(r, "content") else str(r) for r in records]

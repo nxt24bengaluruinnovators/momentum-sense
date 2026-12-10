@@ -52,7 +52,7 @@
   <p class="muted">Sign in with your Cognito account to open the decision inbox.</p>
   <input id="username" placeholder="username" autocomplete="username" />
   <input id="password" placeholder="password" type="password" autocomplete="current-password" />
-  <button class="btn primary" onclick="login()" style="width:100%">Sign in</button>
+  <button class="btn primary" id="login-btn" style="width:100%">Sign in</button>
   <div id="login-err" class="err"></div>
 </div>
 
@@ -63,15 +63,15 @@
   <span id="hdr-rule"></span>
   <div class="fill"></div>
   <span id="hdr-who"></span>
-  <button class="btn" onclick="logout()">Sign out</button>
+  <button class="btn" id="logout-btn">Sign out</button>
 </header>
 
 <main id="main">
   <nav class="tabs">
-    <button id="tab-feed" class="active" onclick="showTab('feed')">Feed</button>
-    <button id="tab-log" onclick="showTab('log')">Decision log</button>
+    <button id="tab-feed" class="active">Feed</button>
+    <button id="tab-log">Decision log</button>
     <div class="fill"></div>
-    <button class="btn primary" onclick="replay()">Replay new offers</button>
+    <button class="btn primary" id="replay-btn">Replay new offers</button>
   </nav>
   <section id="view-feed">
     <table>
@@ -87,7 +87,7 @@
   </section>
 </main>
 
-<div id="overlay" onclick="closeCard()"></div>
+<div id="overlay"></div>
 <div id="card" style="display:none"></div>
 
 <script src="config.js"></script>

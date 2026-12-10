@@ -9,7 +9,9 @@ Routes (API Gateway HTTP API, Lambda proxy v2):
   POST /decisions/{offer_id}/approval {"outcome": "approve|edit|reject", "reason": "...", "action_id": "..."}
   GET  /log                           the decision log
   GET  /summary                       as_of, budget left by month, the next calendar rule, counts by status
-  POST /replay                        run the agent (Runtime) on every offer with no decision yet; returns at once
+  POST /replay                        Director of Marketing or above only; fans out one async invocation per
+                                       new offer (never one invocation looping over all of them - each offer's
+                                       `invoke_agent_runtime` call is itself synchronous and can take minutes)
 
 The approver's name and role come from the Cognito sign-in token (the `custom:role` and `cognito:username`
 claims), never from the request body - see deploy_inbox.py for why a custom attribute is used instead of
@@ -22,10 +24,11 @@ import datetime as dt, json, os, sys, threading, uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from approval import ROLES, ApprovalError, approve  # noqa: E402
-from decision_core import DATA, load, num  # noqa: E402
-from evaluate import report as eval_report  # noqa: E402
+from decision_core import DATA, load  # noqa: E402
 from state import State  # noqa: E402
 from understand_offer import now as runtime_now  # noqa: E402
+
+REPLAY_MIN_ROLE = ROLES[1]  # Director of Marketing or above: replay spends real Bedrock calls, not a read-only action
 
 CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
@@ -40,7 +43,7 @@ def list_decisions(state, status=None):
     rows = state.all_decisions()
     if status:
         rows = [d for d in rows if d["status"] == status]
-    rows.sort(key=lambda d: offers.get(d["offer_id"], {}).get("first_seen", ""))
+    rows.sort(key=lambda d: offers.get(d["offer_id"], {}).get("first_seen", ""), reverse=True)  # newest first
     keep = ("offer_id", "brand", "summary", "status", "trigger_name", "recommended_action_id",
             "recommended_action_name", "cost_inr", "approval_tier", "confidence", "flags")
     return [{**{k: d.get(k) for k in keep}, "first_seen": offers.get(d["offer_id"], {}).get("first_seen")} for d in rows]
@@ -108,20 +111,20 @@ def new_offer_ids(state):
     return [oid for oid in offers if state.offer_status(oid) is None]
 
 
-def run_replay(state):
-    """Invoke the deployed Strands agent once per new offer. Meant to run inside an async Lambda
-    invocation (see handler's REPLAY_MARKER), because a full run takes minutes."""
+def run_replay_one(state, offer_id):
+    """Invoke the deployed Strands agent on exactly one offer. Called once per new offer, each in its
+    own async Lambda invocation (see handler's REPLAY_MARKER) - never one invocation looping over all of
+    them, because `invoke_agent_runtime` is synchronous and a single offer can itself take minutes; looping
+    inside one invocation would exceed the Lambda timeout long before reaching the later offers."""
     import boto3
     arn = os.environ.get("AGENT_RUNTIME_ARN")
     if not arn:
-        for offer_id in new_offer_ids(state):
-            os.system(f"{sys.executable} {Path(__file__).parent / 'agent.py'} {offer_id}")  # local fallback, no Runtime deployed
+        os.system(f"{sys.executable} {Path(__file__).parent / 'agent.py'} {offer_id}")  # local fallback, no Runtime deployed
         return
     dp = boto3.client("bedrock-agentcore")
-    for offer_id in new_offer_ids(state):
-        dp.invoke_agent_runtime(agentRuntimeArn=arn, qualifier="DEFAULT",
-                                runtimeSessionId=str(uuid.uuid4()) + "-ms-replay",
-                                payload=json.dumps({"offer_id": offer_id}).encode())
+    dp.invoke_agent_runtime(agentRuntimeArn=arn, qualifier="DEFAULT",
+                            runtimeSessionId=str(uuid.uuid4()) + "-ms-replay",
+                            payload=json.dumps({"offer_id": offer_id}).encode())
 
 
 REPLAY_MARKER = "_async_replay"
@@ -158,12 +161,13 @@ def _response(status, body, extra_headers=None):
 
 def handler(event, context):
     global _SYNCED
-    if event.get(REPLAY_MARKER):             # self-invoked asynchronously by the /replay route below
-        run_replay(State())
-        return {"ok": True}
     if os.environ.get("MS_BUCKET") and not _SYNCED:
-        _sync_data()
+        _sync_data()                         # must happen before anything below reads data/, replay included
         _SYNCED = True
+
+    if REPLAY_MARKER in event:               # one offer, self-invoked asynchronously by the /replay route below
+        run_replay_one(State(), event[REPLAY_MARKER])
+        return {"ok": True}
 
     method = (event.get("requestContext", {}).get("http") or {}).get("method", "GET")
     route = event.get("rawPath", "/")
@@ -181,7 +185,10 @@ def handler(event, context):
             return _response(404, {"error": "not found"}) if d is None else _response(200, d)
         if route.endswith("/approval") and method == "POST":
             offer_id = route.split("/")[2]
-            body = json.loads(event.get("body") or "{}")
+            try:
+                body = json.loads(event.get("body") or "{}")
+            except json.JSONDecodeError:
+                return _response(400, {"error": "request body is not valid JSON"})
             claims = _claims(event)
             approver = claims.get("cognito:username") or claims.get("email") or claims.get("username")
             role = claims.get("custom:role")
@@ -194,10 +201,17 @@ def handler(event, context):
         if route == "/summary" and method == "GET":
             return _response(200, decision_summary(state))
         if route == "/replay" and method == "POST":
+            role = _claims(event).get("custom:role")
+            if role not in ROLES or ROLES.index(role) < ROLES.index(REPLAY_MIN_ROLE):
+                return _response(403, {"error": f"replay needs {REPLAY_MIN_ROLE} or above"})
             import boto3
-            boto3.client("lambda").invoke(FunctionName=context.function_name, InvocationType="Event",
-                                          Payload=json.dumps({REPLAY_MARKER: True}).encode())
-            return _response(202, {"status": "replay started"})
+            lam = boto3.client("lambda")
+            started = []
+            for offer_id in new_offer_ids(state):           # one async invocation per offer: see run_replay_one
+                lam.invoke(FunctionName=context.function_name, InvocationType="Event",
+                          Payload=json.dumps({REPLAY_MARKER: offer_id}).encode())
+                started.append(offer_id)
+            return _response(202, {"status": "replay started", "offers": started})
         return _response(404, {"error": f"no route for {method} {route}"})
     except Exception as e:  # noqa: BLE001 - surfaced to the inbox as a 500, never crashes the Lambda silently
         return _response(500, {"error": str(e)})
@@ -205,8 +219,11 @@ def handler(event, context):
 
 # ---------- local dev server: no AWS, no Cognito, approver/role from headers ----------
 class DevAuth:
-    """Only for `--serve`. The deployed route reads the approver and role from the JWT; this stand-in
-    reads them from request headers so the inbox can be exercised before Cognito is wired to the page."""
+    """Only for `--serve`, and only for curl/scripts, never for web/: the deployed route reads the approver
+    and role from a Cognito JWT, and the page (app.js) only ever sends that; it has no code path that sends
+    X-Dev-Approver/X-Dev-Role, nor would this server's CORS allow those headers from a page served elsewhere.
+    This stand-in exists so the pure functions above can be exercised from the command line before Cognito
+    and API Gateway are deployed - see the demo script in the progress doc's order 6 section."""
     HEADER_APPROVER, HEADER_ROLE = "X-Dev-Approver", "X-Dev-Role"
 
 
@@ -249,7 +266,10 @@ def _serve(port):
         def do_POST(self):
             u = urlparse(self.path)
             length = int(self.headers.get("Content-Length") or 0)
-            body = json.loads(self.rfile.read(length) or b"{}")
+            try:
+                body = json.loads(self.rfile.read(length) or b"{}")
+            except json.JSONDecodeError:
+                return self._send(400, {"error": "request body is not valid JSON"})
             with state_lock:
                 state = State()
                 if u.path.endswith("/approval") and u.path.startswith("/decisions/"):
@@ -260,8 +280,10 @@ def _serve(port):
                     status, d = do_approval(state, offer_id, body.get("outcome"), approver, role, body.get("reason"), body.get("action_id"))
                     return self._send(status, d)
                 if u.path == "/replay":
-                    threading.Thread(target=run_replay, args=(state,), daemon=True).start()
-                    return self._send(202, {"status": "replay started"})
+                    offers = new_offer_ids(state)
+                    for offer_id in offers:
+                        threading.Thread(target=run_replay_one, args=(state, offer_id), daemon=True).start()
+                    return self._send(202, {"status": "replay started", "offers": offers})
             self._send(404, {"error": "no route"})
 
         def log_message(self, fmt, *args):

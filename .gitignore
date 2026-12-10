@@ -10,3 +10,4 @@ raw_data/*
 data/state/
 /build/
 /.env.agentcore
+/web/config.js

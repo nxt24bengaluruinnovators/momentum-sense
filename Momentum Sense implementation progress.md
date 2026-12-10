@@ -410,7 +410,10 @@ Resources created in us-west-2, reusing the Cognito pool, DynamoDB table and S3 
 - **Cognito**: a new public app client `ms-inbox` (`USER_PASSWORD_AUTH`, no secret, so the browser can sign in
   directly), and one demo user per role, username `<role-slug>.<first-name>` so the role reads straight off the
   login screen: `loyalty-marketing-manager.santhosh`, `director-of-marketing.uma`,
-  `vp-marketing-and-finance.priya` (password `MomentumSense!2026`, meant to be changed before a real demo).
+  `vp-marketing-and-finance.priya`. Each password is generated once at creation and printed once to the
+  terminal by `deploy_inbox.py` - never written to a file, never reset on a later run - so it is never
+  committed. (A review after this section was first written found an earlier draft of this script that did
+  commit a fixed, predictable password; see "Bugs found by review" below for what changed and why.)
 
 **One deviation from the guide, worth flagging.** The guide reads the approver's role from `cognito:groups`.
 Cognito group names cannot contain spaces, and R01's role names do ("Loyalty Marketing Manager", "Director of
@@ -458,6 +461,81 @@ now set on both `ms-tools` and `ms-inbox-api`.
 Verified: `write_lesson_event` against the real memory resource returns `True` (a real `add_turns` call, not a
 stand-in); `search_lessons` returned nothing immediately after, which matches the guide's own warning that
 long-term records appear some time after the event is written, not a failure. The 84 local tests still pass.
+
+### Bugs found by review after order 6, all fixed
+
+A review of commit `5e7c3f7` (orders 6 and 7) found four important problems, all real, all introduced here
+and none caught by the local test suite (which never exercises a browser, Cognito, or a cold Lambda
+container). Checked each against the code, confirmed all four, fixed all four:
+
+1. **The inbox page ran any HTML in the data it showed.** `web/app.js` built every card and table row with
+   `innerHTML` from unescaped values - the approval reason, the agent's justification and concern, the offer
+   summary, flags and draft copy - several of which ultimately come from a competitor's own message text via
+   the model, or from a lower-role approver's own typed reason. A reject reason such as
+   `<img src=x onerror=...>` would run as script in the browser of whoever next opened the Log tab or that
+   offer's card, with that person's own signed-in token - including a VP's. Fixed: every interpolated value
+   now goes through an `esc()` helper before reaching `innerHTML`, and the four buttons that used to be
+   `onclick="act('${d.offer_id}', ...)"` string-built attributes are now wired with `addEventListener` and a
+   JS closure instead, so a value can never break out of an attribute either.
+2. **Demo credentials were predictable and committed.** `deploy_inbox.py` set the same fixed password on
+   all three accounts, including the VP's, on every run - undoing any change an operator made - and
+   `web/config.js` (the real API URL and Cognito client id) was tracked in git alongside it. Fixed:
+   `deploy_inbox.py` now generates a random password **once**, at account creation, prints it to the
+   terminal exactly once, and never touches an existing user's password again; `web/config.js` is now
+   gitignored (`git rm --cached` run on the already-tracked copy); the three live demo passwords were
+   rotated by hand once, outside the script, since the script itself no longer resets them. The one-time
+   migration code that deleted the two old (pre-review) demo usernames on every run is also gone now that the
+   migration is done - it would otherwise have deleted any future renamed account the same way. **The fixed
+   password and the real API endpoint are still in this repository's git history** (the commit this review
+   covers); rewriting that history is a separate, explicit decision for the team, not done here.
+3. **Turning on Memory could 500 an approval halfway through.** `memory_store._manager()` imports
+   `bedrock_agentcore` and was called *outside* `write_lesson_event`'s and `search_lessons`'s `try` blocks; on
+   the `ms-inbox-api` Lambda, which only ever shipped `src/*.py` with no dependencies, setting `MS_MEMORY_ID`
+   (exactly what `deploy_memory.py` tells you to do) made every approval's `add_lesson` call raise an
+   uncaught `ModuleNotFoundError` - after the budget was already committed and the decision already saved as
+   approved, so the approver saw a bare 500 and the approval never reached the decision log. Separately,
+   re-running `deploy_inbox.py` replaced the Lambda's whole environment and silently dropped `MS_MEMORY_ID`.
+   Fixed both ways, not just one: `_manager()` is now called inside the `try` in both functions (confirmed
+   locally by blocking the import and checking `write_lesson_event` returns `False`, not an exception), *and*
+   `deploy_inbox.py` now bundles `bedrock-agentcore` into the `ms-inbox-api` zip (it is the Lambda whose
+   `approval.py` actually calls `add_lesson`; `ms-tools` never does) and merges the Lambda's environment
+   instead of overwriting it, so `MS_MEMORY_ID` survives a re-run.
+4. **Replay could time out, re-run offers, and had no role check.** `run_replay` listed every new offer and
+   called the synchronous `invoke_agent_runtime` for each **inside one Lambda invocation**, which the
+   function's own 60-second timeout could not survive once there was more than one new offer, each able to
+   take minutes; the replay branch also ran *before* `_sync_data()`, so a fresh container would fail on
+   `list_new_offers` with `FileNotFoundError` before it ever reached an offer; any signed-in user could call
+   `/replay` with no role check; and Lambda's default two retries on a failed async invocation meant a
+   timeout would be retried into running the same offers again. Fixed: the sync now runs first in `handler()`
+   regardless of route; `/replay` fans out **one** async self-invocation per new offer instead of looping
+   inside one (`run_replay_one`, confirmed against the real deployed stack - it correctly reported zero
+   offers to replay since all 31 already have a decision); the Lambda's timeout is now 300 seconds (enough
+   for one offer, not every offer in series); `MaximumRetryAttempts=0` is now set via
+   `put_function_event_invoke_config`; and `/replay` now requires Director of Marketing or above (confirmed:
+   a Loyalty Marketing Manager's token gets a 403).
+
+Minor issues from the same review, also fixed: the Reject button was enabled below the approver's tier even
+though R01 applies to `reject` too, not just approve and edit (confirmed by reading `approval.py` - it checks
+the tier before branching on outcome); a Cognito challenge (e.g. a forced password change) surfaced as a raw
+`TypeError` instead of a readable message, and the page never refreshed its token, so a long-open tab would
+start failing after about an hour - both fixed in `app.js` (an explicit `ChallengeName` check, and an
+automatic refresh-and-retry on a 401); an invalid JSON request body returned a 500 with the raw exception
+text instead of a 400, in both the Lambda handler and the local dev server; `GET /decisions` sorted oldest
+first against its own docstring's claim of newest first - now actually newest first; the local dev server's
+docstring now says plainly that its `X-Dev-Approver`/`X-Dev-Role` headers are for curl and scripts only and
+are never sent by `web/`, rather than implying page compatibility that was never there; the unused
+`eval_report` import (pulling `evaluate`, `run_offer` and `llm` into every cold start for nothing) is gone;
+`build_zip()` now removes `build/inbox/` before repopulating it, so a file deleted from `src/` stops shipping
+in the zip; and `.env.agentcore`'s own "written by" header no longer grows a new copy of itself on every run.
+
+Verified after all of the above: all 84 local tests still pass; the deployed API was re-exercised end to end
+(newest-first ordering, a malformed-JSON 400, a 403 for `/replay` from a Loyalty Marketing Manager token, and
+a 202 with an empty offer list for `/replay` from a Director token); `web/app.js` still parses
+(`node --check`); a simulated missing-`bedrock_agentcore` import now makes `write_lesson_event` return
+`False` instead of raising. The live approval flow with Memory turned on (the exact crash in problem 3) was
+not re-exercised against the deployed stack in this pass - the harness declined a further live approval
+call in this session - but the fix is covered two ways regardless of that: the code can no longer raise past
+its own `try`, and the Lambda now actually bundles the SDK it needs.
 
 ## 8. Verification performed
 
