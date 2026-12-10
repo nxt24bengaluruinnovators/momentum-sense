@@ -150,7 +150,7 @@ This is what is deployed, not a target. Names in quotes are the real resource na
 ```mermaid
 flowchart TB
     subgraph UI["Interface"]
-        INBOX["Web inbox<br/>web/ (served locally for now)"]
+        INBOX["Web inbox<br/>frontend/ (React, served locally for now)"]
         COG["Amazon Cognito<br/>pool 'momentum-sense'"]
         APIGW["API Gateway HTTP API 'ms-inbox'<br/>JWT authorizer"]
         LAPI["Lambda 'ms-inbox-api'<br/>decisions, approval, log,<br/>summary, replay"]
@@ -235,7 +235,7 @@ flowchart LR
     subgraph ST["State and review"]
         SJ[("data/state/<br/>state.json + log<br/>(or DynamoDB)")]
         AP["approval.py<br/>(person, CLI)"]
-        IA["inbox_api.py --serve<br/>+ web/"]
+        IA["inbox_api.py --serve<br/>+ frontend/"]
         EV["evaluate.py"]
     end
     LLM["llm.py<br/>OpenRouter or Bedrock"]

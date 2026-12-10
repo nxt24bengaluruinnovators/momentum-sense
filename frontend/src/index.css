@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: radial-gradient(circle at 50% -10%, #2b130a 0%, #120b09 45%, #090605 100%);
+  color: #f8efe6;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.perspective-1000 {
+  perspective: 1100px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Base 3D Obsidian Card */
+.card-3d {
+  background: linear-gradient(155deg, rgba(36, 23, 18, 0.92) 0%, rgba(18, 12, 10, 0.96) 100%);
+  border: 1px solid rgba(255, 145, 77, 0.16);
+  border-top: 1px solid rgba(255, 185, 130, 0.28);
+  box-shadow:
+    0 22px 44px -18px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 220, 190, 0.12);
+}
+
+/* High Urgency — Blazing Fire Aura */
+@keyframes blazePulse {
+  0%, 100% {
+    box-shadow:
+      0 18px 42px -12px rgba(255, 46, 31, 0.45),
+      0 0 22px rgba(255, 107, 0, 0.28),
+      inset 0 1px 0 rgba(255, 190, 150, 0.35);
+    border-color: rgba(255, 72, 38, 0.72);
+  }
+  50% {
+    box-shadow:
+      0 22px 52px -10px rgba(255, 68, 0, 0.65),
+      0 0 34px rgba(255, 30, 66, 0.42),
+      inset 0 1px 0 rgba(255, 215, 175, 0.5);
+    border-color: rgba(255, 138, 0, 0.9);
+  }
+}
+
+.fire-blazing {
+  background: linear-gradient(150deg, rgba(58, 20, 14, 0.95) 0%, rgba(22, 11, 9, 0.98) 100%);
+  animation: blazePulse 2.4s infinite ease-in-out;
+}
+
+/* Medium Urgency — Warm Ember Glow */
+.fire-warm {
+  background: linear-gradient(155deg, rgba(44, 24, 15, 0.94) 0%, rgba(19, 12, 10, 0.97) 100%);
+  border: 1px solid rgba(255, 138, 0, 0.36);
+  box-shadow:
+    0 18px 36px -16px rgba(255, 122, 0, 0.25),
+    inset 0 1px 0 rgba(255, 200, 150, 0.2);
+}
+
+/* Flame Icon Flicker */
+@keyframes flameFlicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  35% { transform: scale(1.14) rotate(3deg); }
+  70% { transform: scale(0.96) rotate(-1deg); }
+}
+
+.animate-flame {
+  animation: flameFlicker 1.3s infinite ease-in-out;
+  transform-origin: bottom center;
+}

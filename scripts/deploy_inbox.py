@@ -1,4 +1,4 @@
-"""Order 6: deploy the inbox API and write web/config.js for the page. Idempotent: re-running updates
+"""Order 6: deploy the inbox API and write frontend/.env.local for the page. Idempotent: re-running updates
 existing resources instead of failing. Reuses the Cognito pool, DynamoDB table and S3 bucket already
 created for orders 1-5 (read from .env.agentcore).
 
@@ -10,7 +10,7 @@ the exact role string approval.py expects. Simpler, and avoids a lossy name mapp
   .venv/bin/python scripts/deploy_inbox.py
 """
 from pathlib import Path
-import io, json, os, secrets, shutil, subprocess, sys, zipfile
+import io, os, secrets, shutil, subprocess, sys, zipfile
 
 import boto3
 
@@ -213,7 +213,7 @@ def ensure_http_api(apigw, lam, fn_arn, pool_id, region, client_id, account_id):
 
     routes = [("GET /decisions", True), ("GET /decisions/{offer_id}", True), ("POST /decisions/{offer_id}/approval", True),
               ("POST /decisions/{offer_id}/signoffs/{signoff_id}", True),
-              ("GET /log", True), ("GET /summary", True), ("POST /replay", True)]
+              ("GET /log", True), ("GET /summary", True), ("GET /reference", True), ("POST /replay", True)]
     existing_routes = {r["RouteKey"]: r for r in apigw.get_routes(ApiId=api_id)["Items"]}
     for key, needs_auth in routes:
         if key in existing_routes:
@@ -255,15 +255,15 @@ def main():
     print("3/5 API Gateway HTTP API with a Cognito JWT authorizer")
     api_endpoint = ensure_http_api(apigw, lam, fn_arn, pool_id, region, client_id, account_id)
 
-    print("4/5 writing web/config.js")
-    (ROOT / "web" / "config.js").write_text(
-        "window.MS_CONFIG = " + json.dumps({"apiBase": api_endpoint, "cognitoRegion": region, "cognitoClientId": client_id}, indent=2) + ";\n"
+    print("4/5 writing frontend/.env.local")       # non-secret ids; Vite reads it for `npm run dev` and `npm run build`
+    (ROOT / "frontend" / ".env.local").write_text(
+        f"VITE_API_BASE_URL={api_endpoint}\nVITE_COGNITO_REGION={region}\nVITE_COGNITO_CLIENT_ID={client_id}\n"
     )
 
     append_env({"INBOX_API_ENDPOINT": api_endpoint, "INBOX_CLIENT_ID": client_id})
     print("5/5 done.")
     print(f"API: {api_endpoint}")
-    print(f"Serve web/ locally and sign in with one of {demo_usernames} (password printed above if this run created them)")
+    print(f"Run `npm install && npm run dev` in frontend/ and sign in with one of {demo_usernames} (password printed above if this run created them)")
 
 
 if __name__ == "__main__":

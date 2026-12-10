@@ -797,7 +797,7 @@ not be checked against the account from the machine this was written on (no cred
 | 9 | Hardening before anything beyond a demo | Inbox API CORS allows any origin; every function runs as `nxt-hack-app-role`; the old demo password is still in git history (confirm the three passwords were rotated) |
 
 To operate the stack from a new machine, three things are needed that `git pull` does not bring: AWS
-credentials, `.env.agentcore`, and `web/config.js` (copy from the sandbox, or fill in `web/config.example.js`).
+credentials, `.env.agentcore`, and `frontend/.env.local` (written by `scripts/deploy_inbox.py`, or fill in `frontend/.env.example`). The page moved from `web/` to the React app in `frontend/`; see `frontend/README.md`.
 
 ### Approvals (`org_approvals.json`)
 
@@ -1202,7 +1202,7 @@ Also confirm the things that must **not** have changed:
 
 #### Step 8. The page
 
-Serve `web/` as before (`python -m http.server 8510` in `web/`, with `web/config.js` in place) and click through the
+Run the page (`npm install && npm run dev` in `frontend/`, with `frontend/.env.local` in place; it replaced `web/`) and click through the
 parts that have never been rendered in a browser:
 
 - A pending card shows "Sign-offs by other parties" with party, rule, status and due time.

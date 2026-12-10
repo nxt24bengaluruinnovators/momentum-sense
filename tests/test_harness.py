@@ -425,6 +425,16 @@ def call(box, monkeypatch, *args, **kw):
     return r["statusCode"], json.loads(r["body"])
 
 
+def test_the_card_carries_its_evidence_and_the_reference_route_serves_the_playbook(box, monkeypatch):
+    propose(box, "SB01")
+    status, card = call(box, monkeypatch, "GET", "/decisions/SB01", MANAGER)
+    assert status == 200 and card["posters_detail"][0]["extracted"]["headline"]
+    assert {e["signal_id"] for e in card["evidence_items"]} == set(card["evidence"]["signal_ids"]) and card["evidence_items"][0]["text"]
+    assert card["geo"]["rr_stores_overlap"] == sum(m["rr_stores"] for m in card["geo"]["breakdown"]) > 0
+    status, ref = call(box, monkeypatch, "GET", "/reference", MANAGER)
+    assert status == 200 and {a["action_id"] for a in ref["action_library"]} >= {"A00", "A06"} and ref["rr_calendar"]
+
+
 def test_inbox_routes_enforce_signoffs_acknowledgements_and_roles(box, monkeypatch):
     propose(box, "CS01", "SB01")
     status, card = call(box, monkeypatch, "GET", "/decisions/CS01", MANAGER)
