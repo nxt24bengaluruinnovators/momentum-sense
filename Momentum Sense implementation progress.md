@@ -959,7 +959,7 @@ What was done, in order:
 3. **`ms-inbox-api` redeployed** via `scripts/deploy_inbox.py`.
 4. **Sign-off route added** — `scripts/deploy_inbox.py`'s `routes` list in `ensure_http_api` now includes `POST /decisions/{offer_id}/signoffs/{signoff_id}` (not just created by hand), so it survives future redeploys. Confirmed 7 routes.
 5. **All six signing-role Cognito users created** (Marketing counsel, Creative director, Pricing and FP&A, Regional ops heads, Campaign Ops lead, Care lead). None existed before this pass. `custom:role` verified exact-match including the ampersand.
-6. **DynamoDB reset and replayed.** Backed up 107 items to `table-backup.json` first, then deleted all eight partitions and ran `/replay` as Director. All 31 offers came back with the exact documented distribution: 21 A00, 4 A06, 4 A12, 2 A07; SB01 reproduced as A06 at Rs 19,06,373, `pending_approval`.
+6. **DynamoDB reset and replayed.** Backed up 107 items to `table-backup.json` first (kept on the build machine and gitignored, not in the repository), then deleted all eight partitions and ran `/replay` as Director. All 31 offers came back with the exact documented distribution: 21 A00, 4 A06, 4 A12, 2 A07; SB01 reproduced as A06 at Rs 19,06,373, `pending_approval`.
 7. **Full verification.** The 9-call CS01 sequence from the doc passed call for call (409 missing Finance sign-off, 403 wrong role signing, 403 wrong role approving, 409 missing acknowledgement, 200 approved). The CH01 template sign-off's validation (refuses with no `details`, succeeds with both template fields) was exercised via the equivalent SB01/CC03 template sign-offs. Unchanged-behaviour checks all held: Gateway `tools/list` still shows the same six tools; Policy still denies a `propose_action` above the cap with the same default-deny message; approving SB01 (Director tier, two sign-offs, two acknowledgements) and then trying CC03 produced `"Trigger T28 is in cooldown (7 days, last fired 10 Dec)"`, the same cooldown refusal as before.
 8. **The page.** `web/` was already being served on port 8510 from an earlier session (confirmed serving the current build); reachable at `$WORKSHOP_URL/app/8510/`. Nobody clicked through it in this session — a browser is needed for that, see below.
 9. **Policy and Runtime.** Confirmed unchanged, as the doc expected; the optional prompt update (mentioning sign-offs in `agent_prompt.py`) was not made.
@@ -1055,8 +1055,8 @@ Expect each candidate to carry `required_signoffs` (for CS01's A12: `finance_pri
 ```
 
 The script packages `src/*.py` with `bedrock-agentcore`, updates the code, and merges (does not replace) the
-environment, so `MS_MEMORY_ID` survives. It leaves existing users' passwords alone. It does **not** yet add the
-sign-off route or the signing users; those are steps 4 and 5.
+environment, so `MS_MEMORY_ID` survives. It leaves existing users' passwords alone. It now also adds the sign-off
+route (step 4), but not the signing users (step 5).
 
 **Check:** `aws lambda get-function-configuration --region us-west-2 --function-name ms-inbox-api --query LastModified`
 shows the current time, and `GET /summary` (see step 7 for the token) returns `signer_roles` and
@@ -1065,7 +1065,7 @@ shows the current time, and `GET /summary` (see step 7 for the token) returns `s
 #### Step 4. Add the sign-off route to the HTTP API
 
 `deploy_inbox.py` creates routes from a fixed list and has no catch-all, so
-`POST /decisions/{offer_id}/signoffs/{signoff_id}` returns 404 from API Gateway until it exists. Two ways:
+`POST /decisions/{offer_id}/signoffs/{signoff_id}` returns 404 from API Gateway until it exists. The first way below was the one used, and the line is now in the script. Two ways:
 
 *Either* add it to the list in `ensure_http_api` in [deploy_inbox.py](./scripts/deploy_inbox.py) and re-run the
 script (existing routes are skipped, so only the new one is created):
@@ -1237,7 +1237,7 @@ carry extra fields the old code ignores.
 
 - **Real time.** Due times are counted from the simulated date in `config/runtime.json`, so `overdue` only changes when that file does. A live system needs real proposal times and a scheduler (for example EventBridge Scheduler, one entry per pending decision at `approval_due_at`) to write an escalation entry and notify the next role. This is the same pending item as the real timestamp in the decision log (section 10).
 - **Conditional writes on a real table.** The `version` check on `DECISION` items and the budget condition were tested against `moto` only. Step 7 exercises the happy path; a true race needs two concurrent calls.
-- **Signing users in the deploy script.** Steps 4 and 5 are manual until `deploy_inbox.py` is extended.
+- **Signing users in the deploy script.** The sign-off route (step 4) is now in `deploy_inbox.py`; creating the six signing users (step 5) is still manual.
 - **Hardening** from section 10 is unchanged: open CORS, one shared role, and the new signing accounts are demo accounts.
 
 ### Still open after this build

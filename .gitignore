@@ -11,3 +11,8 @@ data/state/
 /build/
 /.env.agentcore
 /web/config.js
+
+# one-off outputs and local-only files
+/out*.json
+/table-backup.json
+/Cultural Insights pipeline one query, end to end.md
