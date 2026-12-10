@@ -272,12 +272,32 @@ async function loadLog() {
   }
 }
 
+async function loadDirectory() {
+  const rows = await api("/directory");
+  const body = document.getElementById("directory-body");
+  body.innerHTML = "";
+  for (const r of rows.slice().sort((a, b) => a.team.localeCompare(b.team))) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td></td><td></td><td></td><td></td><td></td>`;
+    const cells = tr.children;
+    cells[0].textContent = r.team || "";
+    cells[1].textContent = r.role || "";
+    cells[2].textContent = r.party || "-";
+    cells[3].textContent = r.person || "";
+    cells[4].textContent = r.username || "";
+    body.appendChild(tr);
+  }
+}
+
 function showTab(name) {
   document.getElementById("tab-feed").classList.toggle("active", name === "feed");
   document.getElementById("tab-log").classList.toggle("active", name === "log");
+  document.getElementById("tab-directory").classList.toggle("active", name === "directory");
   document.getElementById("view-feed").style.display = name === "feed" ? "block" : "none";
   document.getElementById("view-log").style.display = name === "log" ? "block" : "none";
+  document.getElementById("view-directory").style.display = name === "directory" ? "block" : "none";
   if (name === "log") loadLog();
+  if (name === "directory") loadDirectory();
 }
 
 let REPLAYING = false;
@@ -469,6 +489,7 @@ async function act(offerId, outcome) {
 
 document.getElementById("tab-feed").addEventListener("click", () => showTab("feed"));
 document.getElementById("tab-log").addEventListener("click", () => showTab("log"));
+document.getElementById("tab-directory").addEventListener("click", () => showTab("directory"));
 document.getElementById("replay-btn")?.addEventListener("click", replay);
 document.getElementById("login-btn")?.addEventListener("click", login);
 document.getElementById("logout-btn")?.addEventListener("click", logout);

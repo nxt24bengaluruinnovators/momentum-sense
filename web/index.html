@@ -157,6 +157,7 @@
   <nav class="tabs">
     <button id="tab-feed" class="tab active">Recommendations</button>
     <button id="tab-log" class="tab">Decision log</button>
+    <button id="tab-directory" class="tab">Directory</button>
     <div class="fill"></div>
     <button class="btn primary" id="replay-btn">Replay new offers</button>
   </nav>
@@ -193,6 +194,16 @@
       <table>
         <thead><tr><th>At</th><th>Event</th><th>Offer</th><th>Result</th><th>Detail</th></tr></thead>
         <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-directory" style="display:none">
+    <p class="muted" style="margin-bottom:10px">Who can approve or sign off what. Sign in as any of these usernames to try a different role.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Team</th><th>Role</th><th>Party (sign-off)</th><th>Person</th><th>Username</th></tr></thead>
+        <tbody id="directory-body"></tbody>
       </table>
     </div>
   </section>
