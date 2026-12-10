@@ -39,5 +39,14 @@
     "seed_from_calendar": false
   },
   "budget_pool": "Reactive play budget",
-  "fallback_action_id": "A00"
+  "fallback_action_id": "A00",
+  "confidence": {
+    "weights": {
+      "evidence": 1,
+      "trigger_fit": 1,
+      "relevance": 1,
+      "track_record": 1,
+      "expected_return": 1
+    }
+  }
 }

@@ -134,6 +134,87 @@ def confidence_cap(action):
     return "Low" if n == 0 else ("Medium" if n < 5 else "High")
 
 
+# ---------- 4b. confidence score: ranks recommendations; R11 still caps it ----------
+CONFIDENCE_WEIGHTS = {"evidence": 1, "trigger_fit": 1, "relevance": 1, "track_record": 1, "expected_return": 1}
+CONFIDENCE_BANDS = {"Low": 39, "Medium": 69, "High": 100}                     # the top score of each level
+
+
+def confidence_level(score):
+    return next(level for level, top in CONFIDENCE_BANDS.items() if score <= top)
+
+
+def gross_margin(economics):
+    """'Incremental margin assumption on promo visits' = '30%' -> 0.30. None if the row is missing."""
+    row = next((r for r in economics if "incremental margin" in (r.get("metric") or "").lower()), None)
+    m = re.search(r"[\d.]+", (row or {}).get("value") or "")
+    return float(m.group(0)) / 100 if m else None
+
+
+def confidence_weights():
+    """Weights from data/config/runtime.json ("confidence": {"weights": {...}}); equal weights when it has none."""
+    try:
+        config = json.loads((DATA / "config/runtime.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        config = {}
+    return {**CONFIDENCE_WEIGHTS, **((config.get("confidence") or {}).get("weights") or {})}
+
+
+def confidence_score(row, action, facts, margin=None, weights=None):
+    """How sure we are of one candidate action for one offer, 0 to 100. Worked out in code from facts already on
+    the decision; the model has no say. None for A00 and for a blocked action: neither is a recommendation.
+
+    facts: evidence, relevance, condition_checks and reviewed_by_human, as the offer understanding gives them.
+    Each part is 0 to 1:
+      evidence         0.6 for a Tier 1 source (0.4 Tier 2, 0.2 below), +0.2 for a second channel, +0.2 once a
+                       person has reviewed the understanding
+      trigger_fit      1 when every numeric trigger condition was tested and met, 0.6 when one could not be tested
+      relevance        high 1, medium 0.6, low 0.2
+      track_record     past plays of the action / 5, at most 1
+      expected_return  modelled revenue per rupee against break-even (1 / margin), at most 1; 0.5 when unknown
+    The weighted mean is then held to the top of the R11 level (no history: Low, under 5 plays: Medium)."""
+    if not row.get("ok") or row["action_id"] == "A00":
+        return None
+    ev = facts.get("evidence") or {}
+    evidence = 0.0
+    if ev.get("ok"):
+        evidence = min(1.0, {1: 0.6, 2: 0.4}.get(ev.get("tier"), 0.2) + 0.2 * (num(ev.get("n_channels")) >= 2)
+                       + 0.2 * bool(facts.get("reviewed_by_human")))
+    checks = facts.get("condition_checks") or []
+    fit = 0.0 if any(not c.get("ok") for c in checks) else (0.6 if any(c.get("value") is None for c in checks) else 1.0)
+    relevance = {"high": 1.0, "medium": 0.6, "low": 0.2}.get((facts.get("relevance") or {}).get("level"), 0.0)
+    rpr = (row.get("expected_return") or {}).get("revenue_per_cost_rupee")
+    parts = {"evidence": evidence, "trigger_fit": fit, "relevance": relevance,
+             "track_record": min(num(action.get("past_plays_n")) / 5, 1.0),
+             "expected_return": min(rpr * margin, 1.0) if rpr is not None and margin else 0.5}
+    w = {**CONFIDENCE_WEIGHTS, **(weights or {})}
+    total = sum(num(w[k]) for k in parts)
+    raw = round(100 * sum(num(w[k]) * parts[k] for k in parts) / total) if total else 0
+    cap = row.get("confidence_cap") or confidence_cap(action)
+    score = min(raw, CONFIDENCE_BANDS[cap])
+    return {"score": score, "level": confidence_level(score), "before_cap": raw, "r11_cap": cap,
+            "parts": {k: round(v, 2) for k, v in parts.items()}}
+
+
+def score_decision(d, actions=None, margin=None, weights=None):
+    """Give a decision recorded before the score existed its scores, from the facts stored on it. Changes d."""
+    rows = d.get("candidates") or []
+    if all("confidence_score" in c for c in rows) and d.get("confidence_score") is not None:
+        return d
+    actions = actions or by_id(load("reference/actions/action_library.json"), "action_id")
+    margin = margin if margin is not None else gross_margin(load("reference/loyalty/economics.json"))
+    weights = weights or confidence_weights()
+    facts = {"evidence": d.get("evidence"), "relevance": d.get("relevance"), "condition_checks": d.get("condition_checks"),
+             "reviewed_by_human": (d.get("understanding") or {}).get("reviewed_by_human")}
+    for c in rows:
+        if "confidence_score" not in c and c["action_id"] in actions:
+            detail = confidence_score(c, actions[c["action_id"]], facts, margin, weights)
+            c["confidence_score"], c["confidence_detail"] = (detail or {}).get("score"), detail
+    chosen = next((c for c in rows if c["action_id"] == d.get("recommended_action_id")), {})
+    if d.get("confidence_score") is None:               # also an old record edited to an action that had no score yet
+        d["confidence_score"], d["confidence_detail"] = chosen.get("confidence_score"), chosen.get("confidence_detail")
+    return d
+
+
 # ---------- 5. constraint checks ----------
 def restricted_hours(action, channel_rules=None):
     """(first hour, last hour) of the promotional window that applies to this action, or None if none of its

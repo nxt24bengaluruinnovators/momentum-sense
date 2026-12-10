@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from decision_core import (add_working_days, by_id, check_constraints, check_copy, confidence_cap, cost_action,
+from decision_core import (add_working_days, by_id, check_constraints, check_copy, confidence_cap, confidence_score, cost_action,
                            evaluate_candidates, evidence_ok, load, approval_tier, shortlist_actions)
 
 TZ = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -131,6 +131,36 @@ def test_evidence_rule():                                     # R08 and trigger 
 
 def test_confidence_cap():                                    # R11
     assert (confidence_cap(A["A16"]), confidence_cap(A["A05"]), confidence_cap(A["A01"])) == ("Low", "Medium", "High")
+
+
+FACTS = {"evidence": {"ok": True, "tier": 1, "n_channels": 2}, "relevance": {"level": "high"}, "condition_checks": [],
+         "reviewed_by_human": True}
+
+
+def scored(action_id, rpr, facts=FACTS, ok=True, **kw):
+    row = {"action_id": action_id, "ok": ok, "confidence_cap": confidence_cap(A[action_id]),
+           "expected_return": {"revenue_per_cost_rupee": rpr}}
+    return confidence_score(row, A[action_id], facts, 0.30, **kw)
+
+
+def test_confidence_score_is_the_weighted_mean_of_its_parts():
+    best = scored("A01", 4.0)                                  # 6 past plays, pays back at a 30% margin
+    assert best["score"] == 100 and best["level"] == "High" and set(best["parts"].values()) == {1.0}
+    weak = scored("A01", 1.0, {**FACTS, "relevance": {"level": "medium"}, "reviewed_by_human": False})
+    assert weak["parts"] == {"evidence": 0.8, "trigger_fit": 1.0, "relevance": 0.6, "track_record": 1.0, "expected_return": 0.3}
+    assert weak["score"] == 74                                 # (0.8 + 1 + 0.6 + 1 + 0.3) / 5
+    assert scored("A01", 1.0, weights={"expected_return": 0})["score"] == 100
+
+
+def test_confidence_score_never_passes_the_r11_cap():
+    few = scored("A05", 4.0)                                   # fewer than 5 past plays: Medium at most
+    assert few["r11_cap"] == "Medium" and few["score"] == 69 and few["before_cap"] > 69 and few["level"] == "Medium"
+    assert scored("A16", 4.0)["score"] == 39                   # no history: Low
+
+
+def test_only_an_action_that_can_be_recommended_has_a_score():
+    assert scored("A01", 4.0, ok=False) is None                # blocked
+    assert scored("A00", None) is None                         # do nothing
 
 
 def test_copy_checks():                                       # R12, R17, R25

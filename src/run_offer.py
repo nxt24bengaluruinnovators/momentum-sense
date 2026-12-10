@@ -29,7 +29,8 @@ import argparse, datetime as dt, json, re, sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import business_time, llm, signoffs  # noqa: E402
 from audience import audience_size, costing_size  # noqa: E402
-from decision_core import DATA, approval_matrix, by_id, evaluate_candidates, load, num, sends_messages  # noqa: E402
+from decision_core import (DATA, approval_matrix, by_id, confidence_score, evaluate_candidates, gross_margin,  # noqa: E402
+                           load, num, sends_messages)
 from understand_offer import TZ, now as runtime_now, understand  # noqa: E402
 
 A00 = "A00"
@@ -56,15 +57,9 @@ class Context:
         self.matrix = approval_matrix()                                       # cost tiers and sign-offs (1.7 Org_Approvals)
         self.config = json.loads((DATA / "config/runtime.json").read_text(encoding="utf-8"))
         self.audience_basis = (self.config.get("costing") or {}).get("audience_basis", "segment")
+        self.confidence_weights = (self.config.get("confidence") or {}).get("weights")
         self.use_model = use_model
         self.understandings = []                        # saved next to results.json
-
-
-def gross_margin(economics):
-    """'Incremental margin assumption on promo visits' = '30%' -> 0.30. None if the row is missing."""
-    row = next((r for r in economics if "incremental margin" in (r.get("metric") or "").lower()), None)
-    m = re.search(r"[\d.]+", (row or {}).get("value") or "")
-    return float(m.group(0)) / 100 if m else None
 
 
 # ---------- proposed first send ----------
@@ -221,6 +216,10 @@ def decide(offer_id, ctx, u=None):
                     f"at a {ctx.gross_margin:.0%} margin it takes Rs {1 / ctx.gross_margin:.2f} to break even inside the play's own window")
             r["flags"].append(text)
             r["acknowledge"].append({"rule": "ROI", "text": text})
+    facts = {k: u.get(k) for k in ("evidence", "relevance", "condition_checks", "reviewed_by_human")}
+    for r in rows:                                      # after the sign-off blocks: a blocked action has no score
+        detail = confidence_score(r, ctx.actions[r["action_id"]], facts, ctx.gross_margin, ctx.confidence_weights)
+        r["confidence_score"], r["confidence_detail"] = (detail or {}).get("score"), detail
     action_id, reason, note = choose(u, shown or {}, rows, lesson)
     chosen = next((r for r in rows if r["action_id"] == action_id), None) or {
         "action_id": A00, "name": ctx.actions[A00]["name"], "proposed_start": None, "approval_tier": None,
@@ -254,6 +253,9 @@ def decide(offer_id, ctx, u=None):
         "cost_inr": chosen["cost"]["total_inr"] if acting else 0,
         "approval_tier": chosen.get("approval_tier") if acting else None,
         "confidence": chosen.get("confidence_cap") if acting else None,
+        # 0-100, ranks the inbox; "confidence" above is the R11 level it is capped by
+        "confidence_score": chosen.get("confidence_score") if acting else None,
+        "confidence_detail": chosen.get("confidence_detail") if acting else None,
         # what must be on record before approval: sign-offs by other parties, and soft rules to accept by name
         "signoffs": [signoffs.record(s) for s in chosen.get("required_signoffs", [])] if acting else [],
         "acknowledge": list(chosen.get("acknowledge", [])) if acting else [],

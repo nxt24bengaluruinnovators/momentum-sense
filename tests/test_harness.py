@@ -453,3 +453,22 @@ def test_inbox_routes_enforce_signoffs_acknowledgements_and_roles(box, monkeypat
     assert call(box, monkeypatch, "GET", "/decisions/NOPE", MANAGER)[0] == 404
     log = call(box, monkeypatch, "GET", "/log", MANAGER)[1]
     assert [e["result"] for e in log if e["event"] == "signoff"] == ["refused", "signed"]
+
+
+def test_the_feed_ranks_waiting_plays_by_confidence_and_scores_older_records(box, monkeypatch):
+    propose(box, "CS01", "SB01", "TW02")
+    old = box.state.decision("SB01")                                           # a record saved before the score existed
+    for key in ("confidence_score", "confidence_detail"):
+        old.pop(key)
+        [c.pop(key) for c in old["candidates"]]
+    box.state.save_decision(old)
+    status, feed = call(box, monkeypatch, "GET", "/decisions", MANAGER)
+    rows = {r["offer_id"]: r for r in feed}
+    waiting = [r for r in feed if r["status"] == "pending_approval"]
+    assert status == 200 and feed[:len(waiting)] == waiting                    # waiting plays first, logged ones after
+    assert [r["confidence_score"] for r in waiting] == sorted((r["confidence_score"] for r in waiting), reverse=True)
+    assert rows["SB01"]["confidence_score"] == rows["SB01"]["confidence_score"] // 1 > rows["CS01"]["confidence_score"] > 0
+    assert rows["TW02"]["confidence_score"] is None and rows["TW02"]["relevance"] == "low"
+    assert rows["SB01"]["roi_pct"] < 0 and "Mumbai" in rows["SB01"]["metros"] and "West" in rows["SB01"]["regions"]
+    card = call(box, monkeypatch, "GET", "/decisions/SB01", MANAGER)[1]
+    assert card["confidence_score"] == rows["SB01"]["confidence_score"] and card["confidence_detail"]["parts"]["relevance"] == 1.0
