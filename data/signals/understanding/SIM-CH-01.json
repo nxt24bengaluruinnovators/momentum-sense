@@ -1,0 +1,51 @@
+{
+  "offer_id": "SIM-CH-01",
+  "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+  "produced_at": "2026-12-11T03:47:36+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-CH-01",
+    "summary": "Chaayos is launching a free loyalty program called Chaayos Circle on December 15. Members earn 1 Leaf for every Rs 20 spent, get a free chai at 50 Leaves, and receive 25 bonus Leaves on their first order.",
+    "mechanic": "loyalty_launch",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": "chai at 50 Leaves",
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-15",
+    "offer_end": null,
+    "metros": [
+      "Delhi NCR",
+      "Mumbai",
+      "Bengaluru",
+      "Pune"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": "Both sources give the launch date as December 15 and the free chai at 50 Leaves. The WhatsApp message leaves out the earn rate and the launch bonus but does not contradict them."
+    },
+    "trigger_id": "T03",
+    "trigger_reason": "Chaayos is launching a new points-style loyalty program in metros where Roast Republic operates, which matches a competitor loyalty launch.",
+    "condition_fields": {
+      "signal_type": "competitor_loyalty",
+      "change": "launch",
+      "region_stores_min": null
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A direct chai and cafe rival is starting a new points program with a low free-item threshold across four major metros, which competes head-on with Roast Republic's loyalty program."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "On December 15, check the Chaayos app to confirm the launch, the full terms and any Leaf expiry, and which cities are included. Note that this offer is flagged as simulated."
+  }
+}

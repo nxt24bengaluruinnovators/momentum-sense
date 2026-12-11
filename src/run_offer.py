@@ -136,8 +136,10 @@ def template_justification(u, trigger, chosen, reason, note, audience):
     if reason == "acted":
         er = chosen["expected_return"]
         roi = f", modelled ROI {er['roi_pct']}%" if "roi_pct" in er else ""
-        text = (f"{who} It matches {tname}, so recommend {chosen['action_id']} {chosen['name']} from "
-                f"{dt.datetime.fromisoformat(chosen['proposed_start']):%d %b %H:%M} for about {audience['size']:,} members at "
+        # A17 (hold and escalate) sends nothing, so it has no start time
+        when = f"from {dt.datetime.fromisoformat(chosen['proposed_start']):%d %b %H:%M} " if chosen.get("proposed_start") else ""
+        text = (f"{who} It matches {tname}, so recommend {chosen['action_id']} {chosen['name']} "
+                f"{when}for about {audience['size']:,} members at "
                 f"Rs {chosen['cost']['total_inr']:,} ({chosen['approval_tier']}){roi}.")
         return text + (f" The {note}." if note else "")
     tail = {

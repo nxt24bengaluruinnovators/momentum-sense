@@ -171,7 +171,8 @@ def confidence_score(row, action, facts, margin=None, weights=None):
       relevance        high 1, medium 0.6, low 0.2
       track_record     past plays of the action / 5, at most 1
       expected_return  modelled revenue per rupee against break-even (1 / margin), at most 1; 0.5 when unknown
-    The weighted mean is then held to the top of the R11 level (no history: Low, under 5 plays: Medium)."""
+    The weighted mean is then held to the top of the R11 level (no history: Low, under 5 plays: Medium), and to
+    the top of Medium when the play is modelled to lose money (revenue per rupee below break-even)."""
     if not row.get("ok") or row["action_id"] == "A00":
         return None
     ev = facts.get("evidence") or {}
@@ -190,8 +191,10 @@ def confidence_score(row, action, facts, margin=None, weights=None):
     total = sum(num(w[k]) for k in parts)
     raw = round(100 * sum(num(w[k]) * parts[k] for k in parts) / total) if total else 0
     cap = row.get("confidence_cap") or confidence_cap(action)
-    score = min(raw, CONFIDENCE_BANDS[cap])
+    loss = rpr is not None and bool(margin) and rpr * margin < 1     # same test as the negative-ROI flag
+    score = min(raw, CONFIDENCE_BANDS[cap], CONFIDENCE_BANDS["Medium"] if loss else 100)
     return {"score": score, "level": confidence_level(score), "before_cap": raw, "r11_cap": cap,
+            "roi_cap": "Medium" if loss else None,
             "parts": {k: round(v, 2) for k, v in parts.items()}}
 
 

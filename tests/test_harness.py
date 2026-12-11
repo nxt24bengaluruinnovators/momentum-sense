@@ -477,7 +477,9 @@ def test_the_feed_ranks_waiting_plays_by_confidence_and_scores_older_records(box
     waiting = [r for r in feed if r["status"] == "pending_approval"]
     assert status == 200 and feed[:len(waiting)] == waiting                    # waiting plays first, logged ones after
     assert [r["confidence_score"] for r in waiting] == sorted((r["confidence_score"] for r in waiting), reverse=True)
-    assert rows["SB01"]["confidence_score"] == rows["SB01"]["confidence_score"] // 1 > rows["CS01"]["confidence_score"] > 0
+    assert rows["SB01"]["confidence_score"] == rows["SB01"]["confidence_score"] // 1 >= rows["CS01"]["confidence_score"] > 0
+    ids = [r["offer_id"] for r in waiting]                  # both lose money, so both stop at 69; the surer one leads
+    assert ids.index("SB01") < ids.index("CS01")
     assert rows["TW02"]["confidence_score"] is None and rows["TW02"]["relevance"] == "low"
     assert rows["SB01"]["roi_pct"] < 0 and "Mumbai" in rows["SB01"]["metros"] and "West" in rows["SB01"]["regions"]
     card = call(box, monkeypatch, "GET", "/decisions/SB01", MANAGER)[1]

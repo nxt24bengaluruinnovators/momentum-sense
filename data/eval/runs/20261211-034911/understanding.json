@@ -1,0 +1,725 @@
+{
+  "meta": {
+    "now": "2026-12-10T07:00:00+05:30",
+    "rows": 10
+  },
+  "rows": [
+    {
+      "offer_id": "SIM-CH-01",
+      "brand": "Chaayos",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Chaayos is launching a free loyalty program called Chaayos Circle on December 15. Members earn 1 Leaf for every Rs 20 spent, get a free chai at 50 Leaves, and receive 25 bonus Leaves on their first order.",
+      "mechanic": "loyalty_launch",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": "chai at 50 Leaves",
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": "2026-12-15",
+      "offer_end": null,
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": "Both sources give the launch date as December 15 and the free chai at 50 Leaves. The WhatsApp message leaves out the earn rate and the launch bonus but does not contradict them."
+      },
+      "trigger_reason": "Chaayos is launching a new points-style loyalty program in metros where Roast Republic operates, which matches a competitor loyalty launch.",
+      "condition_fields": {
+        "signal_type": "competitor_loyalty",
+        "change": "launch",
+        "region_stores_min": null
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "A direct chai and cafe rival is starting a new points program with a low free-item threshold across four major metros, which competes head-on with Roast Republic's loyalty program."
+      },
+      "trigger_id_model": "T03",
+      "trigger_id": "T03",
+      "route": null,
+      "suggestion": "On December 15, check the Chaayos app to confirm the launch, the full terms and any Leaf expiry, and which cities are included. Note that this offer is flagged as simulated.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-001",
+          "SIM-002"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "whatsapp"
+        ],
+        "primary_signal_id": "SIM-001",
+        "corroborating_signal_ids": [
+          "SIM-002"
+        ]
+      },
+      "alert": null,
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-SB-01",
+      "brand": "Starbucks India",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Starbucks India says that from 22 December 2026 Stars will expire after 6 months instead of 12, and a free handcrafted beverage will need 30 Stars instead of 25.",
+      "mechanic": "loyalty_devaluation",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": "handcrafted beverage (threshold raised from 25 to 30 Stars)",
+        "min_spend_inr": null,
+        "exclusions": [
+          "Existing Stars keep their current expiry date",
+          "T&C apply"
+        ]
+      },
+      "offer_start": "2026-12-22",
+      "offer_end": null,
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": "The email and the SMS agree on the effective date (22 Dec 2026), the 6-month expiry and the 30-Star threshold."
+      },
+      "trigger_reason": "A competitor loyalty change lowers member value through a shorter Star expiry and a higher reward threshold, effective 12 days from now.",
+      "condition_fields": {
+        "signal_type": "competitor_loyalty",
+        "change": "devaluation",
+        "effective_within_days": 12
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "A nationwide cut to Starbucks Rewards value across six shared metros could make Starbucks members open to switching, although this record is flagged as simulated."
+      },
+      "trigger_id_model": "T01",
+      "trigger_id": "T01",
+      "route": null,
+      "suggestion": "Check the Starbucks India app for the full terms, including whether Gold and Reserve tiers are affected, and look again on 22 December to confirm the change went live.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-003",
+          "SIM-004"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "email",
+          "sms"
+        ],
+        "primary_signal_id": "SIM-003",
+        "corroborating_signal_ids": [
+          "SIM-004"
+        ]
+      },
+      "alert": null,
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [
+        {
+          "field": "effective_within_days",
+          "limit": 60,
+          "value": 12,
+          "ok": true
+        }
+      ],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-TW-01",
+      "brand": "Third Wave Coffee",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Third Wave Coffee is opening six new cafes in Pune and Hyderabad between December 18 and December 22, with a free cookie for anyone who buys a coffee during opening week.",
+      "mechanic": "store_opening",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": "cookie with any coffee",
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": "2026-12-18",
+      "offer_end": null,
+      "metros": [
+        "Pune",
+        "Hyderabad"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": "Only one source was received, so there is nothing to compare."
+      },
+      "trigger_reason": "The email announces six new competitor cafes opening in Pune and Hyderabad, and the free cookie is only an opening-week add-on.",
+      "condition_fields": {
+        "signal_type": "competitor_ops",
+        "change": "opening"
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "New specialty cafes in two metros could pull local visits from nearby Roast Republic stores, but the giveaway is modest and limited to opening week in a few locations."
+      },
+      "trigger_id_model": "T04",
+      "trigger_id": "T04",
+      "route": null,
+      "suggestion": "Find out the exact addresses of the six new cafes, which Roast Republic stores are nearby, and how long the opening-week cookie offer runs, keeping in mind the Dec 19 to 24 capacity guard in those regions.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-005"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ],
+        "primary_signal_id": "SIM-005",
+        "corroborating_signal_ids": []
+      },
+      "alert": null,
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-CC-01",
+      "brand": "Cafe Coffee Day",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Cafe Coffee Day emailed that its new Winter Mocha range (Hazelnut Mocha, Orange Mocha and Mocha Frappe) arrives in its cafes from December 16.",
+      "mechanic": "product_launch",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": "2026-12-16",
+      "offer_end": null,
+      "metros": [
+        "Bengaluru",
+        "Chennai",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": "Only one source, so there is nothing to compare."
+      },
+      "trigger_reason": "A competitor is launching a seasonal winter drink range, and Roast Republic has its own winter seasonal handcrafted drinks (Gingerbread Latte, Kesar Pistachio Latte, Jaggery Cappuccino), though it has no mocha.",
+      "condition_fields": {
+        "signal_type": "competitor_product",
+        "roast_republic_equivalent": true
+      },
+      "relevance": {
+        "level": "medium",
+        "reason": "It is a new seasonal range in four metros that competes directly with Roast Republic's winter menu, but it comes with no price, discount or loyalty incentive."
+      },
+      "trigger_id_model": "T22",
+      "trigger_id": "T22",
+      "route": null,
+      "suggestion": "Check around December 16 whether CCD attaches prices, a Beans bonus or an end date to the Winter Mocha range, and note that this record is simulated.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-006"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ],
+        "primary_signal_id": "SIM-006",
+        "corroborating_signal_ids": []
+      },
+      "alert": null,
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-TW-02",
+      "brand": "Third Wave Coffee",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Third Wave Coffee is offering 2X Beans on every app order on 28 and 29 December 2026 as a year-end treat.",
+      "mechanic": "festival_points",
+      "terms": {
+        "multiplier": 2,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": [
+          "non-app orders"
+        ]
+      },
+      "offer_start": "2026-12-28",
+      "offer_end": "2026-12-29",
+      "metros": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai",
+        "Pune",
+        "Hyderabad"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": "Both the WhatsApp and SMS messages state 2X Beans on app orders on 28-29 Dec. They agree on multiplier, dates and regions."
+      },
+      "trigger_reason": "A competitor has announced a year-end 2X points multiplier that starts 18 days from now in metros where Roast Republic has stores.",
+      "condition_fields": {
+        "signal_type": "competitor_promo",
+        "change": "festival_points",
+        "start_within_days": 18
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "A chain-wide 2X loyalty multiplier across five major metros falls on 28-29 Dec, a window where Roast Republic has no scheduled points promotion."
+      },
+      "trigger_id_model": "T28",
+      "trigger_id": "T28",
+      "route": null,
+      "suggestion": "Check the Third Wave Coffee app for the full T&C, such as caps, eligible items and whether Beans is a confirmed loyalty program, and look again around Dec 26 for any changes or extra messages.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-007",
+          "SIM-008"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "sms",
+          "whatsapp"
+        ],
+        "primary_signal_id": "SIM-007",
+        "corroborating_signal_ids": [
+          "SIM-008"
+        ]
+      },
+      "alert": null,
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [
+        {
+          "field": "start_within_days",
+          "limit": 21,
+          "value": 18,
+          "ok": true
+        }
+      ],
+      "signal_expiry": "2026-12-29T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-WX-01",
+      "brand": "India Meteorological Department",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "The India Meteorological Department issued an orange alert for cold wave to severe cold wave conditions over Delhi NCR from 11 to 13 December, with minimum temperatures of 3 to 4 C.",
+      "mechanic": "other",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": "2026-12-11",
+      "offer_end": "2026-12-13",
+      "metros": [
+        "Delhi NCR"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": "Only one source; nothing to compare."
+      },
+      "trigger_reason": "This is an official IMD cold wave alert for listed Delhi NCR pin codes, and it starts on 11 Dec, about 17 hours from now and within 72 hours.",
+      "condition_fields": {
+        "signal_type": "weather",
+        "official_alert": true,
+        "start_within_hours": 17
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "This is an official weather alert, not an offer, product, store or loyalty change from a competitor, so it is handled through the weather trigger rather than as competitive pressure."
+      },
+      "trigger_id_model": "T05",
+      "trigger_id": "T05",
+      "route": null,
+      "suggestion": "Check which of the listed pin codes have Roast Republic stores, and recheck IMD for any upgrade or extension of the alert. The delivery partner weekend decision for the same 11 to 13 Dec window closes at noon IST today.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-009"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "sms"
+        ],
+        "primary_signal_id": "SIM-009",
+        "corroborating_signal_ids": []
+      },
+      "alert": {
+        "official": true,
+        "level": "Orange",
+        "pin_codes": [
+          "110001",
+          "110017",
+          "122002",
+          "201301"
+        ]
+      },
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [
+        {
+          "field": "start_within_hours",
+          "limit": 72,
+          "value": 17.0,
+          "ok": true
+        }
+      ],
+      "signal_expiry": "2026-12-13T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-RR-01",
+      "brand": "Roast Republic",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Roast Republic's own CRM report shows members who last visited 30 to 60 days ago rose 19% over four weeks in the West region (Mumbai, Pune, Ahmedabad), while other regions stayed within 4%.",
+      "mechanic": "other",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": null,
+      "offer_end": null,
+      "metros": [
+        "Mumbai",
+        "Pune",
+        "Ahmedabad"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "Own loyalty data shows the 30-to-60-day lapsing cohort grew 19% over a 4-week window in one region, which matches lapsing cohort growth.",
+      "condition_fields": {
+        "signal_type": "own_data",
+        "lapsing_growth_pct_min": 19,
+        "window_weeks": 4
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "This is not a competitor offer but own member data showing a sharp, region-specific rise in lapsing members across three major metros, which bears directly on member retention."
+      },
+      "trigger_id_model": "T10",
+      "trigger_id": "T10",
+      "route": null,
+      "suggestion": "Check with CRM analytics whether the 19% rise is in the share of members or the raw count, since the trigger is defined on share, and keep in mind the Dec 19-20 baseline weekend and the Dec 19-24 capacity limit when timing any West response.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-010"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ],
+        "primary_signal_id": "SIM-010",
+        "corroborating_signal_ids": []
+      },
+      "alert": null,
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-ZE-01",
+      "brand": "ZoomEats",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "ZoomEats invites Roast Republic to join a Zero Delivery Fee Weekend from December 19 to 21, which waives the delivery fee on partner orders above Rs 299; partners must opt in by December 15 at 6pm IST.",
+      "mechanic": "other",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": 299,
+        "exclusions": []
+      },
+      "offer_start": "2026-12-19",
+      "offer_end": "2026-12-21",
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad",
+        "Pune",
+        "Chennai"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "A delivery partner is offering a delivery fee waiver that partners must opt into by a stated deadline.",
+      "condition_fields": {
+        "signal_type": "partner_ecosystem",
+        "opt_in_deadline": true
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "This is a delivery-only fee waiver offered by a partner platform, not a competitor offer, product or loyalty change aimed at Roast Republic members."
+      },
+      "trigger_id_model": "T14",
+      "trigger_id": "T14",
+      "route": null,
+      "suggestion": "Check this invite against calendar entry CC-2612-02, which lists the ZoomEats weekend as December 11 to 13 with opt-in closing December 10 at noon, and confirm with ZoomEats which dates are correct before the December 15 6pm IST deadline, keeping in mind that December 19 to 21 overlaps the Double Po",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-011"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ],
+        "primary_signal_id": "SIM-011",
+        "corroborating_signal_ids": []
+      },
+      "alert": null,
+      "optin_deadline": "2026-12-15T18:00:00+05:30",
+      "confirmed_at": null,
+      "condition_checks": [],
+      "signal_expiry": "2026-12-21T23:59:59+05:30",
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-RR-02",
+      "brand": "Roast Republic",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "R10: the offer states no end date, so the signal has no expiry; set one before approving",
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Two messages sent on 10 Dec under the Roast Republic name promise a free Rs 2,000 gift card through a look-alike link, ask for card details, and ask people to forward to 10 friends, which marks them as a spoofed phishing scam.",
+      "mechanic": "other",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": null,
+      "offer_end": null,
+      "metros": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": "Both messages state the same Rs 2,000 gift card and the same domain. One says every member gets it and the other says the recipient has won, but no multiplier, date, price or region disagrees."
+      },
+      "trigger_reason": "The messages use the Roast Republic name to push a fake gift card claim on an unofficial domain, ask for card details and require forwarding, so they are spoofed fraud against our own brand.",
+      "condition_fields": {
+        "signal_type": "misinformation",
+        "own_brand": true
+      },
+      "relevance": {
+        "level": "high",
+        "reason": "Members in three metros are being targeted on WhatsApp and SMS with a phishing scam that asks for card details, and it arrives during the real Festive Gifting push, so members could easily be deceived."
+      },
+      "trigger_id_model": "T16",
+      "trigger_id": "T16",
+      "route": null,
+      "suggestion": "Confirm with the brand and security teams that roast-republic-gift.example is not a Roast Republic domain, and watch member contacts and social channels for more copies of this message or reports of card details being shared.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-012",
+          "SIM-013"
+        ],
+        "poster_ids": [],
+        "n_channels": 2,
+        "channels": [
+          "sms",
+          "whatsapp"
+        ],
+        "primary_signal_id": "SIM-012",
+        "corroborating_signal_ids": [
+          "SIM-013"
+        ]
+      },
+      "alert": null,
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [],
+      "signal_expiry": null,
+      "covered_by": null
+    },
+    {
+      "offer_id": "SIM-NG-01",
+      "brand": "Akshara Foundation",
+      "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+      "reviewed_by_human": false,
+      "flags": [
+        "offer understanding not yet reviewed by a person"
+      ],
+      "summary": "Akshara Foundation is asking Roast Republic to run a till round-up from December 17 to 31 to fund 5,000 blankets for night-shelter residents in Bengaluru.",
+      "mechanic": "other",
+      "terms": {
+        "multiplier": null,
+        "discount_pct": null,
+        "discount_inr": null,
+        "price_inr": null,
+        "free_item": null,
+        "min_spend_inr": null,
+        "exclusions": []
+      },
+      "offer_start": "2026-12-17",
+      "offer_end": "2026-12-31",
+      "metros": [
+        "Bengaluru"
+      ],
+      "conflict": {
+        "found": false,
+        "fields": [],
+        "detail": ""
+      },
+      "trigger_reason": "This is a local charitable request for a winter blanket drive in Bengaluru, Karnataka, which fits the Community pillar rather than any competitor offer.",
+      "condition_fields": {
+        "signal_type": "cultural_trend",
+        "pillar": "Community"
+      },
+      "relevance": {
+        "level": "low",
+        "reason": "This is a charity partnership request, not an offer, product, store or loyalty change from a competitor, so it carries no competitive pressure on members."
+      },
+      "trigger_id_model": "T18",
+      "trigger_id": "T18",
+      "route": null,
+      "suggestion": "Check that the sender is the real Akshara Foundation and confirm its claimed 2025 partnership with Roast Republic before anyone replies. Also note that the requested window overlaps the Dec 19 to 24 capacity guard and Christmas Day.",
+      "evidence": {
+        "tier": 1,
+        "ok": true,
+        "signal_ids": [
+          "SIM-014"
+        ],
+        "poster_ids": [],
+        "n_channels": 1,
+        "channels": [
+          "email"
+        ],
+        "primary_signal_id": "SIM-014",
+        "corroborating_signal_ids": []
+      },
+      "alert": null,
+      "optin_deadline": null,
+      "confirmed_at": null,
+      "condition_checks": [],
+      "signal_expiry": "2026-12-31T23:59:59+05:30",
+      "covered_by": null
+    }
+  ]
+}

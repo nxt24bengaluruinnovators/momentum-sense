@@ -18,7 +18,7 @@ from pathlib import Path
 import datetime as dt, json, os, re, sys, time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import business_time, drafts, signoffs  # noqa: E402
+import business_time, drafts, llm, signoffs  # noqa: E402
 from audience import calendar_sends  # noqa: E402
 from decision_core import cost_tiers, load, num, top_tier_min_inr  # noqa: E402
 from run_offer import decide  # noqa: E402
@@ -70,6 +70,7 @@ class Toolbox:
         self.ctx, self.state = ctx, state
         ctx.state = state
         self.understood, self.evaluated = {}, {}
+        llm.set_sink(state.trace)                                 # one record per model call, next to the decisions
         self.offers = {o["offer_id"]: o for o in load("signals/offers.json")}
         self.live = state.live()                                  # offers a person raised from the live feed
         self.offers.update({i: doc["offer"] for i, doc in self.live.items()})
@@ -92,6 +93,7 @@ class Toolbox:
                 "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
         self.state.save_work(offer_id, steps=steps + [step])
         began = time.monotonic()
+        llm.context(offer_id=offer_id, tool=name)
         try:
             result = getattr(self, name)(**(args or {}))
         except TypeError as e:
@@ -248,7 +250,8 @@ class Toolbox:
         d["draft"] = drafts.create_draft(d, use_model=self.ctx.use_model)
         # the copy can add sign-offs the action alone did not need: registered templates, a stated price, goodwill points
         action = self.ctx.actions[d["recommended_action_id"]]
-        reqs = signoffs.required(action, self.ctx.triggers.get(d["trigger_id"]), dt.datetime.fromisoformat(d["proposed_start"]),
+        start = dt.datetime.fromisoformat(d["proposed_start"]) if d.get("proposed_start") else self.ctx.now   # A17 has none
+        reqs = signoffs.required(action, self.ctx.triggers.get(d["trigger_id"]), start,
                                  self.ctx.key_dates, d["approval_tier"], d["draft"]["copy"], self.ctx.matrix)
         d["signoffs"] = signoffs.merge(d.get("signoffs"), reqs)
         self._set_due_times(d)

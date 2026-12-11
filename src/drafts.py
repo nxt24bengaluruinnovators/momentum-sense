@@ -20,6 +20,17 @@ from decision_core import by_id, check_copy, load  # noqa: E402
 # Which creative template each action uses. The pack keys templates by mechanic (M..) or action; this mapping is ours.
 ACTION_TEMPLATE = {"A01": "M02", "A02": "M05", "A04": "M02", "A05": "M04", "A06": "M10", "A09": "M09", "A10": "M07",
                    "A11": "M03", "A12": "A12", "A13": "A13", "A14": "M08", "A15": "M11"}
+# Starter text of our own for a play the pack gives no creative template for, in the same shape as a pack template.
+# It names no item, price or competitor: the writer model fills in the play's details, and without a model a person does.
+OUR_TEMPLATES = {"A07": {"mechanic_or_action": "A07 (ours)", "name": "Menu spotlight",
+                         "whatsapp_text_under_300": "Is hafte ka featured cup aa gaya hai. Aapke nearest Roast Republic par, bilkul aapke chai-time ke liye.",
+                         "sms_text_under_160": None,
+                         "push_body": "This week's featured cup is here",
+                         "in_app_card": "Featured this week: made for your chai-time"}}
+# Why a play has no customer message to draft, in words the approver reads.
+NO_DRAFT = {"A00": "Nothing is sent to customers, so there is no message to draft.",
+            "A17": "Nothing is sent to customers: the matter goes to another team, so there is no message to draft.",
+            "A08": "This is paid advertising, not a message to members. The media team makes the ads after approval."}
 CHANNEL_FIELDS = {"whatsapp": "whatsapp_text_under_300", "sms": "sms_text_under_160", "push": "push_body", "in_app": "in_app_card"}
 REVIEW_RULES = ("R12", "R13", "R14", "R17", "R19", "R33", "R34")
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿]")
@@ -39,7 +50,9 @@ Reply with one JSON object: {"pass": true or false, "findings": [{"rule_id": "R.
 def competitor_names():
     """Every form a competitor's name might take in copy: 'Starbucks India' -> also 'Starbucks'; '(CCD)' -> 'CCD'."""
     names = set()
-    for brand in [b["brand"] for b in load("reference/competitors/brands.json")] + [o["brand"] for o in load("signals/offers.json")]:
+    # Simulated offers are left out: their "brand" can be us, a delivery partner or a weather office, none of them a competitor.
+    seen = [o["brand"] for o in load("signals/offers.json") if not o.get("simulated") and not o["brand"].startswith("Roast Republic")]
+    for brand in [b["brand"] for b in load("reference/competitors/brands.json")] + seen:
         short = re.sub(r"\s*\(.*?\)", "", brand).strip()
         names |= {short, re.sub(r"\s+(India|Coffee|Cafe)$", "", short)} | set(re.findall(r"\(([^)]+)\)", brand))
     return sorted(n for n in names if len(n) >= 3)
@@ -114,10 +127,11 @@ def review_copy(copy, decision, action, voice, guardrails):
 def create_draft(decision, use_model=True, max_retries=2):
     """-> {"status": "draft" | "blocked" | "no_template", "copy": {...}, "findings": [...], "attempts": n, ...}"""
     action = by_id(load("reference/actions/action_library.json"), "action_id")[decision["recommended_action_id"]]
-    template = by_id(load("reference/promotions/creative_templates.json"), "mechanic_or_action").get(ACTION_TEMPLATE.get(action["action_id"]))
+    template = (by_id(load("reference/promotions/creative_templates.json"), "mechanic_or_action").get(ACTION_TEMPLATE.get(action["action_id"]))
+                or OUR_TEMPLATES.get(action["action_id"]))
     if decision["recommended_action_id"] == "A00" or template is None:
         return {"status": "no_template", "copy": {}, "findings": [], "attempts": 0,
-                "note": f"no creative template for {action['action_id']} {action['name']}; the creative team writes this one"}
+                "note": NO_DRAFT.get(action["action_id"]) or f"The pack has no starting text for {action['name']}, so the creative team writes this one after approval."}
     channels = channels_for(action, template)
     voice, guardrails = load("reference/company/brand_voice.json"), by_id(load("reference/rules/guardrails.json"), "rule_id")
     metros = decision.get("metros") or None
@@ -139,7 +153,8 @@ def create_draft(decision, use_model=True, max_retries=2):
         findings = code_checks(copy, metros, action)
     return {"status": "blocked" if findings else "draft", "template_id": template["mechanic_or_action"], "copy": copy,
             "findings": findings, "attempts": attempts, "written_by": written_by, "reviewed_by": reviewed_by,
-            "note": None if reviewed_by else "not reviewed by a model; a person must check the copy against Brand_Voice"}
+            "note": None if reviewed_by else ("Starter text only: it does not yet name the item or the dates. " if written_by == "template" and action["action_id"] in OUR_TEMPLATES else "")
+                    + "not reviewed by a model; a person must check the copy against Brand_Voice"}
 
 
 if __name__ == "__main__":

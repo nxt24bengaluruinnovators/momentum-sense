@@ -1,0 +1,4 @@
+# Deploy-time only; not packaged into any Lambda or the Runtime. Also needs Node.js for the CDK CLI (npx aws-cdk).
+aws-cdk-lib>=2.278.0
+constructs>=10.0.0
+boto3

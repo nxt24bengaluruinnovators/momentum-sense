@@ -35,7 +35,7 @@ SOURCES = {
 }
 _cache = {}
 # How a headline may name each brand. Google's search is loose: it also returns articles that mention the brand
-# only in passing, or not at all. Those are still shown, marked brand_named: False.
+# only in passing, or not at all (an event listing held at one of its cafes, say). Those are left out.
 BRAND_WORDS = {"Starbucks India": ["starbucks"], "Third Wave Coffee": ["third wave"], "Chaayos": ["chaayos"],
                "Chai Sutta Bar": ["chai sutta"], "Cafe Coffee Day": ["cafe coffee day", "café coffee day", "coffee day", "ccd"],
                "Zepto Cafe": ["zepto"]}
@@ -92,7 +92,7 @@ def instagram(limit=5):
             rows.append({"id": f"IG-{m['id']}", "source": "instagram", "tier": None, "brand": brand, "account": f"@{username}",
                          "at": dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z").isoformat(),
                          "text": m.get("caption") or "", "media_type": m.get("media_type"), "url": m.get("permalink"),
-                         "likes": m.get("like_count"), "comments": m.get("comments_count"), "brand_named": True})
+                         "likes": m.get("like_count"), "comments": m.get("comments_count")})
     return rows, errors
 
 
@@ -119,14 +119,15 @@ def news(limit=5, days=7):
             title = it.findtext("title") or ""
             if publisher and title.endswith(f" - {publisher}"):
                 title = title[: -len(publisher) - 3]
+            if not any(w in title.lower() for w in BRAND_WORDS[brand]):
+                continue                                                     # not about this competitor
             try:
                 at = parsedate_to_datetime(it.findtext("pubDate")).isoformat()
             except (TypeError, ValueError):
                 continue
             guid = it.findtext("guid") or it.findtext("link") or title       # Google's own id is several hundred characters
             found.append({"id": "NEWS-" + hashlib.sha1(guid.encode()).hexdigest()[:10], "source": "news", "tier": 2, "brand": brand, "account": publisher,
-                          "at": at, "text": title, "media_type": None, "url": it.findtext("link"), "likes": None, "comments": None,
-                          "brand_named": any(w in title.lower() for w in BRAND_WORDS[brand])})
+                          "at": at, "text": title, "media_type": None, "url": it.findtext("link"), "likes": None, "comments": None})
         rows += sorted(found, key=lambda r: r["at"], reverse=True)[:limit]
     return rows, errors
 

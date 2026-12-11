@@ -243,6 +243,10 @@ def build_posters(signals, poster_fields):
     images = sorted(p for p in POSTER_DIR.glob("*") if p.suffix.lower() in {".jpg", ".jpeg", ".png"}) if POSTER_DIR.is_dir() else []
     for img in images:
         pid = img.name.split("_")[0]
+        # The image is copied under data/ so it is in git and is uploaded with the rest of data/ on a deploy
+        # (raw_data/ is neither); the poster record points at that copy.
+        (out_dir / "images").mkdir(exist_ok=True)
+        img = Path(shutil.copy2(img, out_dir / "images" / img.name))
         link, path = by_poster.get(pid, {}), out_dir / f"{pid}.json"
         old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         extracted = old.get("extracted")

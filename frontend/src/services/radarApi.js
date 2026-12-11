@@ -12,6 +12,8 @@ const COGNITO_CLIENT_ID = ENV.VITE_COGNITO_CLIENT_ID || '';
 
 export const DEV_AUTH = ENV.DEV && !COGNITO_CLIENT_ID;
 const API_BASE = DEV_AUTH ? '/api' : (ENV.VITE_API_BASE_URL || '').replace(/\/$/, '');
+// A signed link is absolute; the local dev server gives a path on itself.
+const posterSrc = (u) => (u ? (u.startsWith('/') ? API_BASE + u : u) : null);
 export const CONFIGURED = DEV_AUTH || Boolean(COGNITO_CLIENT_ID && API_BASE);
 
 // Cost approvers, lowest first. Replaced by the server's own list (GET /summary) once it has been read.
@@ -251,7 +253,9 @@ function adaptDecision(detail, row, actions) {
     roi_pct: row.roi_pct ?? ret?.roi_pct ?? null,
     confidence_score: d.confidence_score ?? row.confidence_score ?? null,
     cost_inr: d.cost_inr || 0,
-    flags: d.flags || [],
+    // Left out: the two "not yet reviewed/verified by a person" notes. The page has no way to do that review, so they
+    // would sit on every offer and never clear. The server keeps them, and they still count in the confidence score.
+    flags: (d.flags || []).filter((f) => !/not yet (reviewed|verified) by a person/i.test(f)),
     candidates: d.candidates || [],
     signoffs: d.signoffs || [],
     acknowledge: d.acknowledge || [],
@@ -281,7 +285,7 @@ function adaptDecision(detail, row, actions) {
         }
       : null,
     evidence_items: d.evidence_items || [],
-    posters_detail: (d.posters_detail || []).map((p) => ({ ...p, image_url: d.poster_urls?.[p.poster_id] || null })),
+    posters_detail: (d.posters_detail || []).map((p) => ({ ...p, image_url: posterSrc(d.poster_urls?.[p.poster_id]) })),
   };
 }
 
@@ -302,6 +306,7 @@ export async function fetchRadar() {
   const month = (summary.as_of || '').slice(0, 7);
   return {
     summary,
+    llm_ops: summary.llm_ops || null,
     as_of: summary.as_of,
     budget_month: month,
     budget_remaining_inr: summary.budget_remaining_inr?.[month] ?? null,

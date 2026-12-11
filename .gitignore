@@ -15,3 +15,7 @@ data/state/
 /out*.json
 /table-backup.json
 /Cultural Insights pipeline one query, end to end.md
+
+# CDK deploy outputs (infra/deploy.py)
+/infra/cdk.out/
+/infra/cdk-outputs-*.json

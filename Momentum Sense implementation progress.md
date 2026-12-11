@@ -1275,7 +1275,7 @@ Added December 10, 2026. **Built and tested locally with a real model. Not deplo
 
 - **A failed read can be run again.** When the model does not answer, a live item gets no decision. The row shows the failure in red and a "Run agent again" button. Before this, the fixed-order fallback recorded a final "needs review" decision that could not be retried.
 - **Suggested next step.** The understanding model returns one sentence of advice on what to watch or check next (`next_step`, stored as `suggestion` on the decision). The row shows it under the justification, labelled as the model's advice and not a costed play. It never names an action or a cost.
-- **Off-brand news is marked.** Google's search also returns articles that do not name the brand. Those rows stay in the feed with the tag "Brand not named in the headline" (`brand_named: false`).
+- **Off-brand news is left out.** Google's search also returns articles that do not name the brand. Only headlines that name the competitor are kept, and the five newest of those are shown.
 - **Tests.** 212 passed, 1 skipped.
 - **Live check.** The Pizza Hut Singapore headline returned under "Third Wave Coffee" was run: T27, A00, reason `evidence`, with the suggestion to treat it as a mis-tagged item.
 

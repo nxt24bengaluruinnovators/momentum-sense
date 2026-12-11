@@ -1,0 +1,57 @@
+{
+  "offer_id": "SIM-WX-01",
+  "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+  "produced_at": "2026-12-11T03:48:27+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-WX-01",
+    "summary": "The India Meteorological Department issued an orange alert for cold wave to severe cold wave conditions over Delhi NCR from 11 to 13 December, with minimum temperatures of 3 to 4 C.",
+    "mechanic": "other",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-11",
+    "offer_end": "2026-12-13",
+    "metros": [
+      "Delhi NCR"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": "Only one source; nothing to compare."
+    },
+    "trigger_id": "T05",
+    "trigger_reason": "This is an official IMD cold wave alert for listed Delhi NCR pin codes, and it starts on 11 Dec, about 17 hours from now and within 72 hours.",
+    "condition_fields": {
+      "signal_type": "weather",
+      "official_alert": true,
+      "start_within_hours": 17
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "low",
+      "reason": "This is an official weather alert, not an offer, product, store or loyalty change from a competitor, so it is handled through the weather trigger rather than as competitive pressure."
+    },
+    "alert": {
+      "official": true,
+      "level": "Orange",
+      "pin_codes": [
+        "110001",
+        "110017",
+        "122002",
+        "201301"
+      ]
+    },
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Check which of the listed pin codes have Roast Republic stores, and recheck IMD for any upgrade or extension of the alert. The delivery partner weekend decision for the same 11 to 13 Dec window closes at noon IST today."
+  }
+}

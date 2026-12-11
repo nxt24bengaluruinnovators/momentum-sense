@@ -1,0 +1,52 @@
+{
+  "offer_id": "SIM-ZE-01",
+  "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+  "produced_at": "2026-12-11T03:48:49+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-ZE-01",
+    "summary": "ZoomEats invites Roast Republic to join a Zero Delivery Fee Weekend from December 19 to 21, which waives the delivery fee on partner orders above Rs 299; partners must opt in by December 15 at 6pm IST.",
+    "mechanic": "other",
+    "terms": {
+      "multiplier": null,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": 299,
+      "exclusions": []
+    },
+    "offer_start": "2026-12-19",
+    "offer_end": "2026-12-21",
+    "metros": [
+      "Delhi NCR",
+      "Mumbai",
+      "Bengaluru",
+      "Hyderabad",
+      "Pune",
+      "Chennai"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": ""
+    },
+    "trigger_id": "T14",
+    "trigger_reason": "A delivery partner is offering a delivery fee waiver that partners must opt into by a stated deadline.",
+    "condition_fields": {
+      "signal_type": "partner_ecosystem",
+      "opt_in_deadline": true
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "low",
+      "reason": "This is a delivery-only fee waiver offered by a partner platform, not a competitor offer, product or loyalty change aimed at Roast Republic members."
+    },
+    "alert": null,
+    "optin_deadline": "2026-12-15T18:00:00+05:30",
+    "confirmed_at": null,
+    "next_step": "Check this invite against calendar entry CC-2612-02, which lists the ZoomEats weekend as December 11 to 13 with opt-in closing December 10 at noon, and confirm with ZoomEats which dates are correct before the December 15 6pm IST deadline, keeping in mind that December 19 to 21 overlaps the Double Points Weekend and the capacity guard window."
+  }
+}

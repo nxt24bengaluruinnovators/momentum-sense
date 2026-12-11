@@ -1,0 +1,54 @@
+{
+  "offer_id": "SIM-TW-02",
+  "produced_by": "anthropic/claude-opus-5.5 via OpenRouter",
+  "produced_at": "2026-12-11T03:48:15+05:30",
+  "reviewed_by_human": false,
+  "reviewed_by": null,
+  "problems": [],
+  "answer": {
+    "offer_id": "SIM-TW-02",
+    "summary": "Third Wave Coffee is offering 2X Beans on every app order on 28 and 29 December 2026 as a year-end treat.",
+    "mechanic": "festival_points",
+    "terms": {
+      "multiplier": 2,
+      "discount_pct": null,
+      "discount_inr": null,
+      "price_inr": null,
+      "free_item": null,
+      "min_spend_inr": null,
+      "exclusions": [
+        "non-app orders"
+      ]
+    },
+    "offer_start": "2026-12-28",
+    "offer_end": "2026-12-29",
+    "metros": [
+      "Bengaluru",
+      "Delhi NCR",
+      "Mumbai",
+      "Pune",
+      "Hyderabad"
+    ],
+    "conflict": {
+      "found": false,
+      "fields": [],
+      "detail": "Both the WhatsApp and SMS messages state 2X Beans on app orders on 28-29 Dec. They agree on multiplier, dates and regions."
+    },
+    "trigger_id": "T28",
+    "trigger_reason": "A competitor has announced a year-end 2X points multiplier that starts 18 days from now in metros where Roast Republic has stores.",
+    "condition_fields": {
+      "signal_type": "competitor_promo",
+      "change": "festival_points",
+      "start_within_days": 18
+    },
+    "covered_by_campaign_id": null,
+    "relevance": {
+      "level": "high",
+      "reason": "A chain-wide 2X loyalty multiplier across five major metros falls on 28-29 Dec, a window where Roast Republic has no scheduled points promotion."
+    },
+    "alert": null,
+    "optin_deadline": null,
+    "confirmed_at": null,
+    "next_step": "Check the Third Wave Coffee app for the full T&C, such as caps, eligible items and whether Beans is a confirmed loyalty program, and look again around Dec 26 for any changes or extra messages."
+  }
+}

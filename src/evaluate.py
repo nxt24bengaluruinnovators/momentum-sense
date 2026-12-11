@@ -17,6 +17,7 @@ import json, re, sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from decision_core import DATA, by_id, cost_action, load, num, return_per_rupee  # noqa: E402
+import llm_ops  # noqa: E402
 from run_offer import A00, gross_margin  # noqa: E402
 from state import State  # noqa: E402
 
@@ -93,6 +94,7 @@ def report(state):
         "roi": roi_explanation(history, margin),
         "lift_check": lift_check(actions, history),
         "approvals": dict(Counter(f"{e['outcome']}:{e['result']}" for e in state.read_log() if e["event"] == "approval")),
+        "llm_ops": llm_ops.ops(state),
         "sources": {"decisions": "data/state/state.json", "history": "data/reference/promotions/campaign_history.json",
                     "margin": "data/reference/loyalty/economics.json", "budget": "data/reference/rules/budget.json",
                     "costs and lifts": "data/reference/actions/action_library.json"},
