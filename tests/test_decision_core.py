@@ -183,3 +183,49 @@ def test_evaluate_candidates_for_festival_points_trigger():
     rows = evaluate_candidates(T["T28"], A, 200_000, at(12, 11, 10), NOW, BUDGET, KEY_DATES, G)
     assert [(r["action_id"], r["ok"]) for r in rows] == [("A06", True), ("A11", False), ("A00", True)]
     assert rows[0]["approval_tier"] == "Director of Marketing"
+
+
+# ---------- relevance score ----------
+import decision_core as dc  # noqa: E402
+
+METROS = [{"metro": "A", "active_members": "600"}, {"metro": "B", "active_members": "300"}, {"metro": "C", "active_members": "100"}]
+
+
+def rel(level, metros, n_channels, start=None, end=None, terms=None):
+    return dc.relevance_score({"level": level, "reason": "r"}, metros, n_channels, start, end, terms, metro_rows=METROS)
+
+
+def test_relevance_is_the_models_level_plus_facts_counted_from_the_offer():
+    r = rel("high", ["A", "B"], 3, "2026-12-10", "2026-12-20", {"multiplier": 2})
+    assert {k: p["points"] for k, p in r["parts"].items()} == {"model": 40, "members": 22.5, "strength": 15, "channels": 10, "duration": 10}
+    assert r["score"] == 98 and r["level"] == "high" and r["reason"] == "r" and not r["held_low_by_model"]
+    assert sum(dc.RELEVANCE_WEIGHTS.values()) == 100
+
+
+def test_the_model_cannot_lift_a_small_weak_offer_to_high():
+    r = rel("high", ["C"], 1, "2026-12-10", "2026-12-10")           # one small city, one channel, one day, no reward
+    assert r["score"] == 56 and r["level"] == "medium" and r["model_level"] == "high"
+
+
+def test_the_models_low_holds_the_score_in_the_low_band():
+    r = rel("low", ["A", "B", "C"], 3, "2026-12-01", "2026-12-31", {"discount_pct": 20})
+    assert r["before_cap"] == 68 and r["score"] == 44 and r["level"] == "low" and r["held_low_by_model"]
+
+
+def test_a_medium_reading_of_a_tiny_offer_scores_low():
+    r = rel("medium", ["C"], 1, "2026-12-10", "2026-12-10")
+    assert r["score"] == 40 and r["level"] == "low" and not r["held_low_by_model"]
+
+
+def test_confidence_uses_the_relevance_score_when_there_is_one():
+    row = {"action_id": "A06", "ok": True, "expected_return": {"revenue_per_cost_rupee": 5.0}}
+    facts = {"evidence": {"ok": True, "tier": 1, "n_channels": 2}, "condition_checks": []}
+    with_score = dc.confidence_score(row, {"action_id": "A06", "past_plays_n": "5"}, {**facts, "relevance": {"level": "high", "score": 50}}, 0.3)
+    by_level = dc.confidence_score(row, {"action_id": "A06", "past_plays_n": "5"}, {**facts, "relevance": {"level": "high"}}, 0.3)
+    assert with_score["parts"]["relevance"] == 0.5 and by_level["parts"]["relevance"] == 1.0
+
+
+def test_an_older_decision_gains_a_score_and_keeps_its_recorded_level():
+    d = {"offer_id": "NONE", "relevance": {"level": "medium", "reason": "r"}, "metros": [], "evidence": {"n_channels": 1}}
+    dc.score_relevance(d)
+    assert d["relevance"]["level"] == "medium" and d["relevance"]["scored_later"] and isinstance(d["relevance"]["score"], int)

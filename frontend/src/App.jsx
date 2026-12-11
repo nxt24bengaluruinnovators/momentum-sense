@@ -987,7 +987,9 @@ export default function App() {
                           {!acted && (
                             <p className="text-sm text-[#E2E8F0]">
                               <span className="font-bold text-[#7DB0FF]">Why: </span>
-                              {d.reason_code === 'low_relevance' && d.relevance_reason ? d.relevance_reason : d.justification}{' '}
+                              {d.reason_code === 'low_relevance' && d.relevance_reason
+                                ? `${d.relevance_score != null ? `Relevance ${d.relevance_score} of 100. ` : ''}${d.relevance_reason}`
+                                : d.justification}{' '}
                               {d.reason_code === 'low_relevance' && (
                                 <span className="text-[11px] text-[#8A99AE]">
                                   (the model&apos;s judgement from the source above; a person has not checked it)

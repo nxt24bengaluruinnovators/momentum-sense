@@ -37,7 +37,7 @@ import datetime as dt, json, os, re, sys, threading, uuid
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_feed, llm_ops, signoffs  # noqa: E402
 from approval import ROLES, ApprovalError, acknowledgements, approve, sign_off, upgrade  # noqa: E402
-from decision_core import DATA, by_id, confidence_weights, gross_margin, load, num, score_decision  # noqa: E402
+from decision_core import DATA, by_id, confidence_weights, gross_margin, load, num, score_decision, score_relevance  # noqa: E402
 from state import State  # noqa: E402
 from understand_offer import now as runtime_now  # noqa: E402
 
@@ -86,6 +86,7 @@ def list_decisions(state, status=None):
         ret = chosen.get("expected_return") or {}
         return {**{k: d.get(k) for k in keep}, "first_seen": offers.get(d["offer_id"], {}).get("first_seen"),
                 "relevance": (d.get("relevance") or {}).get("level"),
+                "relevance_score": (d.get("relevance") or {}).get("score"),
                 "metros": metros, "regions": sorted(region_names.get(c, c) for c in codes),      # for the feed's filters
                 "proposed_start": d.get("proposed_start"), "offer_start": (d.get("offer_dates") or {}).get("start"),
                 "roi_pct": ret.get("roi_pct"), "net_profit_inr": ret.get("net_profit_inr")}   # modelled, recommended action
@@ -288,6 +289,7 @@ def feed_view(state, fresh=False):
             continue
         chosen = next((c for c in d.get("candidates") or [] if c["action_id"] == d.get("recommended_action_id")), {})
         r["run"] = "done"
+        score_relevance(d)                                # a decision recorded before the relevance score gains one
         r["decision"] = {**{k: d.get(k) for k in ("status", "summary", "trigger_id", "trigger_name", "recommended_action_id",
                                                  "recommended_action_name", "reason_code", "reason_note", "cost_inr",
                                                  "approval_tier", "justification", "justification_source", "suggestion",
@@ -296,6 +298,8 @@ def feed_view(state, fresh=False):
                          "evidence_tier": (d.get("evidence") or {}).get("tier"),
                          "relevance": (d.get("relevance") or {}).get("level"),
                          "relevance_reason": (d.get("relevance") or {}).get("reason"),     # the model's one sentence
+                         "relevance_score": (d.get("relevance") or {}).get("score"),
+                         "relevance_parts": (d.get("relevance") or {}).get("parts"),
                          "cost": chosen.get("cost"), "expected_return": chosen.get("expected_return"),
                          # the plays it weighed and did not choose, so a do-nothing still shows its arithmetic
                          "considered": [{"action_id": c["action_id"], "name": c.get("name"), "ok": c.get("ok"),

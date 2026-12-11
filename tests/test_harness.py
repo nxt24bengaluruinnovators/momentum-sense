@@ -483,4 +483,7 @@ def test_the_feed_ranks_waiting_plays_by_confidence_and_scores_older_records(box
     assert rows["TW02"]["confidence_score"] is None and rows["TW02"]["relevance"] == "low"
     assert rows["SB01"]["roi_pct"] < 0 and "Mumbai" in rows["SB01"]["metros"] and "West" in rows["SB01"]["regions"]
     card = call(box, monkeypatch, "GET", "/decisions/SB01", MANAGER)[1]
-    assert card["confidence_score"] == rows["SB01"]["confidence_score"] and card["confidence_detail"]["parts"]["relevance"] == 1.0
+    assert card["confidence_score"] == rows["SB01"]["confidence_score"] and card["confidence_detail"]["parts"]["relevance"] == 0.87
+    rel = card["relevance"]                                 # the model's "high" is 40 of the 87; the rest is counted
+    assert rel["score"] == 87 and rel["level"] == "high" and rel["parts"]["model"]["points"] == 40
+    assert rows["SB01"]["relevance_score"] == 87
