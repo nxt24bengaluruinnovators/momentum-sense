@@ -194,3 +194,40 @@ def test_what_if_sample_shows_a_blocked_default(ctx):
 
 def test_gross_margin_comes_from_economics():
     assert ro.gross_margin(load("reference/loyalty/economics.json")) == pytest.approx(0.30)
+
+
+# ---------- trigger shortlist ----------
+def _scripted(monkeypatch, replies):
+    """llm.ask answers from a list; returns the prompts it was sent."""
+    sent, it = [], iter(replies)
+    monkeypatch.setattr(llm, "ask", lambda prompt, *a, **k: (sent.append(prompt), next(it))[1])
+    return sent
+
+
+def test_the_model_reads_only_the_triggers_of_the_signals_family(monkeypatch):
+    good = json.dumps(uo.cached("TW03")["answer"])                       # T02, a competitor_pricing trigger
+    sent = _scripted(monkeypatch, ['{"signal_families": ["competitor_pricing", "made_up"], "reason": "r"}', good])
+    answer, problems, how = uo.read_offer("TW03", uo.gather("TW03"))
+    assert answer["trigger_id"] == "T02" and not problems
+    assert how == {"families": ["competitor_pricing"], "trigger_ids": ["T02", "T20"], "library_size": 32, "used": "shortlist"}
+    assert '"T02"' in sent[1] and '"T28"' not in sent[1] and "shortlist" in sent[1]      # the reading call saw two triggers
+    assert "T02" not in sent[0]                                          # the sorting call saw no trigger ids at all
+
+
+def test_the_whole_library_is_read_when_the_shortlist_does_not_fit(monkeypatch):
+    good = uo.cached("TW03")["answer"]
+    none = json.dumps({**good, "trigger_id": "NONE"})
+    sent = _scripted(monkeypatch, ['{"signal_families": ["weather"]}', none, json.dumps(good)])
+    answer, _, how = uo.read_offer("TW03", uo.gather("TW03"))
+    assert answer["trigger_id"] == "T02" and how["used"] == "whole library" and how["shortlist_result"] == "the model found no fit"
+    assert '"T28"' in sent[2] and "shortlist" not in sent[2]
+    # no usable family from the sorting call: straight to the whole library, two calls in all
+    sent = _scripted(monkeypatch, ["I am not sure", json.dumps(good)])
+    answer, _, how = uo.read_offer("TW03", uo.gather("TW03"))
+    assert answer["trigger_id"] == "T02" and how["families"] == [] and how["used"] == "whole library" and len(sent) == 2
+
+
+def test_families_come_from_the_trigger_sheet_and_leave_out_the_code_only_ones():
+    fam = uo.families(load("reference/actions/triggers.json"))
+    assert "evidence" not in fam and fam["weather"] == ["Official weather alert", "Forecast without official alert"]
+    assert uo.classify.__doc__ and uo.shortlist(load("reference/actions/triggers.json"), []) == []

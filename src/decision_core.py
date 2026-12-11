@@ -134,6 +134,76 @@ def confidence_cap(action):
     return "Low" if n == 0 else ("Medium" if n < 5 else "High")
 
 
+# ---------- 4a. relevance score: how much this offer matters to our members ----------
+RELEVANCE_WEIGHTS = {"model": 40, "members": 25, "strength": 15, "channels": 10, "duration": 10}
+RELEVANCE_BANDS = {"low": 44, "medium": 69, "high": 100}                      # the top score of each level
+MODEL_RELEVANCE = {"high": 1.0, "medium": 0.6, "low": 0.2}
+
+
+def relevance_score(model, metros, n_channels, start=None, end=None, terms=None, metro_rows=None):
+    """How much an offer matters to Roast Republic members, 0 to 100, with the parts it is made of.
+
+    model: {"level", "reason"} as the model gave it when it read the offer. That is one part of five; the other four
+    are counted in code from facts about the offer. Each part is 0 to 1:
+      model     the model's reading of the offer: high 1, medium 0.6, low 0.2
+      members   the share of our active members who live in the cities the offer runs in
+      strength  1 when the offer names a concrete reward (a points multiplier, a discount or a free item), else 0.4
+      channels  how many of the competitor's channels carried it: one 0.4, two 0.7, three or more 1
+      duration  days it runs: 1 to 2 days 0.4, up to a week 0.7, longer 1; 0.5 when the dates are not stated
+    The weighted sum gives the score and its level (low up to 44, medium up to 69, high above).
+    Two limits: the model's "low" holds the score in the low band, because only reading the text can tell that an item
+    is not a competitor's offer at all; and the model's "high" cannot lift a small, weak offer, because its part is 40
+    of 100. So the model can rule an offer out, but only the counted facts can carry it to the top."""
+    model = model or {}
+    rows = metro_rows if metro_rows is not None else load("reference/company/metros.json")
+    by_metro = {r["metro"]: num(r.get("active_members")) for r in rows}
+    total = sum(by_metro.values())
+    inside = sum(by_metro.get(m, 0) for m in metros or [])
+    share = inside / total if total else 0.0
+    terms = terms or {}
+    reward = next((f"{label} {terms[k]}" for k, label in (("multiplier", "points multiplier"), ("discount_pct", "discount %"),
+                                                          ("discount_inr", "discount Rs"), ("free_item", "free item:"))
+                   if terms.get(k)), None)
+    try:
+        days = (dt.date.fromisoformat(str(end)[:10]) - dt.date.fromisoformat(str(start)[:10])).days + 1 if start and end else None
+    except ValueError:
+        days = None
+    n = int(num(n_channels))
+    level = model.get("level")
+    parts = {
+        "model": {"value": MODEL_RELEVANCE.get(level, 0.0), "detail": f"the model rates it {level or 'unknown'}"},
+        "members": {"value": round(share, 2), "detail": f"{share:.0%} of our active members are in its cities"},
+        "strength": {"value": 1.0 if reward else 0.4, "detail": f"names a concrete reward ({reward})" if reward else "names no concrete reward"},
+        "channels": {"value": 1.0 if n >= 3 else 0.7 if n == 2 else 0.4, "detail": f"seen on {n} channel{'' if n == 1 else 's'}"},
+        "duration": {"value": 0.5 if days is None else 0.4 if days <= 2 else 0.7 if days <= 7 else 1.0,
+                     "detail": "dates not stated" if days is None else f"runs {days} day{'' if days == 1 else 's'}"},
+    }
+    for k, p in parts.items():
+        p["weight"], p["points"] = RELEVANCE_WEIGHTS[k], round(RELEVANCE_WEIGHTS[k] * p["value"], 1)
+    raw = round(sum(p["points"] for p in parts.values()))
+    held = level == "low" and raw > RELEVANCE_BANDS["low"]
+    score = min(raw, RELEVANCE_BANDS["low"]) if level == "low" else raw
+    return {"level": next(name for name, top in RELEVANCE_BANDS.items() if score <= top), "score": score, "before_cap": raw,
+            "held_low_by_model": held, "model_level": level, "reason": model.get("reason"), "parts": parts}
+
+
+def score_relevance(d):
+    """Give a decision recorded before the relevance score existed its score, from the facts stored on it. Changes d.
+    Its level is left as it was recorded, so a past decision still reads the way it was made."""
+    rel = d.get("relevance")
+    if not isinstance(rel, dict) or "score" in rel or not rel.get("level"):
+        return d
+    path = DATA / f"signals/understanding/{d.get('offer_id')}.json"
+    try:
+        terms = (json.loads(path.read_text(encoding="utf-8")).get("answer") or {}).get("terms") if path.exists() else None
+    except ValueError:
+        terms = None
+    dates = d.get("offer_dates") or {}
+    new = relevance_score(rel, d.get("metros"), (d.get("evidence") or {}).get("n_channels"), dates.get("start"), dates.get("end"), terms)
+    d["relevance"] = {**new, "level": rel["level"], "scored_later": True}
+    return d
+
+
 # ---------- 4b. confidence score: ranks recommendations; R11 still caps it ----------
 CONFIDENCE_WEIGHTS = {"evidence": 1, "trigger_fit": 1, "relevance": 1, "track_record": 1, "expected_return": 1}
 CONFIDENCE_BANDS = {"Low": 39, "Medium": 69, "High": 100}                     # the top score of each level
@@ -168,7 +238,8 @@ def confidence_score(row, action, facts, margin=None, weights=None):
       evidence         0.6 for a Tier 1 source (0.4 Tier 2, 0.2 below), +0.2 for a second channel, +0.2 once a
                        person has reviewed the understanding
       trigger_fit      1 when every numeric trigger condition was tested and met, 0.6 when one could not be tested
-      relevance        high 1, medium 0.6, low 0.2
+      relevance        the relevance score / 100 (see relevance_score); for a record without one, the model's level:
+                       high 1, medium 0.6, low 0.2
       track_record     past plays of the action / 5, at most 1
       expected_return  modelled revenue per rupee against break-even (1 / margin), at most 1; 0.5 when unknown
     The weighted mean is then held to the top of the R11 level (no history: Low, under 5 plays: Medium), and to
@@ -182,7 +253,8 @@ def confidence_score(row, action, facts, margin=None, weights=None):
                        + 0.2 * bool(facts.get("reviewed_by_human")))
     checks = facts.get("condition_checks") or []
     fit = 0.0 if any(not c.get("ok") for c in checks) else (0.6 if any(c.get("value") is None for c in checks) else 1.0)
-    relevance = {"high": 1.0, "medium": 0.6, "low": 0.2}.get((facts.get("relevance") or {}).get("level"), 0.0)
+    rel = facts.get("relevance") or {}
+    relevance = rel["score"] / 100 if rel.get("score") is not None else MODEL_RELEVANCE.get(rel.get("level"), 0.0)
     rpr = (row.get("expected_return") or {}).get("revenue_per_cost_rupee")
     parts = {"evidence": evidence, "trigger_fit": fit, "relevance": relevance,
              "track_record": min(num(action.get("past_plays_n")) / 5, 1.0),
@@ -202,7 +274,8 @@ def score_decision(d, actions=None, margin=None, weights=None):
     """Give a decision recorded before the score existed its scores, from the facts stored on it. Changes d."""
     rows = d.get("candidates") or []
     if all("confidence_score" in c for c in rows) and d.get("confidence_score") is not None:
-        return d
+        return score_relevance(d)                       # a confidence score already recorded is not recomputed
+    score_relevance(d)
     actions = actions or by_id(load("reference/actions/action_library.json"), "action_id")
     margin = margin if margin is not None else gross_margin(load("reference/loyalty/economics.json"))
     weights = weights or confidence_weights()

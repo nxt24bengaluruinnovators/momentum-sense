@@ -399,6 +399,40 @@ export default function DecisionModal({
                     let rest = String(offer.justification || '');
                     if (offer.summary && rest.startsWith(offer.summary)) rest = rest.slice(offer.summary.length).trim();
                     rest = rest.replace(/^It matches [^.]*\.\s*/, '');
+                    // Relevance: a score out of 100. The model's reading is 40 of it; the other 60 is counted from the offer.
+                    const rel = offer.relevance && typeof offer.relevance === 'object' ? offer.relevance : null;
+                    const relLabels = { model: 'What the model read', members: 'Our members in its cities', strength: 'Strength of the offer',
+                                        channels: 'Channels it appeared on', duration: 'How long it runs' };
+                    const relevanceRow = rel?.score != null ? (
+                      <details>
+                        <summary className="cursor-pointer">
+                          <span className="font-bold text-white">{rel.score} of 100</span> ({rel.level}){' '}
+                          <span className="underline text-[#7DB0FF]">how it adds up</span>
+                        </summary>
+                        <table className="mt-2 w-full text-[13px]">
+                          <tbody>
+                            {Object.entries(rel.parts || {}).map(([k, p]) => (
+                              <tr key={k} className="border-t border-white/10">
+                                <td className="py-1 pr-3 text-[#B6C2D4] whitespace-nowrap">{relLabels[k] || k}</td>
+                                <td className="py-1 pr-3 text-[#E2E8F0]">{p.detail}</td>
+                                <td className="py-1 text-right font-mono text-white whitespace-nowrap">{p.points} / {p.weight}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        {rel.reason && <p className="mt-2 text-[13px] text-[#B6C2D4]">The model’s reason: “{rel.reason}”</p>}
+                        {rel.held_low_by_model && (
+                          <p className="mt-1 text-[13px] text-[#FBBF24]">
+                            The parts add up to {rel.before_cap}, but the model read this as low, which holds the score at 44.
+                          </p>
+                        )}
+                        {rel.model_level && rel.level !== rel.model_level && !rel.held_low_by_model && (
+                          <p className="mt-1 text-[13px] text-[#FBBF24]">
+                            The model alone rated this {rel.model_level}; the counted facts make it {rel.level}.
+                          </p>
+                        )}
+                      </details>
+                    ) : null;
                     const libEntry = actions.find((a) => a.action_id === offer.recommended_action_id);
                     const rows = [
                       ['What it is', acted && libEntry ? whatItIs(libEntry) : null],
@@ -412,6 +446,7 @@ export default function DecisionModal({
                         : ['Why no action', cov
                             ? `Our own campaign “${cov.name}” (${day(cov.start)} to ${day(cov.end)}${cov.status ? `, ${cov.status.toLowerCase()}` : ''}) already answers this offer, so nothing extra is needed.`
                             : rest || null],
+                      ['Relevance', relevanceRow],
                       ['Where', hasGeo
                         ? `${offer.geo?.rr_stores_overlap || 0} of our stores: ${(offer.geo?.breakdown || []).map((m) => `${m.metro} (${m.rr_stores})`).join(', ')}.`
                         : null],

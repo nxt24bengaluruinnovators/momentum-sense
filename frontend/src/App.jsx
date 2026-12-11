@@ -777,6 +777,11 @@ export default function App() {
                           <span className="font-mono text-xs font-black text-[#60A5FA]">{item.offer_id}</span>
                           <span className="text-xs font-bold text-white">{item.brand}</span>
                           <FireHeatBadge heat={heat} />
+                          {item.relevance_score != null && (
+                            <span className="text-[11px] text-[#8A99AE]" title="How much this matters to our members, out of 100. Open the decision to see how it adds up.">
+                              Relevance {item.relevance_score} of 100{item.relevance_level ? ` · ${item.relevance_level}` : ''}
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-[#CBD5E1]">{item.summary}</p>
                         {/* What was decided, by whom and why: the same record the audit log keeps */}
@@ -975,6 +980,11 @@ export default function App() {
                                 Confidence {d.confidence_score} · {confidenceBadge({ ...d, status: 'pending_approval' }).level}
                               </span>
                             )}
+                            {d.relevance_score != null && (
+                              <span className="text-[#8A99AE]" title="How much this matters to our members, out of 100. Open the decision to see how it adds up.">
+                                Relevance {d.relevance_score} of 100{d.relevance ? ` · ${d.relevance}` : ''}
+                              </span>
+                            )}
                             <button
                               onClick={() => setSelectedOfferId(r.offer_id)}
                               className="ml-auto px-3 py-1.5 rounded-lg font-bold text-white bg-white/10 border border-white/15 hover:bg-white/20 cursor-pointer"
@@ -987,7 +997,9 @@ export default function App() {
                           {!acted && (
                             <p className="text-sm text-[#E2E8F0]">
                               <span className="font-bold text-[#7DB0FF]">Why: </span>
-                              {d.reason_code === 'low_relevance' && d.relevance_reason ? d.relevance_reason : d.justification}{' '}
+                              {d.reason_code === 'low_relevance' && d.relevance_reason
+                                ? d.relevance_reason
+                                : d.justification}{' '}
                               {d.reason_code === 'low_relevance' && (
                                 <span className="text-[11px] text-[#8A99AE]">
                                   (the model&apos;s judgement from the source above; a person has not checked it)

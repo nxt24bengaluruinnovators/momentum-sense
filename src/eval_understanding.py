@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llm  # noqa: E402
 from decision_core import DATA, load  # noqa: E402
 from llm_ops import trace_summary  # noqa: E402
-from understand_offer import PROMPT_VERSION, TZ, ask_model, cached, gather  # noqa: E402
+from understand_offer import PROMPT_VERSION, TZ, cached, gather, read_offer  # noqa: E402
 
 GOLDEN = DATA / "eval/golden/understanding.json"
 FIELDS = ("trigger_id", "mechanic", "relevance", "offer_start", "offer_end", "metros", "covered_by_campaign_id", "conflict")
@@ -112,7 +112,7 @@ def main():
 
     def read_live(offer_id):
         llm.context(offer_id=offer_id, tool="eval_understanding")
-        return ask_model(offer_id, gather(offer_id))[0]
+        return read_offer(offer_id, gather(offer_id))[0]
 
     first = len(llm.TRACES)
     try:
