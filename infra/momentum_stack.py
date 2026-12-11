@@ -12,6 +12,7 @@ model ids from the config file as environment variables.
 from __future__ import annotations
 
 import ast
+import os
 from pathlib import Path
 
 from aws_cdk import (
@@ -167,6 +168,9 @@ class MomentumSenseStack(Stack):
         live_env = {}
         if cfg.get("instagram_secret_name"):
             live_env["IG_ACCESS_TOKEN"] = SecretValue.secrets_manager(cfg["instagram_secret_name"]).unsafe_unwrap()
+        elif os.environ.get("IG_ACCESS_TOKEN"):
+            # No Secrets Manager: infra/deploy.py passes the token from the git-ignored .env.agentcore.
+            live_env["IG_ACCESS_TOKEN"] = os.environ["IG_ACCESS_TOKEN"]
 
         def zip_asset(name):
             path = build_dir / f"{name}.zip"

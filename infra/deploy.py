@@ -8,7 +8,8 @@
 Steps:
   1. infra/build.py packages the Lambdas and the Runtime.
   2. Without `cdk bootstrap` (use_cdk_bootstrap false), make sure the asset bucket exists.
-  3. If IG_ACCESS_TOKEN is set (environment or .env.agentcore), store it in Secrets Manager.
+  3. If IG_ACCESS_TOKEN is set (environment or .env.agentcore), store it in Secrets Manager, or, when
+     instagram_secret_name is null, hand it to the Lambdas directly as an environment variable.
   4. `cdk deploy` creates or updates the stack; its outputs go to infra/cdk-outputs-<env>.json.
   5. One Cognito demo user per approver role (password printed once, as scripts/deploy_inbox.py does).
   6. frontend/: write .env.production.local from the outputs, `npm run build`, upload, invalidate CloudFront.
@@ -128,6 +129,9 @@ def main():
     if token and cfg.get("instagram_secret_name"):
         print("3/6 Instagram secret")
         ensure_instagram_secret(boto3.client("secretsmanager", region_name=region), cfg["instagram_secret_name"], token)
+    elif token:
+        print("3/6 Instagram token passed to the Lambdas as an environment variable (no secret)")
+        os.environ["IG_ACCESS_TOKEN"] = token
 
     print("4/6 cdk deploy")
     outputs_file = INFRA / f"cdk-outputs-{args.env}.json"

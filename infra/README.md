@@ -36,7 +36,7 @@ Every setting is in `infra/config/<env>.json`; there is no hand-copied `.env.age
 | `agent_model`, `tool_models` | Bedrock inference-profile IDs. Every model call uses Opus. Opus must be enabled for the account in Bedrock; if it is not, calls fail with an access error and these three ids can be set back to `us.anthropic.claude-sonnet-5-5`. |
 | `policy_mode`, `policy_cost_cap_inr` | `ENFORCE` or `LOG_ONLY`; the largest `cost_inr` the agent may propose. |
 | `memory_enabled`, `live_ingest.enabled` | Optional parts. |
-| `instagram_secret_name` | When set, `deploy.py` stores `IG_ACCESS_TOKEN` (taken from the environment or `.env.agentcore`) in Secrets Manager, and the Lambdas receive it through a CloudFormation dynamic reference. |
+| `instagram_secret_name` | When set, `deploy.py` stores `IG_ACCESS_TOKEN` (taken from the environment or `.env.agentcore`) in Secrets Manager, and the Lambdas receive it through a CloudFormation dynamic reference. When `null` (for accounts that can't create secrets), the token goes to the Lambdas directly as an environment variable. |
 | `alert_email` | Sends alarm emails through SNS. |
 
 ## With the sandbox role
