@@ -252,6 +252,7 @@ function adaptDecision(detail, row, actions) {
     regions: row.regions || [],
     roi_pct: row.roi_pct ?? ret?.roi_pct ?? null,
     confidence_score: d.confidence_score ?? row.confidence_score ?? null,
+    relevance_score: d.relevance?.score ?? row.relevance_score ?? null,
     cost_inr: d.cost_inr || 0,
     // Left out: the two "not yet reviewed/verified by a person" notes. The page has no way to do that review, so they
     // would sit on every offer and never clear. The server keeps them, and they still count in the confidence score.
